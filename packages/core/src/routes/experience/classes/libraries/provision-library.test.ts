@@ -226,6 +226,12 @@ describe('ProvisionLibrary', () => {
             },
           },
           jitOrganizationIds: ['jit-organization-id'],
+          jitOrganizationRoles: [
+            {
+              organizationId: 'jit-organization-id',
+              organizationRoleIds: ['jit-organization-role-id'],
+            },
+          ],
           socialConnectorTokenSetSecret: {
             encryptedTokenSet,
             socialConnectorRelationPayload: {
@@ -302,8 +308,16 @@ describe('ProvisionLibrary', () => {
       expect(provisionOrganizations).toHaveBeenCalledWith({
         userId: 'uid',
         organizationIds: ['jit-organization-id'],
+        organizationRoles: [
+          {
+            organizationId: 'jit-organization-id',
+            organizationRoleIds: ['jit-organization-role-id'],
+          },
+        ],
       });
-      expect(provisionOrganizationsByEmailDomain).toHaveBeenCalledWith('uid', 'jane@example.com');
+      expect(provisionOrganizationsByEmailDomain).toHaveBeenCalledWith('uid', 'jane@example.com', [
+        'jit-organization-id',
+      ]);
       expect(upsertSocialTokenSetSecret).toHaveBeenCalledWith('uid', {
         encryptedTokenSet,
         socialConnectorRelationPayload: {
@@ -527,6 +541,33 @@ describe('ProvisionLibrary', () => {
           },
           {
             mfaVerifications: [mfaVerifications.backupCode],
+          }
+        )
+      ).rejects.toMatchObject({
+        code: 'session.mfa.backup_code_can_not_be_alone',
+        status: 422,
+      });
+
+      expect(insertUser).not.toHaveBeenCalled();
+    });
+
+    it('rejects backup codes paired only with an email verification code MFA record', async () => {
+      const { provisionLibrary, insertUser } = createProvisionLibrary();
+
+      await expect(
+        provisionLibrary.createUser(
+          {
+            primaryEmail: 'jane@example.com',
+          },
+          {
+            mfaVerifications: [
+              {
+                id: 'email-id',
+                type: MfaFactor.EmailVerificationCode,
+                createdAt: '2025-01-01T00:00:00.000Z',
+              },
+              mfaVerifications.backupCode,
+            ],
           }
         )
       ).rejects.toMatchObject({

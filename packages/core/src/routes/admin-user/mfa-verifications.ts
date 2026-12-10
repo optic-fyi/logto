@@ -1,4 +1,9 @@
-import { MfaFactor } from '@logto/schemas';
+import {
+  isVerificationCodeMfaFactor,
+  ManagementApiScope,
+  MfaFactor,
+  PredefinedScope,
+} from '@logto/schemas';
 import { getUserDisplayName } from '@logto/shared';
 import { yes } from '@silverhand/essentials';
 import { authenticator } from 'otplib';
@@ -15,9 +20,11 @@ import {
   validateTotpSecret,
 } from '#src/libraries/verification-helpers/totp-validation.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import assertThat from '#src/utils/assert-that.js';
 import {
   adminUserMfaVerificationResponseGuard,
+  createVerificationCodeMfaVerification,
   transpileUserMfaVerifications,
 } from '#src/utils/user.js';
 
@@ -41,6 +48,7 @@ export default function adminUserMfaVerificationsRoutes<T extends ManagementApiR
 
   router.get(
     '/users/:userId/mfa-verifications',
+    koaManagementApiPermission(ManagementApiScope.ReadUsers),
     koaGuard({
       params: object({ userId: string() }),
       query: object({ includeWebAuthnCredentials: string().optional() }),
@@ -54,11 +62,14 @@ export default function adminUserMfaVerificationsRoutes<T extends ManagementApiR
       } = ctx.guard;
       const user = await findUserById(userId);
       ctx.body = transpileUserMfaVerifications(user.mfaVerifications, {
-        includeWebAuthnCredentials: yes(includeWebAuthnCredentials),
+        includeWebAuthnCredentials:
+          yes(includeWebAuthnCredentials) && ctx.auth.scopes.has(PredefinedScope.All),
       });
       return next();
     }
   );
+
+  const createdVerificationCodeMfa = { id: z.string(), createdAt: z.string() };
 
   router.post(
     '/users/:userId/mfa-verifications',
@@ -73,6 +84,8 @@ export default function adminUserMfaVerificationsRoutes<T extends ManagementApiR
           type: z.literal(MfaFactor.BackupCode),
           codes: z.string().array().optional(),
         }),
+        z.object({ type: z.literal(MfaFactor.EmailVerificationCode) }),
+        z.object({ type: z.literal(MfaFactor.PhoneVerificationCode) }),
       ]),
       response: z.discriminatedUnion('type', [
         z.object({
@@ -84,14 +97,29 @@ export default function adminUserMfaVerificationsRoutes<T extends ManagementApiR
           type: z.literal(MfaFactor.BackupCode),
           codes: z.string().array(),
         }),
+        z.object({
+          type: z.literal(MfaFactor.EmailVerificationCode),
+          ...createdVerificationCodeMfa,
+        }),
+        z.object({
+          type: z.literal(MfaFactor.PhoneVerificationCode),
+          ...createdVerificationCodeMfa,
+        }),
       ]),
       status: [200, 404, 422],
     }),
     async (ctx, next) => {
-      const { id, mfaVerifications, username, primaryEmail, primaryPhone, name } =
-        await findUserById(ctx.guard.params.userId);
+      const user = await findUserById(ctx.guard.params.userId);
+      const { id, mfaVerifications, username, primaryEmail, primaryPhone, name } = user;
 
       const { type } = ctx.guard.body;
+
+      if (type === MfaFactor.EmailVerificationCode || type === MfaFactor.PhoneVerificationCode) {
+        const verification = createVerificationCodeMfaVerification(user, type);
+        await updateUserById(id, { mfaVerifications: [...mfaVerifications, verification] });
+        ctx.body = verification;
+        return next();
+      }
 
       if (type === MfaFactor.TOTP) {
         // A user can only bind one TOTP factor
@@ -139,7 +167,9 @@ export default function adminUserMfaVerificationsRoutes<T extends ManagementApiR
         })
       );
       assertThat(
-        mfaVerifications.some(({ type }) => type !== MfaFactor.BackupCode),
+        mfaVerifications.some(
+          ({ type }) => type !== MfaFactor.BackupCode && !isVerificationCodeMfaFactor(type)
+        ),
         new RequestError({
           code: 'session.mfa.backup_code_can_not_be_alone',
           status: 422,

@@ -15,14 +15,11 @@ const tenants = {
     purchase_title: 'خطط الاستضافة الذاتية',
     purchase_description:
       'تفتح خطتا Pro والمؤسسة للاستضافة الذاتية ميزات مدفوعة على مثيلك الخاص، مثل إخفاء علامة Logto التجارية، واستخدام واجهتك الخاصة، والتعاون في وحدة التحكم، وتطبيقات SAML غير محدودة. اشترِ خطة للحصول على مفتاح الترخيص.',
-    purchase_button: 'عرض خطط الاستضافة الذاتية',
     buy_license_button: 'شراء ترخيص',
     install_title: 'تثبيت الترخيص',
     install_description: 'الصق مفتاح الترخيص الذي حصلت عليه بعد شراء خطة استضافة ذاتية.',
     install_button: 'تثبيت الترخيص',
     key_field: 'مفتاح الترخيص',
-    key_field_description:
-      'يتم التحقق من المفتاح على مثيلك ويُرسل إلى Logto عند تحديث الترخيص. تواصل مع Logto للحصول على مفتاح جديد إذا كان المفتاح الحالي منتهي الصلاحية.',
     key_field_cloud_description:
       'يتم التحقق من المفتاح على مثيلك ويُرسل إلى Logto عند تحديث الترخيص. احصل على مفتاح جديد من Logto Cloud إذا كان المفتاح الحالي منتهي الصلاحية.',
     key_placeholder: 'الصق مفتاح الترخيص هنا',
@@ -46,8 +43,6 @@ const tenants = {
     refusal_reason_expired: 'منتهي الصلاحية',
     refusal_reason_revoked: 'مسحوب',
     refusal_reason_unknown: 'غير متاح',
-    grace_expired_description:
-      'انتهت فترة السماح للترخيص في {{graceEndsAt}}. عاد هذا النشر إلى إعدادات OSS الافتراضية. تواصل مع Logto للحصول على مفتاح ترخيص جديد وثبّته مرة أخرى.',
     grace_expired_cloud_description:
       'انتهت فترة السماح للترخيص في {{graceEndsAt}}. عاد هذا النشر إلى إعدادات OSS الافتراضية. احصل على مفتاح ترخيص جديد من Logto Cloud وثبّته مرة أخرى.',
     get_fresh_key_button: 'الحصول على مفتاح ترخيص جديد',
@@ -58,6 +53,15 @@ const tenants = {
     usage_metric_mau: 'المستخدمون النشطون شهريًا',
     usage_metric_access_tokens: 'رموز الوصول الشهرية',
     usage_metric_production_deployments: 'عمليات النشر الإنتاجية',
+    build_integrity_field: 'البنية',
+    build_integrity_official: 'رسمية',
+    build_integrity_unofficial: 'غير رسمية',
+    build_integrity_modified: 'معدّلة',
+    build_integrity_unofficial_description:
+      'لا يعمل هذا النشر على إصدار رسمي من Logto. قد لا يتمكن دعم Logto من المساعدة في المشكلات الناتجة عن الكود المعدّل. لا يُسمح بالتلاعب بالتحقق من الترخيص بموجب شروط الاشتراك المستضاف ذاتيًا.',
+    build_integrity_modified_description:
+      'تم تعديل بعض الملفات في إصدار Logto هذا. قد لا يتمكن دعم Logto من المساعدة في المشكلات الناتجة عن الكود المعدّل. لا يُسمح بالتلاعب بالتحقق من الترخيص بموجب شروط الاشتراك المستضاف ذاتيًا.',
+    build_integrity_terms_action: 'عرض الشروط',
   },
   members: {
     card_title: 'أدر المستأجرين بأمان أكبر مع Logto Cloud',

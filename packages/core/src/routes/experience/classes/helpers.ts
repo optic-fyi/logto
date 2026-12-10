@@ -110,6 +110,7 @@ export const identifyUserByVerificationRecord = async (
     | 'enterpriseSsoIdentity'
     | 'syncedEnterpriseSsoIdentity'
     | 'jitOrganizationIds'
+    | 'jitOrganizationRoles'
     | 'socialIdentity'
     | 'avatar'
     | 'name'
@@ -140,6 +141,7 @@ export const identifyUserByVerificationRecord = async (
         user: await verificationRecord.identifyUser(),
         syncedProfile: {
           jitOrganizationIds: verificationRecord.oneTimeTokenContext?.jitOrganizationIds,
+          jitOrganizationRoles: verificationRecord.oneTimeTokenContext?.jitOrganizationRoles,
         },
       };
     }
@@ -185,17 +187,28 @@ export const identifyUserByVerificationRecord = async (
   }
 };
 
+const singletonMfaFactors = new Set<MfaFactor>([
+  MfaFactor.BackupCode,
+  MfaFactor.EmailVerificationCode,
+  MfaFactor.PhoneVerificationCode,
+]);
+
 /**
- * Should remove the old backup codes verification if the user is binding a new one
+ * Replace existing singleton MFA factor records (backup codes, email/phone verification codes)
+ * when binding a new verification of the same type.
  */
 export const mergeUserMfaVerifications = (
   userMfaVerifications: User['mfaVerifications'],
   newMfaVerifications: User['mfaVerifications']
 ): User['mfaVerifications'] => {
-  if (newMfaVerifications.some((verification) => verification.type === MfaFactor.BackupCode)) {
-    const filteredMfaVerifications = userMfaVerifications.filter(({ type }) => {
-      return type !== MfaFactor.BackupCode;
-    });
+  const typesToReplace = new Set(
+    newMfaVerifications.map(({ type }) => type).filter((type) => singletonMfaFactors.has(type))
+  );
+
+  if (typesToReplace.size > 0) {
+    const filteredMfaVerifications = userMfaVerifications.filter(
+      ({ type }) => !typesToReplace.has(type)
+    );
     return [...filteredMfaVerifications, ...newMfaVerifications];
   }
 
@@ -207,9 +220,6 @@ export const mergeUserMfaVerifications = (
  * @param mfaVerificationData - The data of MFA verifications to be updated, including the enabled status, skipped status and the MFAverifications array.
  * @returns An object containing the formatted MFA data to be updated in the user account.
  * @remarks
- * - The `enabled` field is determined by the presence of any MFA verifications. If there are MFA verifications, it will be set to true;
- *   otherwise, it will be false. This is because the `enabled` field is newly introduced and legacy users may not have this field in their config.
- *   The absence of `enabled` field will be treated as MFA not enabled after the next sign-in attempt.
  * - The `skipped` field is only set when the user has explicitly skipped MFA. This is to persist the skipped status for users who have chosen to skip MFA.
  * - The `additionalBindingSuggestionSkipped` field is only set when user has explicitly skipped the optional additional MFA suggestion.
  * - The `passkeySkipped` status is only persisted during sign-in event. This is to allow users who skipped binding passkey during registration to be prompted
@@ -228,8 +238,6 @@ export const parseMfaPropertiesToUserConfig = (
     ...logtoConfig,
     [userMfaDataKey]: {
       ...userMfaData,
-      // Force cast optional value to boolean since the `enabled` field is newly introduced and legacy users may NOT have this field
-      // in their config. The absence of `enabled` field will be treated as MFA not enabled after the next sign-in attempt.
       ...conditional(mfaEnabled !== undefined && { enabled: mfaEnabled }),
       // For users who have explicitly skipped MFA, set `skipped` to true to persist the skipped status.
       ...conditional(mfaSkipped && { skipped: true }),

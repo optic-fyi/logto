@@ -16,14 +16,11 @@ const tenants = {
     purchase_title: 'SELF-HOSTED ПЛАНЫ',
     purchase_description:
       'Self-hosted Про и Корпоративный планы открывают платные возможности на вашем экземпляре: скрытие брендинга Logto, собственный интерфейс, совместная работа в консоли и неограниченное число SAML-приложений. Купите план, чтобы получить лицензионный ключ.',
-    purchase_button: 'Посмотреть self-hosted планы',
     buy_license_button: 'Купить лицензию',
     install_title: 'УСТАНОВКА ЛИЦЕНЗИИ',
     install_description: 'Вставьте лицензионный ключ, полученный после покупки self-hosted плана.',
     install_button: 'Установить лицензию',
     key_field: 'Лицензионный ключ',
-    key_field_description:
-      'Ключ проверяется на вашем экземпляре и отправляется в Logto при обновлении лицензии. Обратитесь в Logto за новым ключом, если срок действия текущего истёк.',
     key_field_cloud_description:
       'Ключ проверяется на вашем экземпляре и отправляется в Logto при обновлении лицензии. Получите новый ключ в Logto Cloud, если срок действия текущего истёк.',
     key_placeholder: 'Вставьте лицензионный ключ сюда',
@@ -47,8 +44,6 @@ const tenants = {
     refusal_reason_expired: 'истекла',
     refusal_reason_revoked: 'отозвана',
     refusal_reason_unknown: 'недоступна',
-    grace_expired_description:
-      'Льготный период лицензии закончился {{graceEndsAt}}. Этот экземпляр вернулся к настройкам OSS по умолчанию. Обратитесь в Logto за новым лицензионным ключом и установите его снова.',
     grace_expired_cloud_description:
       'Льготный период лицензии закончился {{graceEndsAt}}. Этот экземпляр вернулся к настройкам OSS по умолчанию. Получите новый лицензионный ключ в Logto Cloud и установите его снова.',
     get_fresh_key_button: 'Получить новый лицензионный ключ',
@@ -61,6 +56,15 @@ const tenants = {
     usage_metric_mau: 'Месячная активная аудитория',
     usage_metric_access_tokens: 'Токены доступа за месяц',
     usage_metric_production_deployments: 'Производственные развёртывания',
+    build_integrity_field: 'Сборка',
+    build_integrity_official: 'Официальная',
+    build_integrity_unofficial: 'Неофициальная',
+    build_integrity_modified: 'Изменена',
+    build_integrity_unofficial_description:
+      'Это развёртывание использует неофициальную сборку Logto. Поддержка Logto может не иметь возможности помочь с проблемами, вызванными изменённым кодом. Вмешательство в проверку лицензии запрещено Условиями подписки Self-hosted.',
+    build_integrity_modified_description:
+      'Некоторые файлы в этой релизной сборке Logto были изменены. Поддержка Logto может не иметь возможности помочь с проблемами, вызванными изменённым кодом. Вмешательство в проверку лицензии запрещено Условиями подписки Self-hosted.',
+    build_integrity_terms_action: 'Условия',
   },
   members: {
     card_title: 'Управляйте арендаторами безопаснее с Logto Cloud',

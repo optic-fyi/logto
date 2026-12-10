@@ -9,6 +9,8 @@ import {
   defaultTenantId,
   getTenantOrganizationId,
   getTenantRole,
+  isVerificationCodeMfaFactor,
+  type JitOrganizationRoleAssignment,
   MfaFactor,
   type MfaVerification,
   OrganizationInvitationStatus,
@@ -54,6 +56,7 @@ type OrganizationProvisionPayload =
   | {
       userId: string;
       organizationIds: string[];
+      organizationRoles?: JitOrganizationRoleAssignment[];
     };
 
 type ProvisioningCustomDataOptions = {
@@ -179,10 +182,13 @@ const mergeMfaVerifications = (
     new RequestError({ code: 'user.backup_code_already_in_use', status: 422 })
   );
 
+  const isNonBackupCodeAuthenticator = ({ type }: MfaVerification) =>
+    type !== MfaFactor.BackupCode && !isVerificationCodeMfaFactor(type);
+
   assertThat(
     incomingBackupCode.length === 0 ||
-      existing.some(({ type }) => type !== MfaFactor.BackupCode) ||
-      incoming.some(({ type }) => type !== MfaFactor.BackupCode),
+      existing.some((verification) => isNonBackupCodeAuthenticator(verification)) ||
+      incoming.some((verification) => isNonBackupCodeAuthenticator(verification)),
     new RequestError({ code: 'session.mfa.backup_code_can_not_be_alone', status: 422 })
   );
 
@@ -260,6 +266,7 @@ export class ProvisionLibrary {
       enterpriseSsoIdentity,
       syncedEnterpriseSsoIdentity,
       jitOrganizationIds,
+      jitOrganizationRoles,
       socialConnectorTokenSetSecret,
       enterpriseSsoConnectorTokenSetSecret,
       passwordEncrypted,
@@ -425,14 +432,19 @@ export class ProvisionLibrary {
   /**
    * Provision the user with JIT organizations based on the email domain.
    */
-  private async provisionJitOrganizationByEmailDomain(userId: string, email: string) {
+  private async provisionJitOrganizationByEmailDomain(
+    userId: string,
+    email: string,
+    excludedOrganizationIds: readonly string[] = []
+  ) {
     const {
       libraries: { users: usersLibraries },
     } = this.tenantContext;
 
     const provisionedOrganizations = await usersLibraries.provisionOrganizationsByEmailDomain(
       userId,
-      email
+      email,
+      excludedOrganizationIds
     );
 
     this.appendMembershipUpdatedHooks(userId, provisionedOrganizations);
@@ -668,13 +680,19 @@ export class ProvisionLibrary {
    */
   private async provisionNewUserJitOrganizations(
     userId: string,
-    { primaryEmail, enterpriseSsoIdentity, jitOrganizationIds }: InteractionProfile
+    {
+      primaryEmail,
+      enterpriseSsoIdentity,
+      jitOrganizationIds,
+      jitOrganizationRoles,
+    }: InteractionProfile
   ) {
     const extraJitOrganizations = condArray(
       jitOrganizationIds &&
         (await this.provisionJitOrganization({
           userId,
           organizationIds: jitOrganizationIds,
+          organizationRoles: jitOrganizationRoles,
         }))
     );
     if (enterpriseSsoIdentity) {
@@ -689,7 +707,13 @@ export class ProvisionLibrary {
     if (primaryEmail) {
       return [
         ...extraJitOrganizations,
-        ...(await this.provisionJitOrganizationByEmailDomain(userId, primaryEmail)),
+        ...(await this.provisionJitOrganizationByEmailDomain(
+          userId,
+          primaryEmail,
+          // The one-time token roles replace the default JIT roles of their organizations, so
+          // don't let email-domain JIT add the default roles back.
+          jitOrganizationRoles?.map(({ organizationId }) => organizationId)
+        )),
       ];
     }
   }

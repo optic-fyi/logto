@@ -16,14 +16,11 @@ const tenants = {
     purchase_title: 'PLANOS SELF-HOSTED',
     purchase_description:
       'Os planos Pro e Empresa self-hosted desbloqueiam funcionalidades pagas na sua própria instância, como ocultar a marca Logto, usar a sua própria interface, colaboração na consola e aplicações SAML ilimitadas. Compre um plano para obter a sua chave de licença.',
-    purchase_button: 'Ver planos self-hosted',
     buy_license_button: 'Comprar uma licença',
     install_title: 'INSTALAR LICENÇA',
     install_description: 'Cole a chave de licença que recebeu ao comprar um plano self-hosted.',
     install_button: 'Instalar licença',
     key_field: 'Chave de licença',
-    key_field_description:
-      'A chave é verificada na sua instância e enviada para a Logto quando a licença é atualizada. Contacte a Logto para obter uma chave nova se a que tem expirou.',
     key_field_cloud_description:
       'A chave é verificada na sua instância e enviada para a Logto quando a licença é atualizada. Obtenha uma chave nova no Logto Cloud se a que tem expirou.',
     key_placeholder: 'Cole aqui a sua chave de licença',
@@ -47,8 +44,6 @@ const tenants = {
     refusal_reason_expired: 'expirada',
     refusal_reason_revoked: 'revogada',
     refusal_reason_unknown: 'indisponível',
-    grace_expired_description:
-      'O período de tolerância da licença terminou em {{graceEndsAt}}. Esta implementação reverteu para as predefinições do OSS. Contacte a Logto para obter uma nova chave de licença e instale-a novamente.',
     grace_expired_cloud_description:
       'O período de tolerância da licença terminou em {{graceEndsAt}}. Esta implementação reverteu para as predefinições do OSS. Obtenha uma nova chave de licença no Logto Cloud e instale-a novamente.',
     get_fresh_key_button: 'Obter uma nova chave de licença',
@@ -61,6 +56,15 @@ const tenants = {
     usage_metric_mau: 'Utilizadores ativos mensais',
     usage_metric_access_tokens: 'Tokens de acesso mensais',
     usage_metric_production_deployments: 'Implementações de produção',
+    build_integrity_field: 'Compilação',
+    build_integrity_official: 'Oficial',
+    build_integrity_unofficial: 'Não oficial',
+    build_integrity_modified: 'Modificada',
+    build_integrity_unofficial_description:
+      'Esta implementação não está a executar uma compilação oficial de lançamento do Logto. O suporte do Logto pode não conseguir ajudar em problemas causados por código modificado. Não é permitido adulterar a verificação de licença nos Termos de Subscrição Auto-Alojada.',
+    build_integrity_modified_description:
+      'Alguns ficheiros nesta compilação de lançamento do Logto foram modificados. O suporte do Logto pode não conseguir ajudar em problemas causados por código modificado. Não é permitido adulterar a verificação de licença nos Termos de Subscrição Auto-Alojada.',
+    build_integrity_terms_action: 'Ver termos',
   },
   members: {
     card_title: 'Gira inquilinos com mais segurança com o Logto Cloud',

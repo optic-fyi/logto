@@ -15,14 +15,11 @@ const tenants = {
     purchase_title: '自託管方案',
     purchase_description:
       '自託管專業方案與企業方案可在你自己的執行個體上解鎖付費功能，例如隱藏 Logto 品牌標誌、使用自訂 UI、主控台多人協作以及不限數量的 SAML 應用。購買方案即可取得授權金鑰。',
-    purchase_button: '查看自託管方案',
     buy_license_button: '購買授權',
     install_title: '安裝授權',
     install_description: '貼上你購買自託管方案後取得的授權金鑰。',
     install_button: '安裝授權',
     key_field: '授權金鑰',
-    key_field_description:
-      '金鑰會在你的執行個體上驗證，並在授權更新時傳送給 Logto。如果現有金鑰已過期，請聯絡 Logto 取得新的金鑰。',
     key_field_cloud_description:
       '金鑰會在你的執行個體上驗證，並在授權更新時傳送給 Logto。如果現有金鑰已過期，請在 Logto Cloud 取得新的金鑰。',
     key_placeholder: '在此貼上你的授權金鑰',
@@ -46,8 +43,6 @@ const tenants = {
     refusal_reason_expired: '到期',
     refusal_reason_revoked: '撤銷',
     refusal_reason_unknown: '不可用',
-    grace_expired_description:
-      '授權寬限期已於 {{graceEndsAt}} 結束。此執行個體已恢復為 OSS 預設值。請聯絡 Logto 取得新的授權金鑰並重新安裝。',
     grace_expired_cloud_description:
       '授權寬限期已於 {{graceEndsAt}} 結束。此執行個體已恢復為 OSS 預設值。請在 Logto Cloud 取得新的授權金鑰並重新安裝。',
     get_fresh_key_button: '取得新的授權金鑰',
@@ -58,6 +53,15 @@ const tenants = {
     usage_metric_mau: '月活躍使用者',
     usage_metric_access_tokens: '每月存取權杖',
     usage_metric_production_deployments: '生產部署',
+    build_integrity_field: '建置版本',
+    build_integrity_official: '官方版本',
+    build_integrity_unofficial: '非官方版本',
+    build_integrity_modified: '已修改',
+    build_integrity_unofficial_description:
+      '此部署未執行官方發布的 Logto 建置版本。Logto 支援團隊可能無法協助處理因修改程式碼而產生的問題。根據自架訂閱條款，禁止竄改授權驗證機制。',
+    build_integrity_modified_description:
+      '此 Logto 發布版本中的部分檔案已被修改。Logto 支援團隊可能無法協助處理因修改程式碼而產生的問題。根據自架訂閱條款，禁止竄改授權驗證機制。',
+    build_integrity_terms_action: '查看條款',
   },
   members: {
     card_title: '透過 Logto Cloud 更安全地管理租戶',

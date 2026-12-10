@@ -16,15 +16,12 @@ const tenants = {
     purchase_title: 'PLANS AUTO-HÉBERGÉS',
     purchase_description:
       'Les plans Professionnel et Entreprise auto-hébergés débloquent des fonctionnalités payantes sur votre propre instance : masquer la marque Logto, utiliser votre propre interface, la collaboration dans la console et des applications SAML illimitées. Achetez un plan pour obtenir votre clé de licence.',
-    purchase_button: 'Voir les plans auto-hébergés',
     buy_license_button: 'Acheter une licence',
     install_title: 'INSTALLER LA LICENCE',
     install_description:
       'Collez la clé de licence que vous avez reçue après l’achat d’un plan auto-hébergé.',
     install_button: 'Installer la licence',
     key_field: 'Clé de licence',
-    key_field_description:
-      'La clé est vérifiée sur votre instance et envoyée à Logto lors de l’actualisation de la licence. Contactez Logto pour obtenir une nouvelle clé si la vôtre a expiré.',
     key_field_cloud_description:
       'La clé est vérifiée sur votre instance et envoyée à Logto lors de l’actualisation de la licence. Obtenez une nouvelle clé dans Logto Cloud si la vôtre a expiré.',
     key_placeholder: 'Collez votre clé de licence ici',
@@ -48,8 +45,6 @@ const tenants = {
     refusal_reason_expired: 'expirée',
     refusal_reason_revoked: 'révoquée',
     refusal_reason_unknown: 'indisponible',
-    grace_expired_description:
-      'La période de grâce de la licence s’est terminée le {{graceEndsAt}}. Ce déploiement est revenu aux valeurs OSS par défaut. Contactez Logto pour obtenir une nouvelle clé de licence et installez-la à nouveau.',
     grace_expired_cloud_description:
       'La période de grâce de la licence s’est terminée le {{graceEndsAt}}. Ce déploiement est revenu aux valeurs OSS par défaut. Obtenez une nouvelle clé de licence dans Logto Cloud et installez-la à nouveau.',
     get_fresh_key_button: 'Obtenir une nouvelle clé',
@@ -62,6 +57,15 @@ const tenants = {
     usage_metric_mau: 'Utilisateurs actifs mensuels',
     usage_metric_access_tokens: 'Jetons d’accès mensuels',
     usage_metric_production_deployments: 'Déploiements de production',
+    build_integrity_field: 'Build',
+    build_integrity_official: 'Officiel',
+    build_integrity_unofficial: 'Non officiel',
+    build_integrity_modified: 'Modifié',
+    build_integrity_unofficial_description:
+      'Ce déploiement n’exécute pas une version officielle de Logto. Le support Logto peut ne pas être en mesure d’aider pour des problèmes causés par du code modifié. Toute altération de la vérification de licence est interdite par les conditions d’abonnement auto-hébergé.',
+    build_integrity_modified_description:
+      'Certains fichiers de cette version de Logto ont été modifiés. Le support Logto peut ne pas être en mesure d’aider pour des problèmes causés par du code modifié. Toute altération de la vérification de licence est interdite par les conditions d’abonnement auto-hébergé.',
+    build_integrity_terms_action: 'Voir les conditions',
   },
   members: {
     card_title: 'Gérez vos locataires plus sûrement avec Logto Cloud',

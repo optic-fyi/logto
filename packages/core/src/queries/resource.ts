@@ -1,44 +1,151 @@
 import type { Resource, CreateResource } from '@logto/schemas';
-import { managementApiIndicatorPattern, Resources } from '@logto/schemas';
-import type { CommonQueryMethods } from '@silverhand/slonik';
+import {
+  managementApiIndicatorPattern,
+  Resources,
+  RolesScopes,
+  Scopes,
+  SearchJointMode,
+} from '@logto/schemas';
+import type { CommonQueryMethods, SqlSqlToken } from '@silverhand/slonik';
 import { sql } from '@silverhand/slonik';
 
 import { type WellKnownCache } from '#src/caches/well-known.js';
 import { buildFindEntityByIdWithPool } from '#src/database/find-entity-by-id.js';
 import { buildInsertIntoWithPool } from '#src/database/insert-into.js';
 import { buildUpdateWhereWithPool } from '#src/database/update-where.js';
+import { EnvSet } from '#src/env-set/index.js';
 import { DeletionError, UpdateError } from '#src/errors/SlonikError/index.js';
+import { fineGrainedManagementApiScopeNames } from '#src/utils/resource.js';
+import type { Search } from '#src/utils/search.js';
+import { buildConditionsFromSearch } from '#src/utils/search.js';
 import type { OmitAutoSetFields } from '#src/utils/sql.js';
-import { conditionalSql, convertToIdentifiers } from '#src/utils/sql.js';
+import { conditionalArraySql, conditionalSql, convertToIdentifiers } from '#src/utils/sql.js';
 
 const { table, fields } = convertToIdentifiers(Resources);
+const resources = convertToIdentifiers(Resources, true);
+const scopes = convertToIdentifiers(Scopes, true);
+const rolesScopes = convertToIdentifiers(RolesScopes, true);
 
-const buildManagementApiExclusion = (excludeManagementApis: boolean) =>
+const resourceSearchFields = [
+  Resources.fields.id,
+  Resources.fields.name,
+  Resources.fields.indicator,
+] as const;
+
+const scopeSearchFields = [Scopes.fields.name] as const;
+
+export type ResourceQueryOptions = {
+  excludeManagementApis?: boolean;
+  hasScopes?: boolean;
+  excludeRoleId?: string;
+  search?: Search;
+};
+
+const buildHiddenManagementApiScopeExclusion = () =>
   conditionalSql(
-    excludeManagementApis,
-    () => sql`where ${fields.indicator} !~ ${managementApiIndicatorPattern}`
+    // Fine-grained Management API access: hide unreleased built-in Management API scopes when dev features are off.
+    !EnvSet.values.isDevFeaturesEnabled,
+    () => sql`
+      and not (
+        ${resources.fields.indicator} ~ ${managementApiIndicatorPattern}
+        and ${scopes.fields.name} = any(${sql.array(fineGrainedManagementApiScopeNames, 'varchar')})
+      )
+    `
   );
 
+const buildAssignableScopeExclusion = (excludeRoleId?: string) =>
+  conditionalSql(
+    excludeRoleId,
+    (roleId) => sql`
+      and not exists (
+        select 1
+        from ${rolesScopes.table}
+        where ${rolesScopes.fields.roleId} = ${roleId}
+        and ${rolesScopes.fields.scopeId} = ${scopes.fields.id}
+      )
+    `
+  );
+
+const buildResourceSearchConditions = (search: Search, excludeRoleId?: string) => {
+  const conditions = search.matches.map((match) => {
+    if (match.field) {
+      return buildConditionsFromSearch({ ...search, matches: [match] }, resourceSearchFields);
+    }
+
+    const resourceCondition = buildConditionsFromSearch(
+      { ...search, matches: [match] },
+      resourceSearchFields
+    );
+    const scopeCondition = buildConditionsFromSearch(
+      { ...search, matches: [match] },
+      scopeSearchFields
+    );
+
+    return sql`(${resourceCondition} or exists (
+      select 1
+      from ${scopes.table}
+      where ${scopes.fields.resourceId} = ${resources.fields.id}
+      and ${scopeCondition}
+      ${buildHiddenManagementApiScopeExclusion()}
+      ${buildAssignableScopeExclusion(excludeRoleId)}
+    ))`;
+  });
+
+  const jointSql = search.joint === SearchJointMode.And ? sql` and ` : sql` or `;
+
+  return sql`(${sql.join(conditions, jointSql)})`;
+};
+
+const buildResourceConditions = ({
+  excludeManagementApis,
+  hasScopes,
+  excludeRoleId,
+  search,
+}: ResourceQueryOptions = {}) => {
+  const conditions: SqlSqlToken[] = [
+    ...(excludeManagementApis
+      ? [sql`${fields.indicator} !~ ${managementApiIndicatorPattern}`]
+      : []),
+    ...(hasScopes
+      ? [
+          sql`exists (
+            select 1
+            from ${scopes.table}
+            where ${scopes.fields.resourceId} = ${resources.fields.id}
+            ${buildHiddenManagementApiScopeExclusion()}
+            ${buildAssignableScopeExclusion(excludeRoleId)}
+          )`,
+        ]
+      : []),
+    ...(search && search.matches.length > 0
+      ? [buildResourceSearchConditions(search, excludeRoleId)]
+      : []),
+  ];
+
+  return conditionalArraySql(conditions, (value) => sql`where ${sql.join(value, sql` and `)}`);
+};
+
 export const createResourceQueries = (pool: CommonQueryMethods, wellKnownCache: WellKnownCache) => {
-  const findTotalNumberOfResources = async (excludeManagementApis: boolean) => {
+  const findTotalNumberOfResources = async (options?: ResourceQueryOptions) => {
     const { count } = await pool.one<{ count: string }>(sql`
       select count(*)
       from ${table}
-      ${buildManagementApiExclusion(excludeManagementApis)}
+      ${buildResourceConditions(options)}
     `);
 
     return { count: Number(count) };
   };
 
   const findAllResources = async (
-    excludeManagementApis: boolean,
+    options?: ResourceQueryOptions,
     limit?: number,
     offset?: number
   ) =>
     pool.any<Resource>(sql`
       select ${sql.join(Object.values(fields), sql`, `)}
       from ${table}
-      ${buildManagementApiExclusion(excludeManagementApis)}
+      ${buildResourceConditions(options)}
+      order by ${fields.id}
       ${conditionalSql(limit, (value) => sql`limit ${value}`)}
       ${conditionalSql(offset, (value) => sql`offset ${value}`)}
     `);

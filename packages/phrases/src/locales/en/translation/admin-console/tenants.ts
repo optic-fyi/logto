@@ -16,14 +16,11 @@ const tenants = {
     purchase_title: 'SELF-HOSTED PLANS',
     purchase_description:
       'Self-hosted Pro and Enterprise unlock paid features on your own instance, such as hiding the Logto branding, bringing your own UI, Console collaboration, and unlimited SAML applications. Buy a plan to get your license key.',
-    purchase_button: 'View self-hosted plans',
     buy_license_button: 'Buy a license',
     install_title: 'INSTALL LICENSE',
     install_description: 'Paste the license key you got after purchasing a self-hosted plan.',
     install_button: 'Install license',
     key_field: 'License key',
-    key_field_description:
-      'The key is verified on your instance and sent to Logto when the license refreshes. Contact Logto for a fresh key if the one you have has expired.',
     key_field_cloud_description:
       'The key is verified on your instance and sent to Logto when the license refreshes. Get a fresh key from Logto Cloud if the one you have has expired.',
     key_placeholder: 'Paste your license key here',
@@ -47,8 +44,6 @@ const tenants = {
     refusal_reason_expired: 'expired',
     refusal_reason_revoked: 'revoked',
     refusal_reason_unknown: 'not available',
-    grace_expired_description:
-      'The license grace period ended on {{graceEndsAt}}. This deployment has reverted to OSS defaults. Contact Logto for a fresh license key and install it again.',
     grace_expired_cloud_description:
       'The license grace period ended on {{graceEndsAt}}. This deployment has reverted to OSS defaults. Get a fresh license key from Logto Cloud and install it again.',
     get_fresh_key_button: 'Get a fresh license key',
@@ -59,6 +54,15 @@ const tenants = {
     usage_metric_mau: 'Monthly active users',
     usage_metric_access_tokens: 'Monthly access tokens',
     usage_metric_production_deployments: 'Production deployments',
+    build_integrity_field: 'Build',
+    build_integrity_official: 'Official',
+    build_integrity_unofficial: 'Unofficial',
+    build_integrity_modified: 'Modified',
+    build_integrity_unofficial_description:
+      'This deployment is not running an official Logto release build. Logto Support may be unable to help with issues caused by modified code. Tampering with license verification is not permitted under the Self-hosted Subscription Terms.',
+    build_integrity_modified_description:
+      'Some files in this Logto release build have been modified. Logto Support may be unable to help with issues caused by modified code. Tampering with license verification is not permitted under the Self-hosted Subscription Terms.',
+    build_integrity_terms_action: 'View terms',
   },
   members: {
     card_title: 'Manage tenants more securely with Logto Cloud',

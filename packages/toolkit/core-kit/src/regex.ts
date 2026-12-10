@@ -1,4 +1,11 @@
-export const emailRegEx = /^\S+@\S+\.\S+$/;
+/**
+ * Excludes the address syntax that mail libraries parse (quotes, comments, groups, lists and domain
+ * literals) and control characters, which some of them drop, so an accepted value names exactly one
+ * mailbox. Each part also excludes the separator that follows it (`@` after the local part, `.`
+ * after a domain label), which keeps matching linear in the input length.
+ */
+export const emailRegEx =
+  /^[^\s\p{Cc}"(),:;<>@[\\\]]+@[^\s\p{Cc}"(),.:;<>@[\\\]]+(?:\.[^\s\p{Cc}"(),.:;<>@[\\\]]+)+$/u;
 /** Validates full email address or email domain. */
 export const emailOrEmailDomainRegEx =
   /^(?:[^\s@]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+|@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+)$(?![\s\S])/u;
@@ -21,10 +28,11 @@ export const numberAndAlphabetRegEx = /^[\dA-Za-z]+$/;
  */
 
 /**
- * Maximum length for custom tenant ID. Cloud derives admin tenant IDs such as `m-<tenantId>` and
- * `t-<tenantId>` from it, which must fit the 21-character ID columns.
+ * Maximum length for custom tenant ID. Set to 36 so a canonical UUID fits. Cloud derives admin
+ * tenant IDs such as `m-<tenantId>` and `t-<tenantId>` from it, which then reach 38 characters —
+ * within the 64-character ID columns.
  */
-export const customTenantIdMaxLength = 19;
+export const customTenantIdMaxLength = 36;
 
 /** Pattern for custom tenant ID: lowercase letters, numbers, and hyphens only */
 export const customTenantIdRegEx = /^[\da-z-]+$/;
