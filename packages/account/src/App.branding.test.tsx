@@ -42,9 +42,13 @@ jest.mock('./apis/user', () => ({
 
 const querySignature = () => document.querySelector('[data-logto-signature="secured"]');
 
+// Fork divergence: upstream renders the "Powered by Logto" signature when
+// `hideLogtoBranding` is false, but this fork removes the watermark component
+// entirely (self-hosted OSS can never hide it via settings), so it renders in
+// neither case. If this fails, the watermark render is back.
 describe('Account Center Logto branding', () => {
   it.each([true, false])(
-    'is hidden while settings load and follows hideLogtoBranding=%s afterwards',
+    'is never rendered with hideLogtoBranding=%s',
     async (hideLogtoBranding) => {
       window.history.pushState({}, '', '/account/email');
       const { default: App } = await import('./App');
@@ -55,7 +59,7 @@ describe('Account Center Logto branding', () => {
       await act(async () => {
         resolveSettings({ ...mockSignInExperienceSettings, hideLogtoBranding });
       });
-      expect(Boolean(querySignature())).toBe(!hideLogtoBranding);
+      expect(querySignature()).toBeNull();
     }
   );
 });

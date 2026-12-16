@@ -62,5 +62,5 @@ jobs:
         with:
           logto-artifact: integration-test-${{ github.sha }}-dev-features-${{ env.DEV_FEATURES_ENABLED }}
           test-target: ${{ matrix.target }}
-          pnpm-version: 10
+          pnpm-version: 12
           node-version: ^22.14.0
