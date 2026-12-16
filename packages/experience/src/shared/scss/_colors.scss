@@ -1,5 +1,5 @@
 /*
- * Color theme: the Optic palette ("soft brutalism on grid paper").
+ * Color theme: the Optic palette (paper / night grounds, warm ink, one honey accent).
  *
  * Source of truth for the values is `packages/optic-ui/src/styles/theme.css` (synced from the
  * optic-fyi monorepo's packages/ui). Logto's token NAMES are kept so no stylesheet has to change;
@@ -8,91 +8,94 @@
  *
  * Roles, verified against WCAG AA (4.5:1) on the card surface:
  * - `--color-brand-default`, `--color-type-link`, `--color-danger-default` are used as TEXT, border
- *   and outline colour, so they hold the kit's dark `*-foreground` ink (light) or the lifted hue
+ *   and outline colour, so they hold the kit's `*-foreground` ink (light) or the lifted hue
  *   (dark), never the pastel fill, which fails contrast as text.
  * - Filled controls take their pastel fill from the kit components (`optic-ui/button`).
  * - No gradients, no blur, no soft shadows: surfaces are flat and shadows are hard offsets.
+ *
+ * Ramp stops without a kit comment are mid-tones kept from the previous ramp; the kit now ships
+ * fewer stops per hue, and these sit between the new endpoints without changing any hue.
  */
 
 /* Static */
 @mixin static {
   --color-static-white: #fff;
   --color-static-black: #000;
-  --color-static-dark-type-primary: #f4eee2; // For loading icon use
+  --color-static-dark-type-primary: #f6f1e6; // For loading icon use
   --color-shadow-1: 4px 4px 0 0 var(--color-line-border);
   --color-shadow-2: 4px 4px 0 0 var(--color-line-border);
   --color-shadow-2-reversed: 4px -4px 0 0 var(--color-line-border);
 }
 
 @mixin light {
-  /* Color palette: neutral ramp, warm-tinted like the kit's cream/ink */
+  /* Color palette: neutral ramp, warm-tinted like the kit's paper/ink */
   --color-neutral-0: #0000;
-  --color-neutral-10: #2f2a3a; // foreground
-  --color-neutral-20: #3b3347;
-  --color-neutral-50: #6b6275; // muted-foreground
-  --color-neutral-80: #d9c7a6; // border-strong
-  --color-neutral-90: #eadfcb; // border
-  --color-neutral-95: #f3ebdd; // muted
+  --color-neutral-10: #14120f; // foreground
+  --color-neutral-20: #2b2721; // primary-deep
+  --color-neutral-50: #645b50; // muted-foreground
+  --color-neutral-80: #c9bca5; // border-strong
+  --color-neutral-90: #e2d8c6; // border
+  --color-neutral-95: #efe8da; // muted
   --color-neutral-99: #fffdf7; // card
   --color-neutral-100: #fffdf7; // card
 
   --color-neutral-variant-60: #8a8195;
   --color-neutral-variant-70: #b7aebf;
-  --color-neutral-variant-80: #e3d6bf; // input
-  --color-neutral-variant-90: #f1e4cc; // grid-line
+  --color-neutral-variant-80: #d8cdb9; // input
+  --color-neutral-variant-90: #e9e1d2; // grid-line
 
-  /* Danger: ramp from the kit's coral. 30/40 are ink-safe on card, 50 is the pastel fill */
+  /* Danger: ramp from the kit's coral. 40 is ink-safe on card, 50 is the deep */
   --color-danger-30: #2a0e0e;
-  --color-danger-40: #4a1414; // coral-foreground, 14.7:1 on card
-  --color-danger-50: #c9615e; // destructive-deep
+  --color-danger-40: #9a3522; // coral-foreground, 7.1:1 on card
+  --color-danger-50: #b3402a; // destructive-deep
 
   /* Success: ramp from the kit's mint */
-  --color-success-60: #6baa78; // mint-deep
-  --color-success-70: #9ed3a8; // mint
+  --color-success-60: #47a06d; // mint-deep
+  --color-success-70: #9ed3a8;
   --color-success-80: #b6dfbe;
   --color-success-90: #d3ecd8;
 
   /* Brand: ramp from the kit's honey */
-  --color-brand-30: #3b2a12; // primary-foreground
-  --color-brand-40: #3b2a12; // primary-foreground, 13.5:1 on card
-  --color-brand-50: #c58e2b; // primary-deep
-  --color-brand-60: #dfaa56; // primary
+  --color-brand-30: #3b2a12;
+  --color-brand-40: #6e4a0c; // honey-foreground, 7.8:1 on card
+  --color-brand-50: #c58e2b;
+  --color-brand-60: #e0aa55; // honey-deep
   --color-brand-70: #e8c07e;
 
   --color-alert-60: #8f6419;
   --color-alert-70: #c58e2b;
   --color-alert-90: #f5dcae;
-  --color-alert-99: #fbebcf; // accent
+  --color-alert-99: #f6e6c6; // accent
 
   /* Text & Icon */
   --color-type-primary: var(--color-neutral-10);
   --color-type-secondary: var(--color-neutral-50);
-  --color-type-disable: rgba(47, 42, 58, 45%); // 45% --color-neutral-10
+  --color-type-disable: rgba(20, 18, 15, 45%); // 45% --color-neutral-10
   --color-type-link: var(--color-brand-default);
 
   /* Line */
-  --color-line-divider: #eadfcb; // border
-  --color-line-border: #d9c7a6; // border-strong
-  --color-line-border-transparent: rgba(47, 42, 58, 25%); // 25% --color-neutral-10
+  --color-line-divider: #e2d8c6; // border
+  --color-line-border: #c9bca5; // border-strong
+  --color-line-border-transparent: rgba(20, 18, 15, 25%); // 25% --color-neutral-10
 
   /* Container */
   --color-container-on-alert: var(--color-alert-60);
   --color-container-alert: var(--color-alert-99);
 
-  /* Background: grid-paper page, card surfaces */
-  --color-bg-body-base: #fff8ec; // background
+  /* Background: paper page, card surfaces */
+  --color-bg-body-base: #f4efe4; // background
   --color-bg-body: #fffdf7; // card
   --color-bg-layer-1: #fffdf7; // card
-  --color-bg-layer-2: #f3ebdd; // muted
+  --color-bg-layer-2: #efe8da; // muted
   --color-bg-body-overlay: #fffdf7;
-  --color-bg-float-base: #fff8ec; // background
+  --color-bg-float-base: #f4efe4; // background
   --color-bg-float: #fffdf7; // card
   --color-bg-float-overlay: #fffdf7;
-  --color-bg-mask: rgba(47, 42, 58, 45%);
-  --color-bg-toast: #2f2a3a;
-  --color-bg-state-unselected: #eadfcb;
-  --color-bg-state-disabled: rgba(47, 42, 58, 8%); // 8% --color-neutral-10
-  --color-bg-light: #f3ebdd;
+  --color-bg-mask: rgba(20, 18, 15, 45%);
+  --color-bg-toast: #14120f; // foreground
+  --color-bg-state-unselected: #e2d8c6; // border
+  --color-bg-state-disabled: rgba(20, 18, 15, 8%); // 8% --color-neutral-10
+  --color-bg-light: #efe8da; // muted
 
   /* Brand */
   --color-brand-default: var(--color-brand-40);
@@ -112,15 +115,15 @@
   --color-success-disable: var(--color-success-90);
 
   /* Overlay */
-  --color-overlay-neutral-hover: rgba(47, 42, 58, 8%); // 8% --color-neutral-10
-  --color-overlay-neutral-pressed: rgba(47, 42, 58, 12%); // 12% --color-neutral-10
-  --color-overlay-neutral-focused: rgba(142, 197, 232, 40%); // kit ring (sky)
-  --color-overlay-danger-hover: rgba(74, 20, 20, 8%); // 8% --color-danger-40
-  --color-overlay-danger-pressed: rgba(74, 20, 20, 12%); // 12% --color-danger-40
-  --color-overlay-danger-focused: rgba(233, 139, 136, 40%); // kit destructive, like `aria-invalid:ring`
-  --color-overlay-brand-hover: rgba(223, 170, 86, 20%); // 20% honey
-  --color-overlay-brand-pressed: rgba(223, 170, 86, 30%); // 30% honey
-  --color-overlay-brand-focused: rgba(142, 197, 232, 40%); // kit ring (sky)
+  --color-overlay-neutral-hover: rgba(20, 18, 15, 8%); // 8% --color-neutral-10
+  --color-overlay-neutral-pressed: rgba(20, 18, 15, 12%); // 12% --color-neutral-10
+  --color-overlay-neutral-focused: rgba(224, 170, 85, 40%); // kit ring
+  --color-overlay-danger-hover: rgba(154, 53, 34, 8%); // 8% --color-danger-40
+  --color-overlay-danger-pressed: rgba(154, 53, 34, 12%); // 12% --color-danger-40
+  --color-overlay-danger-focused: rgba(179, 64, 42, 40%); // kit destructive-deep, like `aria-invalid:ring`
+  --color-overlay-brand-hover: rgba(224, 170, 85, 20%); // 20% honey-deep
+  --color-overlay-brand-pressed: rgba(224, 170, 85, 30%); // 30% honey-deep
+  --color-overlay-brand-focused: rgba(224, 170, 85, 40%); // kit ring
 
   --color-surface: var(--color-neutral-99);
 }
@@ -128,81 +131,81 @@
 @mixin dark {
   /* Color palette: the kit's dark ramp */
   --color-neutral-0: #fff;
-  --color-neutral-10: #f4eee2; // foreground
-  --color-neutral-20: #ebe4d6;
-  --color-neutral-50: #b7aebf; // muted-foreground
-  --color-neutral-80: #14121a; // border-strong
-  --color-neutral-90: #3d3746; // border
-  --color-neutral-95: #332e3b; // muted
-  --color-neutral-99: #28242f; // card
-  --color-neutral-100: #1e1b26; // background
+  --color-neutral-10: #f6f1e6; // foreground
+  --color-neutral-20: #e6dfd1; // primary-deep
+  --color-neutral-50: #a79e8f; // muted-foreground
+  --color-neutral-80: #433c34; // border-strong
+  --color-neutral-90: #2a2622; // border
+  --color-neutral-95: #1c1a17; // muted
+  --color-neutral-99: #171513; // card
+  --color-neutral-100: #0b0a09; // background
 
   --color-neutral-variant-60: #928f9a;
   --color-neutral-variant-70: #78767f;
-  // The kit's dark `--input` (#463f50) is 1.5:1 on the card; Logto's original was 2.7:1. This is the
-  // kit palette's purple-grey one step lighter, 2.6:1, so input outlines stay as visible as before.
+  // The kit's dark `--input` (#36312b) is 1.4:1 on the card; input outlines need ~3:1 to stay
+  // visible, so this keeps the lifted purple-grey (3.1:1), which reads neutral on the warm card.
   --color-neutral-variant-80: #6a6275;
-  --color-neutral-variant-90: #2a2633; // grid-line
+  --color-neutral-variant-90: #171513; // grid-line
 
   --color-danger-30: #ffd9d7;
-  --color-danger-40: #f2a2a0; // coral
-  --color-danger-50: #d97b78; // destructive
-  --color-danger-60: #d97b78;
-  --color-danger-70: #d97b78;
-  --color-danger-80: #a5504d; // destructive-deep
+  --color-danger-40: #f0a08e; // coral-foreground, 8.8:1 on card
+  --color-danger-50: #d9694f; // destructive-deep
+  --color-danger-60: #d9694f;
+  --color-danger-70: #d9694f;
+  --color-danger-80: #a5504d;
 
-  --color-success-60: #6fb07f; // mint
-  --color-success-70: #6fb07f; // mint
-  --color-success-80: #4c8558; // mint-deep
+  --color-success-60: #47a06d; // mint-deep
+  --color-success-70: #93d2ab; // mint-foreground
+  --color-success-80: #4c8558;
   --color-success-90: #2d5236;
 
-  --color-brand-30: #f7ddb0; // accent-foreground
-  --color-brand-40: #f7ddb0; // accent-foreground, 11.5:1 on card
+  --color-brand-30: #f0c987; // honey-foreground
+  --color-brand-40: #f0c987; // honey-foreground, 11.6:1 on card
   --color-brand-50: #e8c07e;
-  --color-brand-60: #8f6419; // primary-deep
-  --color-brand-70: #c58e2b; // primary
+  --color-brand-60: #8f6419;
+  --color-brand-70: #e0aa55; // honey-deep
 
   /* Flat surfaces: Logto's dark theme tinted these with gradients; the kit forbids gradients. */
   --color-surface: var(--color-neutral-99);
-  --color-surface-1: #28242f;
-  --color-surface-2: #28242f;
-  --color-surface-3: #28242f;
-  --color-surface-4: #332e3b;
+  --color-surface-1: #171513; // card
+  --color-surface-2: #171513; // card
+  --color-surface-3: #171513; // card
+  --color-surface-4: #1c1a17; // muted
 
   --color-alert-60: #c58e2b;
   --color-alert-70: #c58e2b;
-  --color-alert-90: #3a3024; // accent
-  --color-alert-99: #3a3024; // accent
+  --color-alert-90: #2c2418; // accent
+  --color-alert-99: #2c2418; // accent
 
   /* Text & Icon */
   --color-type-primary: var(--color-neutral-10);
   --color-type-secondary: var(--color-neutral-50);
-  --color-type-disable: rgba(244, 238, 226, 40%); // 40% --color-neutral-10
+  --color-type-disable: rgba(246, 241, 230, 40%); // 40% --color-neutral-10
   --color-type-link: var(--color-brand-default);
 
   /* Line */
-  --color-line-divider: #3d3746; // border
-  --color-line-border: #463f50; // input
-  --color-line-border-transparent: rgba(244, 238, 226, 20%); // 20% --color-neutral-10
+  --color-line-divider: #2a2622; // border
+  --color-line-border: #36312b; // input
+  --color-line-border-transparent: rgba(246, 241, 230, 20%); // 20% --color-neutral-10
 
   /* Container */
   --color-container-on-alert: var(--color-alert-60);
   --color-container-alert: var(--color-alert-90);
 
   /* Background */
-  --color-bg-body-base: #1e1b26; // background
+  --color-bg-body-base: #0b0a09; // background
   --color-bg-body: var(--color-surface);
   --color-bg-body-overlay: var(--color-surface-2);
-  --color-bg-layer-1: #28242f; // card
+  --color-bg-layer-1: #171513; // card
   --color-bg-layer-2: var(--color-surface-4);
-  --color-bg-float-base: #1e1b26; // background
+  --color-bg-float-base: #0b0a09; // background
   --color-bg-float: var(--color-surface-3);
   --color-bg-float-overlay: var(--color-surface-4);
   --color-bg-mask: rgba(0, 0, 0, 60%);
-  --color-bg-toast: #463f50;
-  --color-bg-state-unselected: #3d3746;
-  --color-bg-state-disabled: rgba(244, 238, 226, 8%); // 8% --color-neutral-10
-  --color-bg-light: rgba(244, 238, 226, 16%);
+  --color-bg-toast: #1c1a17; // muted
+  --color-bg-state-unselected: #2a2622; // border
+  --color-bg-state-disabled: rgba(246, 241, 230, 8%); // 8% --color-neutral-10
+  --color-bg-light: rgba(246, 241, 230, 16%);
 
   /* Brand */
   --color-brand-default: var(--color-brand-40);
@@ -222,13 +225,13 @@
   --color-success-disable: var(--color-success-90);
 
   /* Overlay */
-  --color-overlay-neutral-hover: rgba(244, 238, 226, 8%); // 8% --color-neutral-10
-  --color-overlay-neutral-pressed: rgba(244, 238, 226, 12%); // 12% --color-neutral-10
-  --color-overlay-neutral-focused: rgba(94, 156, 203, 50%); // kit ring (sky, dark)
-  --color-overlay-danger-hover: rgba(242, 162, 160, 10%); // 10% --color-danger-40
-  --color-overlay-danger-pressed: rgba(242, 162, 160, 16%); // 16% --color-danger-40
-  --color-overlay-danger-focused: rgba(217, 123, 120, 40%); // kit destructive (dark), like `aria-invalid:ring`
-  --color-overlay-brand-hover: rgba(247, 221, 176, 10%); // 10% --color-brand-40
-  --color-overlay-brand-pressed: rgba(247, 221, 176, 16%); // 16% --color-brand-40
-  --color-overlay-brand-focused: rgba(94, 156, 203, 50%); // kit ring (sky, dark)
+  --color-overlay-neutral-hover: rgba(246, 241, 230, 8%); // 8% --color-neutral-10
+  --color-overlay-neutral-pressed: rgba(246, 241, 230, 12%); // 12% --color-neutral-10
+  --color-overlay-neutral-focused: rgba(224, 170, 85, 50%); // kit ring
+  --color-overlay-danger-hover: rgba(240, 160, 142, 10%); // 10% --color-danger-40
+  --color-overlay-danger-pressed: rgba(240, 160, 142, 16%); // 16% --color-danger-40
+  --color-overlay-danger-focused: rgba(217, 105, 79, 40%); // kit destructive-deep, like `aria-invalid:ring`
+  --color-overlay-brand-hover: rgba(240, 201, 135, 10%); // 10% --color-brand-40
+  --color-overlay-brand-pressed: rgba(240, 201, 135, 16%); // 16% --color-brand-40
+  --color-overlay-brand-focused: rgba(224, 170, 85, 50%); // kit ring
 }

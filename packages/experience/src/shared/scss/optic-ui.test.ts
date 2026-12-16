@@ -65,11 +65,11 @@ describe('optic-ui.css', () => {
 
   // If this fails: the kit palette no longer reaches the page, so kit components lose their colors.
   it("should define the kit's palette variables", () => {
-    expect(css).toMatch(/--primary:\s*#dfaa56/i);
+    expect(css).toMatch(/--primary:\s*#14120f/i);
   });
 
-  // If this fails: the Nunito font files are no longer bundled, so text falls back to system fonts.
-  it('should bundle the Nunito variable font', () => {
-    expect(css).toContain('font-family: Nunito Variable');
+  // If this fails: the Inter font files are no longer bundled, so text falls back to system fonts.
+  it('should bundle the Inter variable font', () => {
+    expect(css).toContain('font-family: Inter Variable');
   });
 });
