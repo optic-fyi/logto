@@ -1,103 +1,164 @@
-/* Optic palette: pastel-matte "soft brutalism on grid paper". Hex only (parsed by theme.test.ts). */
+/*
+ * Optic palette: the optic.fyi brand (paper / night grounds, warm ink, one amber accent) on
+ * flat, opaque working surfaces with 1px hairlines. No blur, no glow, no shadow depth.
+ * The shadcn tokens below are opaque hex (parsed and contrast-checked by theme.test.ts).
+ * `--glass*`, `--edge`, `--hi`, `--shadow-glass*`, `--blob-*` are legacy compat aliases kept
+ * so unmigrated components still compile; they resolve to flat values (opaque / none).
+ * Amber (honey) is the brand accent for UI fills; the logo mark's pupil is a separate
+ * `--pupil` token used only by the brand mark, never as a UI fill.
+ */
 :root {
-  --radius: 1rem;
-  --background: #FFF8EC;
-  --foreground: #2F2A3A;
+  color-scheme: light;
+  --radius: 0.625rem;
+  --background: #F4EFE4;
+  --foreground: #14120F;
   --card: #FFFDF7;
-  --card-foreground: #2F2A3A;
+  --card-foreground: #14120F;
   --popover: #FFFDF7;
-  --popover-foreground: #2F2A3A;
-  --primary: #DFAA56;
-  --primary-foreground: #3B2A12;
-  --primary-deep: #C58E2B;
-  --secondary: #CFE6F5;
-  --secondary-foreground: #1E3A52;
-  --muted: #F3EBDD;
-  --muted-foreground: #6B6275;
-  --accent: #FBEBCF;
-  --accent-foreground: #3B2A12;
-  --destructive: #E98B88;
-  --destructive-foreground: #4A1414;
-  --destructive-deep: #C9615E;
-  --border: #EADFCB;
-  --input: #E3D6BF;
-  --border-strong: #D9C7A6;
-  --grid-line: #F1E4CC;
-  --ring: #8EC5E8;
-  --sky: #8EC5E8;
-  --sky-foreground: #16324A;
-  --sky-deep: #5B97C2;
-  --mint: #9ED3A8;
-  --mint-foreground: #173D22;
-  --mint-deep: #6BAA78;
-  --coral: #F2A2A0;
-  --coral-foreground: #4A1414;
-  --coral-deep: #D27471;
-  --lavender: #C3B1E1;
-  --lavender-foreground: #2E2150;
-  --lavender-deep: #9A84C4;
-  --chart-1: #DFAA56;
-  --chart-2: #8EC5E8;
-  --chart-3: #9ED3A8;
-  --chart-4: #F2A2A0;
-  --chart-5: #C3B1E1;
-  --sidebar: #FFF3DE;
-  --sidebar-foreground: #2F2A3A;
-  --sidebar-primary: #DFAA56;
-  --sidebar-primary-foreground: #3B2A12;
-  --sidebar-accent: #FBEBCF;
-  --sidebar-accent-foreground: #3B2A12;
-  --sidebar-border: #EADFCB;
-  --sidebar-ring: #8EC5E8;
+  --popover-foreground: #14120F;
+  --primary: #14120F;
+  --primary-foreground: #FFFDF7;
+  --primary-deep: #2B2721;
+  --secondary: #EAE1D0;
+  --secondary-foreground: #14120F;
+  --muted: #EFE8DA;
+  --muted-foreground: #645B50;
+  --accent: #F6E6C6;
+  --accent-foreground: #14120F;
+  --destructive: #F6E3DE;
+  --destructive-foreground: #9A3522;
+  --destructive-deep: #B3402A;
+  --border: #E2D8C6;
+  --input: #D8CDB9;
+  --border-strong: #C9BCA5;
+  --grid-line: #E9E1D2;
+  --ring: #E0AA55;
+  /* Logo mark only; never a UI fill. UI accent stays --honey-deep / --ring (#E0AA55). */
+  --pupil: #D99A1F;
+  --honey: #F8E7C4;
+  --honey-foreground: #6E4A0C;
+  --honey-deep: #E0AA55;
+  --sky: #E2E8EE;
+  --sky-foreground: #2B4C66;
+  --sky-deep: #5B87A8;
+  --mint: #E2F0E6;
+  --mint-foreground: #22603B;
+  --mint-deep: #47A06D;
+  --coral: #F6E3DE;
+  --coral-foreground: #9A3522;
+  --coral-deep: #C4553D;
+  --lavender: #EAE4EF;
+  --lavender-foreground: #54406C;
+  --lavender-deep: #8A73A8;
+  --chart-1: #E0AA55;
+  --chart-2: #5B87A8;
+  --chart-3: #47A06D;
+  --chart-4: #C4553D;
+  --chart-5: #8A73A8;
+  --sidebar: #F9F5EC;
+  --sidebar-foreground: #14120F;
+  --sidebar-primary: #14120F;
+  --sidebar-primary-foreground: #FFFDF7;
+  --sidebar-accent: #FFFDF7;
+  --sidebar-accent-foreground: #14120F;
+  --sidebar-border: #E2D8C6;
+  --sidebar-ring: #E0AA55;
+  /* Flat compat: opaque card fills, no translucency. */
+  --glass: #FFFDF7;
+  --glass-2: #FFFDF7;
+  --glass-3: #FFFDF7;
+  /* Alias of --line; delete once apps migrate off border-edge (plan 005/006). */
+  --edge: rgba(20, 18, 15, 0.08);
+  --line: rgba(20, 18, 15, 0.08);
+  --line-2: rgba(20, 18, 15, 0.14);
+  --track: rgba(20, 18, 15, 0.07);
+  --hi: inset 0 1px 0 rgba(255, 253, 247, 0.9);
+  /* Flat compat: no shadow depth; legacy names kept so unmigrated components compile. */
+  --shadow-glass: none;
+  --shadow-glass-lg: none;
+  --blur: saturate(140%) blur(18px);
+  /* Flat compat: nulled so bg-ambient renders as plain ground plus grid. */
+  --blob-1: transparent;
+  --blob-2: transparent;
+  --blob-3: transparent;
+  --blob-4: transparent;
+  --ambient-grid: rgba(20, 18, 15, 0.035);
+  --scrim: rgba(11, 10, 9, 0.5);
 }
 
 .dark {
-  --background: #1E1B26;
-  --foreground: #F4EEE2;
-  --card: #28242F;
-  --card-foreground: #F4EEE2;
-  --popover: #28242F;
-  --popover-foreground: #F4EEE2;
-  --primary: #C58E2B;
-  --primary-foreground: #1E1B26;
-  --primary-deep: #8F6419;
-  --secondary: #2C3A4A;
-  --secondary-foreground: #CFE6F5;
-  --muted: #332E3B;
-  --muted-foreground: #B7AEBF;
-  --accent: #3A3024;
-  --accent-foreground: #F7DDB0;
-  --destructive: #D97B78;
-  --destructive-foreground: #2A0E0E;
-  --destructive-deep: #A5504D;
-  --border: #3D3746;
-  --input: #463F50;
-  --border-strong: #14121A;
-  --grid-line: #2A2633;
-  --ring: #5E9CCB;
-  --sky: #5E9CCB;
-  --sky-foreground: #0F2233;
-  --sky-deep: #3F7299;
-  --mint: #6FB07F;
-  --mint-foreground: #0F2616;
-  --mint-deep: #4C8558;
-  --coral: #D97B78;
-  --coral-foreground: #2A0E0E;
-  --coral-deep: #A5504D;
-  --lavender: #9A86C6;
-  --lavender-foreground: #1C1433;
-  --lavender-deep: #735FA0;
-  --chart-1: #C58E2B;
-  --chart-2: #5E9CCB;
-  --chart-3: #6FB07F;
-  --chart-4: #D97B78;
-  --chart-5: #9A86C6;
-  --sidebar: #231F2B;
-  --sidebar-foreground: #F4EEE2;
-  --sidebar-primary: #C58E2B;
-  --sidebar-primary-foreground: #1E1B26;
-  --sidebar-accent: #3A3024;
-  --sidebar-accent-foreground: #F7DDB0;
-  --sidebar-border: #3D3746;
-  --sidebar-ring: #5E9CCB;
+  color-scheme: dark;
+  --background: #0B0A09;
+  --foreground: #F6F1E6;
+  --card: #171513;
+  --card-foreground: #F6F1E6;
+  --popover: #1C1A17;
+  --popover-foreground: #F6F1E6;
+  --primary: #FFFDF7;
+  --primary-foreground: #14120F;
+  --primary-deep: #E6DFD1;
+  --secondary: #211E1B;
+  --secondary-foreground: #F6F1E6;
+  --muted: #1C1A17;
+  --muted-foreground: #A79E8F;
+  --accent: #2C2418;
+  --accent-foreground: #F6F1E6;
+  --destructive: #351C16;
+  --destructive-foreground: #F0A08E;
+  --destructive-deep: #D9694F;
+  --border: #2A2622;
+  --input: #36312B;
+  --border-strong: #433C34;
+  --grid-line: #171513;
+  --ring: #E0AA55;
+  /* Logo mark only; never a UI fill. UI accent stays --honey-deep / --ring (#E0AA55). */
+  --pupil: #D99A1F;
+  --honey: #30261A;
+  --honey-foreground: #F0C987;
+  --honey-deep: #E0AA55;
+  --sky: #1B242D;
+  --sky-foreground: #A9C6DE;
+  --sky-deep: #6E9CC0;
+  --mint: #16281D;
+  --mint-foreground: #93D2AB;
+  --mint-deep: #47A06D;
+  --coral: #351C16;
+  --coral-foreground: #F0A08E;
+  --coral-deep: #D9694F;
+  --lavender: #251F2C;
+  --lavender-foreground: #CBBBE0;
+  --lavender-deep: #9C86BC;
+  --chart-1: #E0AA55;
+  --chart-2: #6E9CC0;
+  --chart-3: #47A06D;
+  --chart-4: #D9694F;
+  --chart-5: #9C86BC;
+  --sidebar: #131110;
+  --sidebar-foreground: #F6F1E6;
+  --sidebar-primary: #FFFDF7;
+  --sidebar-primary-foreground: #14120F;
+  --sidebar-accent: #211E1B;
+  --sidebar-accent-foreground: #F6F1E6;
+  --sidebar-border: #2A2622;
+  --sidebar-ring: #E0AA55;
+  /* Flat compat: opaque card fills, no translucency. */
+  --glass: #171513;
+  --glass-2: #1C1A17;
+  --glass-3: #171513;
+  /* Alias of --line; delete once apps migrate off border-edge (plan 005/006). */
+  --edge: rgba(255, 253, 247, 0.08);
+  --line: rgba(255, 253, 247, 0.08);
+  --line-2: rgba(255, 253, 247, 0.14);
+  --track: rgba(255, 253, 247, 0.08);
+  --hi: inset 0 1px 0 rgba(255, 253, 247, 0.06);
+  /* Flat compat: no shadow depth; legacy names kept so unmigrated components compile. */
+  --shadow-glass: none;
+  --shadow-glass-lg: none;
+  /* Flat compat: nulled so bg-ambient renders as plain ground plus grid. */
+  --blob-1: transparent;
+  --blob-2: transparent;
+  --blob-3: transparent;
+  --blob-4: transparent;
+  --ambient-grid: rgba(255, 253, 247, 0.025);
+  --scrim: rgba(0, 0, 0, 0.6);
 }

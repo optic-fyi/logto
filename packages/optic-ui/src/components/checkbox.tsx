@@ -3,7 +3,7 @@ import { cn } from "cn"
 import { Checkbox as CheckboxPrimitive } from "radix-ui"
 import { CheckIcon } from "lucide-react"
 
-/** Renders a chunky checkbox that fills mint when checked. */
+/** Renders a hairline checkbox that fills mint when checked. */
 function Checkbox({
   className,
   ...props
@@ -12,7 +12,7 @@ function Checkbox({
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "peer relative flex size-5 shrink-0 items-center justify-center rounded-md border-2 border-input bg-card transition-colors outline-none group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2.5 focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-destructive-deep aria-invalid:ring-4 aria-invalid:ring-destructive/25 data-checked:border-mint-deep data-checked:bg-mint data-checked:text-mint-foreground group-has-[:focus-visible]/field-label:data-checked:border-mint-deep",
+        "peer relative flex size-5 shrink-0 items-center justify-center rounded-[10px] border border-input bg-card transition-colors outline-none group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2.5 focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-destructive-deep aria-invalid:ring-4 aria-invalid:ring-destructive/25 data-checked:border-mint-deep data-checked:bg-mint data-checked:text-mint-foreground group-has-[:focus-visible]/field-label:data-checked:border-mint-deep",
         className
       )}
       {...props}

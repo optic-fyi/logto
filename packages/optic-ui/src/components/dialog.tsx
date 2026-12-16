@@ -35,7 +35,7 @@ function DialogClose({
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
 }
 
-/** Renders the flat 35%-ink overlay behind dialog content (no blur). */
+/** Renders the soft dimmed overlay behind dialog content. */
 function DialogOverlay({
   className,
   ...props
@@ -52,7 +52,7 @@ function DialogOverlay({
   )
 }
 
-/** Renders centered dialog content in a bordered, offset-shadow panel with an optional close button. */
+/** Renders centered dialog content in an overlay panel with an optional close button. */
 function DialogContent({
   className,
   children,
@@ -67,7 +67,7 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl border-2 border-border-strong bg-card p-4 text-sm text-card-foreground shadow-block outline-none duration-100 sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border border-line bg-popover p-4 text-sm text-card-foreground shadow-sm outline-none duration-100 sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 motion-reduce:animate-none",
           className
         )}
         {...props}
@@ -115,7 +115,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-2xl border-t border-border-strong bg-muted/50 p-4 sm:flex-row sm:justify-end",
+        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t border-line bg-card p-4 sm:flex-row sm:justify-end",
         className
       )}
       {...props}
@@ -130,7 +130,7 @@ function DialogFooter({
   )
 }
 
-/** Renders the accessible dialog title at large extrabold weight. */
+/** Renders the accessible dialog title at large bold weight. */
 function DialogTitle({
   className,
   ...props
@@ -139,7 +139,7 @@ function DialogTitle({
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        "font-heading text-lg leading-none font-extrabold",
+        "font-heading text-lg leading-none font-bold tracking-[-0.02em]",
         className
       )}
       {...props}

@@ -3,19 +3,19 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 const alertVariants = cva(
-  "group/alert relative grid w-full gap-0.5 rounded-2xl border-2 px-3.5 py-3 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
+  "group/alert relative grid w-full gap-0.5 rounded-xl border px-3.5 py-3 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "border-border-strong bg-card text-card-foreground",
-        sky: "border-sky-deep/40 bg-sky/25 text-foreground *:[svg]:text-sky-deep",
-        mint: "border-mint-deep/40 bg-mint/25 text-foreground *:[svg]:text-mint-deep",
+        default: "border border-line bg-card text-card-foreground",
+        sky: "border-sky-deep/40 bg-sky-deep/15 text-foreground *:[svg]:text-sky-deep",
+        mint: "border-mint-deep/40 bg-mint-deep/15 text-foreground *:[svg]:text-mint-deep",
         coral:
-          "border-coral-deep/40 bg-coral/25 text-foreground *:[svg]:text-coral-deep",
+          "border-coral-deep/40 bg-coral-deep/15 text-foreground *:[svg]:text-coral-deep",
         lavender:
-          "border-lavender-deep/40 bg-lavender/25 text-foreground *:[svg]:text-lavender-deep",
+          "border-lavender-deep/40 bg-lavender-deep/15 text-foreground *:[svg]:text-lavender-deep",
         destructive:
-          "border-coral-deep/40 bg-coral/25 text-foreground *:[svg]:text-coral-deep *:data-[slot=alert-description]:text-foreground/80",
+          "border-coral-deep/40 bg-coral-deep/15 text-foreground *:[svg]:text-coral-deep *:data-[slot=alert-description]:text-foreground/80",
       },
     },
     defaultVariants: {
@@ -48,7 +48,7 @@ function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="alert-title"
       className={cn(
-        "font-extrabold group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground",
+        "font-bold tracking-[-0.02em] group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground",
         className
       )}
       {...props}

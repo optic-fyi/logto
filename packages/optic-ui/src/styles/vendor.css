@@ -1,6 +1,6 @@
 /*
  * The third-party stylesheets the kit's components rely on: the `animate-in` / `fade-in` / ...
- * utilities (tw-animate-css) and the Nunito variable font.
+ * utilities (tw-animate-css) and the Inter variable font.
  *
  * For apps that cannot import `globals.css` because they have their own base styles (the Logto
  * fork). Package imports here resolve from the kit's own `node_modules`, where these are
@@ -10,4 +10,4 @@
  * that fixes the order of the compiled CSS for the existing apps. Keep the two lists in step.
  */
 @import "tw-animate-css";
-@import "@fontsource-variable/nunito";
+@import "@fontsource-variable/inter";
