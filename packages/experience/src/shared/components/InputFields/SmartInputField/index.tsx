@@ -51,8 +51,9 @@ const SmartInputField = (
   });
 
   const isPrefixVisible = identifierType === SignInIdentifier.Phone;
+  // 20px: the pill field's text inset, shared with the floated label (InputField / NotchedBorder).
   const { paddingInlineStart } = useSpring({
-    paddingInlineStart: isPrefixVisible ? 4 : 16,
+    paddingInlineStart: isPrefixVisible ? 4 : 20,
     config: { ...config.default, clamp: true },
   });
 

@@ -1,15 +1,17 @@
 /*
- * Optic palette: the optic.fyi brand (paper / night grounds, warm ink, one amber accent) on
- * flat, opaque working surfaces with 1px hairlines. No blur, no glow, no shadow depth.
- * The shadcn tokens below are opaque hex (parsed and contrast-checked by theme.test.ts).
- * `--glass*`, `--edge`, `--hi`, `--shadow-glass*`, `--blob-*` are legacy compat aliases kept
- * so unmigrated components still compile; they resolve to flat values (opaque / none).
+ * Optic palette: the optic.fyi brand (paper / night grounds, warm ink, one amber accent) drawn
+ * as liquid glass. Controls are WebGL glass from the vendored Liquid Glass kit
+ * (components/liquid-glass); panels and overlays are CSS glass (`glass`, `glass-2`, `glass-3`
+ * in tokens.css) built from the translucent `--glass*` fills, the `--rim*` specular edge and the
+ * `--glass-shadow*` lift (Tailwind `shadow-glass`, `shadow-glass-lg`) below. `--blob-*` tint the ambient ground so clear glass has colour to bend.
+ * The shadcn tokens are opaque hex (parsed and contrast-checked by theme.test.ts): text contrast
+ * is always judged against the opaque fill, never the translucent one.
  * Amber (honey) is the brand accent for UI fills; the logo mark's pupil is a separate
  * `--pupil` token used only by the brand mark, never as a UI fill.
  */
 :root {
   color-scheme: light;
-  --radius: 0.625rem;
+  --radius: 0.875rem;
   --background: #F4EFE4;
   --foreground: #14120F;
   --card: #FFFDF7;
@@ -38,6 +40,8 @@
   --honey: #F8E7C4;
   --honey-foreground: #6E4A0C;
   --honey-deep: #E0AA55;
+  /* Ink on a --honey-deep fill; the fill is the same amber in both modes, so is its ink. */
+  --honey-deep-foreground: #14120F;
   --sky: #E2E8EE;
   --sky-foreground: #2B4C66;
   --sky-deep: #5B87A8;
@@ -63,25 +67,31 @@
   --sidebar-accent-foreground: #14120F;
   --sidebar-border: #E2D8C6;
   --sidebar-ring: #E0AA55;
-  /* Flat compat: opaque card fills, no translucency. */
-  --glass: #FFFDF7;
-  --glass-2: #FFFDF7;
-  --glass-3: #FFFDF7;
+  /* Translucent glass fills: panels, overlays, fields. Text contrast is checked on --card/--popover. */
+  --glass: rgba(255, 253, 247, 0.62);
+  --glass-2: rgba(255, 253, 247, 0.8);
+  --glass-3: rgba(255, 253, 247, 0.7);
   /* Alias of --line; delete once apps migrate off border-edge (plan 005/006). */
   --edge: rgba(20, 18, 15, 0.08);
   --line: rgba(20, 18, 15, 0.08);
   --line-2: rgba(20, 18, 15, 0.14);
   --track: rgba(20, 18, 15, 0.07);
-  --hi: inset 0 1px 0 rgba(255, 253, 247, 0.9);
-  /* Flat compat: no shadow depth; legacy names kept so unmigrated components compile. */
-  --shadow-glass: none;
-  --shadow-glass-lg: none;
-  --blur: saturate(140%) blur(18px);
-  /* Flat compat: nulled so bg-ambient renders as plain ground plus grid. */
-  --blob-1: transparent;
-  --blob-2: transparent;
-  --blob-3: transparent;
-  --blob-4: transparent;
+  /* Specular rim: the bright 1px edge light catches on glass, and the hairline that keeps it on paper. */
+  --rim: rgba(255, 255, 255, 0.72);
+  --rim-outline: rgba(20, 18, 15, 0.07);
+  --hi: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(255, 255, 255, 0.25), 0 1px 2px rgba(20, 18, 15, 0.05), 0 10px 30px -14px rgba(60, 44, 20, 0.22);
+  --glass-shadow-lg: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.3), 0 2px 6px rgba(20, 18, 15, 0.06), 0 28px 60px -20px rgba(60, 44, 20, 0.35);
+  --blur: saturate(170%) blur(22px);
+  /* Form fields drawn in CSS, matched to the kit's GlassInput: frosted white pill with a soft drop. */
+  --field: rgba(255, 254, 250, 0.86);
+  --field-rim: rgba(255, 255, 255, 0.95);
+  --field-shadow: 0 0 0 1px rgba(20, 18, 15, 0.05), 0 8px 20px -10px rgba(60, 44, 20, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  /* Ambient ground: four soft brand-hue fields the glass refracts. */
+  --blob-1: #F2C877;
+  --blob-2: #A9C6DE;
+  --blob-3: #B5DCC1;
+  --blob-4: #D6C6E6;
   --ambient-grid: rgba(20, 18, 15, 0.035);
   --scrim: rgba(11, 10, 9, 0.5);
 }
@@ -116,6 +126,8 @@
   --honey: #30261A;
   --honey-foreground: #F0C987;
   --honey-deep: #E0AA55;
+  /* Ink on a --honey-deep fill; the fill is the same amber in both modes, so is its ink. */
+  --honey-deep-foreground: #14120F;
   --sky: #1B242D;
   --sky-foreground: #A9C6DE;
   --sky-deep: #6E9CC0;
@@ -141,24 +153,31 @@
   --sidebar-accent-foreground: #F6F1E6;
   --sidebar-border: #2A2622;
   --sidebar-ring: #E0AA55;
-  /* Flat compat: opaque card fills, no translucency. */
-  --glass: #171513;
-  --glass-2: #1C1A17;
-  --glass-3: #171513;
+  /* Translucent glass fills: panels, overlays, fields. Text contrast is checked on --card/--popover. */
+  --glass: rgba(30, 27, 24, 0.58);
+  --glass-2: rgba(34, 31, 27, 0.8);
+  --glass-3: rgba(30, 27, 24, 0.66);
   /* Alias of --line; delete once apps migrate off border-edge (plan 005/006). */
   --edge: rgba(255, 253, 247, 0.08);
   --line: rgba(255, 253, 247, 0.08);
   --line-2: rgba(255, 253, 247, 0.14);
   --track: rgba(255, 253, 247, 0.08);
-  --hi: inset 0 1px 0 rgba(255, 253, 247, 0.06);
-  /* Flat compat: no shadow depth; legacy names kept so unmigrated components compile. */
-  --shadow-glass: none;
-  --shadow-glass-lg: none;
-  /* Flat compat: nulled so bg-ambient renders as plain ground plus grid. */
-  --blob-1: transparent;
-  --blob-2: transparent;
-  --blob-3: transparent;
-  --blob-4: transparent;
+  /* Specular rim: the bright 1px edge light catches on glass, and the hairline that keeps it on night. */
+  --rim: rgba(255, 253, 247, 0.14);
+  --rim-outline: rgba(0, 0, 0, 0.4);
+  --hi: inset 0 1px 0 rgba(255, 253, 247, 0.1);
+  --glass-shadow: inset 0 1px 0 rgba(255, 253, 247, 0.12), inset 0 -1px 0 rgba(255, 253, 247, 0.04), 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -14px rgba(0, 0, 0, 0.7);
+  --glass-shadow-lg: inset 0 1px 0 rgba(255, 253, 247, 0.14), inset 0 -1px 0 rgba(255, 253, 247, 0.05), 0 2px 8px rgba(0, 0, 0, 0.45), 0 30px 70px -20px rgba(0, 0, 0, 0.8);
+  --blur: saturate(160%) blur(24px);
+  /* Form fields drawn in CSS, matched to the kit's GlassInput: near-black frosted pill on night. */
+  --field: rgba(8, 7, 6, 0.72);
+  --field-rim: rgba(255, 253, 247, 0.08);
+  --field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 8px 20px -10px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 253, 247, 0.05);
+  /* Ambient ground: four soft brand-hue fields the glass refracts (mixed down by --blob-mix). */
+  --blob-1: #E0AA55;
+  --blob-2: #5B87A8;
+  --blob-3: #47A06D;
+  --blob-4: #8A73A8;
   --ambient-grid: rgba(255, 253, 247, 0.025);
   --scrim: rgba(0, 0, 0, 0.6);
 }

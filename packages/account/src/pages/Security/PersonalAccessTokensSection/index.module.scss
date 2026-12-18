@@ -9,7 +9,7 @@
   min-height: 84px;
 
   &:not(:last-child) {
-    border-bottom: 1px solid var(--color-line-divider);
+    border-bottom: 1px solid var(--line);
   }
 }
 
@@ -68,8 +68,9 @@
   align-items: center;
   flex-shrink: 0;
   padding: _.unit(0.5) _.unit(2);
-  border-radius: 14px;
-  background: var(--color-neutral-variant-90);
+  border: 1px solid var(--rim-outline);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 55%, transparent);
   font: var(--font-label-3);
   color: var(--color-type-secondary);
   white-space: nowrap;
@@ -117,7 +118,7 @@
   text-align: center;
 
   &:not(:last-child) {
-    border-bottom: 1px solid var(--color-line-divider);
+    border-bottom: 1px solid var(--line);
   }
 }
 
@@ -135,17 +136,16 @@
 
 .warningBanner {
   padding: _.unit(3) _.unit(4);
-  border-radius: _.unit(2);
+  border-radius: 16px;
   background: var(--color-container-alert);
   font: var(--font-body-2);
   color: var(--color-type-primary);
 }
 
 .tokenValueBox {
+  @include _.glass-field;
   padding: _.unit(3) _.unit(4);
-  border: 1px solid var(--color-line-divider);
-  border-radius: _.unit(2);
-  background: var(--color-bg-layer-2);
+  border-radius: 16px;
   font-family: monospace;
   font-size: 13px;
   line-height: 20px;

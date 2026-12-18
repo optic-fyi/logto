@@ -9,7 +9,7 @@
   background: none;
   position: relative;
   height: 100%;
-  padding-inline: _.unit(4) _.unit(1);
+  padding-inline: _.unit(5) _.unit(1); // the field's 20px text inset (see InputField)
   @include _.flex-row;
   overflow: hidden;
   white-space: nowrap;

@@ -6,8 +6,11 @@
  * an app that adopts the whole kit, and it would
  *   - pull in Tailwind's preflight, a global reset that overrides these apps' CSS-module styles, and
  *   - apply the kit's `@layer base` to `body`, `*`, `h1..h4` and `::selection`.
- * Instead this imports the same pieces without those two things, so Tailwind utilities exist for
- * the kit components while everything else keeps its existing styles.
+ * Instead this imports the same pieces without those two things, so the kit's tokens and
+ * utilities (including the liquid-glass `glass*`/`bg-ambient` utilities) exist for these apps
+ * while everything else keeps its existing styles. The kit is vendored CSS-only: its TSX
+ * components cannot run on this fork's React 18, so Logto's own components are restyled with
+ * the kit tokens instead (see the `glass-*` mixins in `_underscore.scss`).
  */
 
 @layer theme, base, components, utilities;
@@ -27,6 +30,6 @@
 @import '@optic-fyi/ui/styles/theme.css';
 @import '@optic-fyi/ui/styles/tokens.css';
 
-/* Scan the kit components and this app's own sources for utility classes. */
+/* Scan the vendored kit stylesheets and this app's own sources for utility classes. */
 @source '../../../../optic-ui/src';
 @source '../../';

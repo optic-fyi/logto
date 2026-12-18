@@ -123,8 +123,9 @@ describe('Optic color tokens', () => {
       }
     });
 
-    // If this fails: a gradient or blur crept back in, breaking the matte design language.
-    it('should not use gradients or blur', () => {
+    // If this fails: a gradient or blur crept into the tokens, so they stop being the flat opaque
+    // anchors that text contrast is judged against (glass effects belong in components, not here).
+    it('should keep tokens flat opaque anchors (no gradients or blur)', () => {
       const declarations = Object.values(tokens).join('\n');
 
       expect(declarations).not.toMatch(/gradient|blur\(/);

@@ -13,7 +13,9 @@
 }
 
 .container {
-  background: var(--color-bg-body);
+  @include _.glass-overlay;
+  border: none;
+  box-shadow: none;
   height: 100%;
   @include _.flex-column;
   align-items: stretch;
@@ -40,7 +42,7 @@
   width: 100%;
   height: 100%;
   border: none;
-  background: var(--color-bg-body);
+  background: transparent;
   opacity: 0%;
   transition: opacity 0.2s ease-in-out;
 
@@ -69,3 +71,15 @@
   }
 }
 /* stylelint-enable selector-class-pattern */
+
+@media (prefers-reduced-motion: reduce) {
+  .iframe {
+    transition: none;
+  }
+
+  :global {
+    .ReactModal__Content[id='iframe-modal'] {
+      transition: none;
+    }
+  }
+}

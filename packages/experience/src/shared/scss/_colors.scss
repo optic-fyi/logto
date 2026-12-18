@@ -6,12 +6,16 @@
  * only their values are Optic's. They are hex literals because these mixins are applied on `body`
  * via `html[data-theme]`, while the kit's variables live on `:root` / `.dark`.
  *
- * Roles, verified against WCAG AA (4.5:1) on the card surface:
+ * Roles, verified against WCAG AA (4.5:1) on the card surface (`colors.test.ts` re-checks every
+ * text token against every surface token below, in both themes):
  * - `--color-brand-default`, `--color-type-link`, `--color-danger-default` are used as TEXT, border
  *   and outline colour, so they hold the kit's `*-foreground` ink (light) or the lifted hue
  *   (dark), never the pastel fill, which fails contrast as text.
- * - Filled controls take their pastel fill from the kit components (`optic-ui/button`).
- * - No gradients, no blur, no soft shadows: surfaces are flat and shadows are hard offsets.
+ * - These hex values stay opaque on purpose: they are the contrast anchor the translucent kit
+ *   glass (`--glass*` in `theme.css`) is judged against. Components that draw glass surfaces use
+ *   the kit variables directly (see the `glass-*` mixins in `_underscore.scss`) and fall back to
+ *   these opaque surfaces where `backdrop-filter` is unsupported.
+ * - Shadows are the kit's soft glass lifts (`--shadow-glass*`), not hard offsets.
  *
  * Ramp stops without a kit comment are mid-tones kept from the previous ramp; the kit now ships
  * fewer stops per hue, and these sit between the new endpoints without changing any hue.
@@ -22,9 +26,9 @@
   --color-static-white: #fff;
   --color-static-black: #000;
   --color-static-dark-type-primary: #f6f1e6; // For loading icon use
-  --color-shadow-1: 4px 4px 0 0 var(--color-line-border);
-  --color-shadow-2: 4px 4px 0 0 var(--color-line-border);
-  --color-shadow-2-reversed: 4px -4px 0 0 var(--color-line-border);
+  --color-shadow-1: var(--shadow-glass);
+  --color-shadow-2: var(--shadow-glass-lg);
+  --color-shadow-2-reversed: var(--shadow-glass-lg);
 }
 
 @mixin light {
@@ -143,8 +147,8 @@
   --color-neutral-variant-60: #928f9a;
   --color-neutral-variant-70: #78767f;
   // The kit's dark `--input` (#36312b) is 1.4:1 on the card; input outlines need ~3:1 to stay
-  // visible, so this keeps the lifted purple-grey (3.1:1), which reads neutral on the warm card.
-  --color-neutral-variant-80: #6a6275;
+  // visible, so this lifts it to a warm grey of the same hue (3.2:1 on the card).
+  --color-neutral-variant-80: #70685e;
   --color-neutral-variant-90: #171513; // grid-line
 
   --color-danger-30: #ffd9d7;
@@ -165,7 +169,7 @@
   --color-brand-60: #8f6419;
   --color-brand-70: #e0aa55; // honey-deep
 
-  /* Flat surfaces: Logto's dark theme tinted these with gradients; the kit forbids gradients. */
+  /* Flat surfaces: Logto's dark theme tinted these with gradients; the kit's opaque anchors stay flat (glass translucency lives in components, not in these tokens). */
   --color-surface: var(--color-neutral-99);
   --color-surface-1: #171513; // card
   --color-surface-2: #171513; // card

@@ -20,7 +20,7 @@
   min-height: 64px;
 
   &:not(:last-child) {
-    border-bottom: 1px solid var(--color-line-divider);
+    border-bottom: 1px solid var(--line);
   }
 }
 

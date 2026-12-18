@@ -26,7 +26,8 @@
     align-self: stretch;
     padding: _.unit(4) _.unit(5);
     position: relative;
-    background: var(--color-bg-body);
+    // No card on mobile: the ambient ground itself is the surface, so fields sit directly on it.
+    background: transparent;
   }
 
   .signature {
@@ -40,14 +41,13 @@
   }
 
   .main {
+    @include _.glass-panel;
     width: 540px;
     min-height: 540px;
     position: relative;
     padding: _.unit(6);
-    border: 2px solid var(--color-line-border);
-    border-radius: 24px; // the kit's `rounded-2xl` is 28.8px (`--radius: 1rem` x 1.8)
-    background: var(--color-bg-float);
-    box-shadow: var(--color-shadow-2);
+    border-radius: 28px; // the kit's `rounded-3xl` for glass cards
+    box-shadow: 0 0 0 1px var(--rim-outline), var(--shadow-glass-lg);
   }
 
   .signature {

@@ -8,10 +8,8 @@
 }
 
 .dropdownModal {
-  border: _.border(var(--color-line-divider));
-  box-shadow: var(--color-shadow-2);
-  border-radius: _.unit(2);
-  background: var(--color-bg-float);
+  @include _.glass-overlay;
+  border-radius: 20px;
   position: absolute;
   z-index: 50;
 
@@ -28,8 +26,8 @@
   // Use bottom drawer for mobile
   .dropdownModal {
     border: none;
-    border-top: _.border(var(--color-line-divider));
-    box-shadow: none;
+    border-top: 1px solid var(--rim);
+    box-shadow: 0 0 0 1px var(--rim-outline), var(--shadow-glass-lg);
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
     bottom: 0;

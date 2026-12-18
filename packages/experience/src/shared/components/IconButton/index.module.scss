@@ -5,10 +5,11 @@
   outline: none;
   background: none;
   border-color: transparent;
-  border-radius: 6px;
+  border-radius: 999px;
   padding: _.unit(1);
   @include _.flex-column;
   cursor: pointer;
+  transition: background-color 0.18s cubic-bezier(0.23, 1, 0.32, 1);
 
   > svg {
     color: var(--color-type-secondary);
@@ -16,6 +17,10 @@
 
   &:active {
     background: var(--color-overlay-neutral-pressed);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 

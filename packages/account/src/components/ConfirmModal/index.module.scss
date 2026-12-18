@@ -4,6 +4,9 @@
   position: fixed;
   inset: 0;
   background-color: var(--color-bg-mask);
+  /* stylelint-disable-next-line property-no-vendor-prefix -- Safari still needs the prefix */
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -11,13 +14,11 @@
 }
 
 .modal {
-  background: var(--color-bg-float);
-  border: 2px solid var(--color-line-border);
-  border-radius: calc(var(--radius) * 1.8); // the kit's `rounded-2xl`
+  @include _.glass-overlay;
+  border-radius: 28px; // the kit's `rounded-3xl` for dialogs
   padding: _.unit(6);
   max-width: 400px;
   width: calc(100% - _.unit(8));
-  box-shadow: var(--color-shadow-2); // was `--shadow-2`, which is not defined anywhere
 }
 
 .header {

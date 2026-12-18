@@ -7,13 +7,13 @@
 }
 
 .backupCodes {
+  @include _.glass-field;
   display: grid;
   grid-template-columns: 1fr 1fr;
   padding: _.unit(4);
   font: var(--font-label-2);
   text-align: center;
-  border-radius: var(--radius);
-  background-color: var(--color-bg-light);
+  border-radius: 20px;
   color: var(--color-type-primary);
   row-gap: _.unit(2);
 }
@@ -36,7 +36,7 @@
 
 .divider {
   height: 1px;
-  background-color: var(--color-line-divider);
+  background-color: var(--line);
   margin: _.unit(2) 0;
 }
 

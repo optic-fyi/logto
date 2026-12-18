@@ -10,8 +10,11 @@
     align-items: flex-end;
     gap: _.unit(6);
     padding: 0 _.unit(5);
-    border-bottom: 1px solid var(--color-line-divider);
-    background: var(--color-bg-float-base);
+    border-bottom: 1px solid var(--rim-outline);
+    background: color-mix(in srgb, var(--card) 55%, transparent);
+    /* stylelint-disable-next-line property-no-vendor-prefix -- Safari still needs the prefix */
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
   }
 
   .tab {

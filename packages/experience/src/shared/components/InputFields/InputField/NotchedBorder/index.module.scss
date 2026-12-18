@@ -1,20 +1,28 @@
 @use '@/shared/scss/underscore' as _;
 
 .container {
-  // Where the label text and the top-border notch start. Both read this one value.
-  --label-inset: #{_.unit(3.5)};
+  // Where the label box and the top-border notch start. Both read this one value. At 16px the
+  // pill's 22px corner has already risen to within 1px of the top, so the floated label sits on
+  // the straight run of the border; its text (+4px padding) lines up with the input's 20px.
+  --label-inset: 16px;
   position: absolute;
-  inset: -0.4px -2px 0;
+  // Exactly the frosted field box (`.inputField`), so fill and outline share one pill.
+  inset: 0;
   pointer-events: none;
 
   .border {
     text-align: start;
     padding-inline: 0; // browsers give <fieldset> 0.75em of inline padding by default
     position: absolute;
-    inset: -10px 0 -0.5px;
-    // The kit's `Input`: 2px `border-input` and `rounded-xl` (1.4 x `--radius`).
+    // A <fieldset> draws its top border through the middle of its <legend> (20px tall), so the
+    // box starts 10px above the field: the top border line then lands on the field's top edge
+    // and the outline coincides with the frosted fill's pill on every side.
+    inset: -10px 0 0;
+    // 2px solid boundary in `--color-neutral-variant-80` (the kit's `--input` in light, lifted to
+    // 3.2:1 in dark — see `_colors.scss`): the hairline `--rim-outline` (~1.1:1) would make the
+    // field boundary effectively invisible, so the solid border stays and only the fill is glass.
     border: _.border(var(--color-neutral-variant-80), 2);
-    border-radius: calc(var(--radius) * 1.4);
+    border-radius: 999px;
     pointer-events: none;
     display: block;
     // The kit's `ring-4 ring-ring/30` halo is a spread-only `box-shadow` on this same box (set per
@@ -54,7 +62,7 @@
     font: var(--font-body-1);
     color: var(--color-type-secondary);
     pointer-events: none;
-    top: 48%;
+    top: 50%;
     transform: translateY(-50%);
     transition: 0.2s ease-out;
     transition-property: position, font, top, color;
@@ -72,12 +80,18 @@
     }
 
     .label {
-      top: -1px;
+      // Centred on the top border line (the field's top edge, see `.border`), exactly where
+      // the legend notch cuts the border.
+      top: 1px;
       font: var(--font-body-3);
       color: var(--color-type-secondary);
-      // Opaque card surface: masks the border line and the focus halo behind the text.
-      // The unfloated label below stays transparent so it reads as placeholder text.
-      background-color: var(--color-bg-layer-1);
+      // Frosted card patch: masks the focus halo behind the text without an opaque rectangle
+      // on the glass field. The unfloated label below stays transparent (placeholder text).
+      background-color: color-mix(in srgb, var(--card) 78%, transparent);
+      border-radius: 999px;
+      /* stylelint-disable-next-line property-no-vendor-prefix -- Safari still needs the prefix */
+      -webkit-backdrop-filter: var(--blur);
+      backdrop-filter: var(--blur);
     }
   }
 
@@ -135,6 +149,15 @@
       .border {
         box-shadow: 0 0 0 4px var(--color-overlay-danger-focused);
       }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .container {
+    .border,
+    .label {
+      transition: none;
     }
   }
 }

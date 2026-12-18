@@ -1,13 +1,8 @@
 @use '@/shared/scss/underscore' as _;
 
 .content {
-  box-shadow: var(--color-shadow-2);
   position: absolute;
-  border-radius: 8px;
-
-  &.onTop {
-    box-shadow: var(--color-shadow-2-reversed);
-  }
+  border-radius: 20px;
 
   &:focus {
     outline: none;
@@ -15,9 +10,8 @@
 }
 
 .dropdownContainer {
-  background: var(--color-bg-float-overlay);
-  border: 1px solid var(--color-line-divider);
-  border-radius: 8px;
+  @include _.glass-overlay;
+  border-radius: 20px; // the kit's `rounded-xl` for menus
 }
 
 .overlay {

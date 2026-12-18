@@ -13,15 +13,16 @@
     height: 0;
   }
 
-  // The kit's `Switch`: a pill track with a 2px border, a flat knob with a hard ledge.
+  // Frosted pill track (the kit's `glass-3`) with a card knob carrying its own soft shadow.
   .slider {
     position: absolute;
     cursor: pointer;
     inset: 0;
-    background-color: var(--color-bg-state-unselected);
-    border: 2px solid var(--color-line-border);
-    transition: 0.15s;
-    border-radius: 12px;
+    @include _.glass-field;
+    border-radius: 999px;
+    transition:
+      background-color 0.18s cubic-bezier(0.23, 1, 0.32, 1),
+      border-color 0.18s cubic-bezier(0.23, 1, 0.32, 1);
 
     &::before {
       position: absolute;
@@ -29,14 +30,15 @@
       height: 16px;
       width: 16px;
       left: 2px;
-      // Track is 24px tall with a 2px border (20px inside); a fixed 16px knob
+      // Track is 24px tall with a 1px border (22px inside); a fixed 16px knob
       // centers with a -8px top margin. (top: 50% + translateY would clash with
       // the checked state's translateX below, which overwrites `transform`.)
       top: 50%;
       margin-top: -8px;
-      background-color: var(--color-bg-layer-1);
-      border: 2px solid var(--color-line-border);
-      transition: 0.15s;
+      background-color: var(--card);
+      border: 1px solid var(--rim-outline);
+      box-shadow: 0 1px 3px rgba(20, 18, 15, 22%), inset 0 1px 0 var(--rim);
+      transition: transform 0.18s cubic-bezier(0.23, 1, 0.32, 1);
       border-radius: 50%;
     }
   }
@@ -53,14 +55,23 @@
     outline-offset: 2px;
   }
 
-  // Checked: mint fill with its deep border, like the kit's checked switch/checkbox.
+  // Checked: solid ink track (the kit's primary) with a cream knob, like the primary button.
   input:checked + .slider {
-    background-color: var(--mint);
-    border-color: var(--mint-deep);
+    background-color: var(--primary);
+    border-color: var(--primary-deep);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--primary-foreground) 28%, transparent);
   }
 
   input:checked + .slider::before {
     transform: translateX(20px);
-    border-color: var(--mint-deep);
+    background-color: var(--primary-foreground);
+    border-color: var(--primary-deep);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slider,
+    .slider::before {
+      transition: none;
+    }
   }
 }

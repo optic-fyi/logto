@@ -10,17 +10,24 @@
     transition-property: border;
     transition-timing-function: ease-in-out;
     transition-duration: 0.2s;
-    background: inherit;
     align-items: stretch;
+    // Frosted pill field (the kit's `glass-3`): translucent fill sunk below the rim, blurred
+    // over the ambient ground. The visible outline is the NotchedBorder fieldset, whose box
+    // now matches this one exactly, so fill and border share the same pill outline.
+    @include _.glass-field;
+    border: none; // the fieldset draws the boundary; this box only carries the fill
+    // Only the sunk inner shade: the mixin's outer `--rim` line would peek outside the fieldset.
+    box-shadow: inset 0 1px 2px rgba(20, 18, 15, 6%);
+    border-radius: 999px;
 
     // fix in safari input field line-height issue
     height: 44px;
 
     input {
       transition: width 0.3s ease-in;
-      padding: 0 _.unit(4);
+      padding: 0 _.unit(5); // the label text starts here too (see NotchedBorder `--label-inset`)
       flex: 1;
-      background: inherit;
+      background: transparent;
       caret-color: var(--color-brand-default);
       font: var(--font-body-1);
       color: var(--color-type-primary);

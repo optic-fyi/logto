@@ -19,7 +19,7 @@
 
 
 .dropdownContent {
-  background: var(--color-bg-float);
+  @include _.glass-overlay;
   padding: _.unit(2) _.unit(3);
 }
 
@@ -58,7 +58,7 @@
     }
 
     &.selected {
-      border-radius: _.unit(2);
+      border-radius: 12px;
       background: var(--color-overlay-neutral-hover);
     }
   }
@@ -73,9 +73,7 @@
 
 :global(body.desktop) {
   .dropdownContent {
-    border: _.border(var(--color-line-divider));
-    box-shadow: var(--color-shadow-2);
-    border-radius: _.unit(2);
+    border-radius: 20px;
   }
 
   .innerInputFiled {

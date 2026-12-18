@@ -7,20 +7,24 @@
   input {
     width: 44px;
     height: 44px;
-    // The kit's `InputOTP` slot border and focus colours. Logto draws six separate boxes (the kit
-    // draws one joined bar), so the radius is the kit's `rounded-md`: `rounded-xl` on a 44px box
-    // would be a circle.
-    border-radius: calc(var(--radius) * 0.8);
+    // Frosted glass wells (the kit's `glass-3`): Logto draws six separate boxes (the kit draws
+    // one joined bar), so the radius is the kit's `rounded-lg` — a pill on a 44px box would be
+    // a circle. The 2px solid boundary stays (see NotchedBorder) and only the fill is glass.
+    @include _.glass-field;
     border: _.border(var(--color-neutral-variant-80), 2);
-    background: transparent;
+    border-radius: 14px;
     text-align: center;
     font: var(--font-label-1);
     color: var(--color-type-primary);
     caret-color: var(--color-type-primary);
+    transition:
+      border-color 0.18s cubic-bezier(0.23, 1, 0.32, 1),
+      box-shadow 0.18s cubic-bezier(0.23, 1, 0.32, 1);
 
     &:focus {
       border: _.border(var(--ring), 2);
       outline: none;
+      box-shadow: inset 0 1px 2px rgba(20, 18, 15, 6%), 0 0 0 4px color-mix(in srgb, var(--ring) 40%, transparent);
     }
 
     &::placeholder {
@@ -34,16 +38,16 @@
   margin-top: _.unit(1);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .passcode input {
+    transition: none;
+  }
+}
+
 :global(body.desktop) {
   .passcode {
     input {
       font: var(--font-body-2);
-      outline: 3px solid transparent;
-
-      &:focus {
-        border: _.border(var(--ring), 2);
-        outline-color: var(--color-overlay-brand-focused);
-      }
     }
   }
 }

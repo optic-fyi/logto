@@ -7,25 +7,32 @@
 }
 
 .dateInputWrapper {
+  @include _.glass-field;
   position: relative;
   display: flex;
   align-items: center;
   gap: _.unit(1.5);
   height: 44px;
   padding: 0 _.unit(4);
-  border: 1px solid var(--color-line-border);
-  border-radius: var(--radius);
-  background: inherit;
+  border: _.border(var(--color-neutral-variant-80), 2);
+  border-radius: 999px;
   color: var(--color-type-primary);
+  transition:
+    border-color 0.18s cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 0.18s cubic-bezier(0.23, 1, 0.32, 1);
 
   &.active {
-    border-color: var(--color-brand-default);
-    box-shadow: 0 0 0 3px var(--color-overlay-brand-focused);
+    border-color: var(--ring);
+    box-shadow: 0 0 0 4px var(--color-overlay-brand-focused);
   }
 
   &.danger {
     border-color: var(--color-danger-default);
-    box-shadow: 0 0 0 3px var(--color-overlay-danger-focused);
+    box-shadow: 0 0 0 4px var(--color-overlay-danger-focused);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 
@@ -35,7 +42,10 @@
   top: 50%;
   transform: translateY(-50%);
   padding: 0 _.unit(1);
-  background: var(--color-bg-float);
+  background-color: color-mix(in srgb, var(--card) 78%, transparent);
+  /* stylelint-disable-next-line property-no-vendor-prefix -- Safari still needs the prefix */
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
   color: var(--color-type-secondary);
   font: var(--font-body-2);
   pointer-events: none;
@@ -59,7 +69,7 @@
     padding: 0;
     border: none;
     outline: none;
-    background: inherit;
+    background: transparent;
     color: var(--color-type-primary);
     font: var(--font-body-2);
     opacity: 0%;
@@ -75,7 +85,7 @@
 }
 
 .separator {
-  color: var(--color-line-border);
+  color: var(--color-type-secondary);
   font: var(--font-body-2);
   opacity: 0%;
 

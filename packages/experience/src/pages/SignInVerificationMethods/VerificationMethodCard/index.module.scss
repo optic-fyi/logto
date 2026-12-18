@@ -1,17 +1,20 @@
 @use '@/shared/scss/underscore' as _;
 
 .button {
+  @include _.glass-field;
   padding-block: _.unit(3);
   padding-inline: _.unit(3) _.unit(4);
   height: unset;
   gap: _.unit(4);
-  border-radius: 12px;
-  border-color: var(--color-line-divider);
+  border-radius: 20px;
+  color: var(--color-type-primary);
 
   &.disabled {
     cursor: not-allowed;
-    border: none;
-    background: var(--color-bg-body-base);
+    border: 1px solid var(--rim-outline);
+    background: var(--color-bg-state-disabled);
+    box-shadow: none;
+    opacity: 70%;
   }
 }
 

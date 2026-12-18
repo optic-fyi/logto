@@ -40,14 +40,14 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
-    --radius-sm: 0.5rem;
-    --radius-md: 0.625rem;
-    --radius-lg: 0.625rem;
-    --radius-xl: 0.75rem;
-    --radius-2xl: 0.875rem;
-    /* Legacy names; capped at 14px so unmigrated components stay in scale. */
-    --radius-3xl: 0.875rem;
-    --radius-4xl: 0.875rem;
+    /* Liquid scale: fields and rows 12-16px, panels 20-24px, glass cards and sheets 28px. */
+    --radius-sm: 0.625rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 0.875rem;
+    --radius-xl: 1.25rem;
+    --radius-2xl: 1.5rem;
+    --radius-3xl: 1.75rem;
+    --radius-4xl: 2rem;
     --color-primary-deep: var(--primary-deep);
     --color-destructive-foreground: var(--destructive-foreground);
     --color-destructive-deep: var(--destructive-deep);
@@ -68,9 +68,16 @@
     --color-honey: var(--honey);
     --color-honey-foreground: var(--honey-foreground);
     --color-honey-deep: var(--honey-deep);
+    --color-honey-deep-foreground: var(--honey-deep-foreground);
     --color-glass: var(--glass);
     --color-glass-2: var(--glass-2);
     --color-glass-3: var(--glass-3);
+    --color-rim: var(--rim);
+    --color-rim-outline: var(--rim-outline);
+    /* Glass lift: `shadow-glass` for panels, `shadow-glass-lg` for floating overlays. */
+    --shadow-glass: var(--glass-shadow);
+    --shadow-glass-lg: var(--glass-shadow-lg);
+    --color-track: var(--track);
     --color-edge: var(--edge);
     --color-line: var(--line);
     --color-line-2: var(--line-2);
@@ -85,8 +92,13 @@
     --duration-fast: 120ms;
     --duration-base: 180ms;
     --duration-slow: 240ms;
-    --animate-fade-up: fade-up 180ms var(--ease-brand) both;
-    --animate-bar-grow: bar-grow 240ms var(--ease-brand) both;
+    /*
+     * Entrances fill `backwards`, never `both`: a finished animation that keeps filling stays
+     * composited, which makes its element a backdrop root, so every `glass*` surface inside it
+     * stops blurring what lies behind the element.
+     */
+    --animate-fade-up: fade-up 180ms var(--ease-brand) backwards;
+    --animate-bar-grow: bar-grow 240ms var(--ease-brand) backwards;
     @keyframes fade-up {
         from { opacity: 0; transform: translateY(6px); }
         to { opacity: 1; transform: none; }
@@ -112,8 +124,10 @@
 }
 
 /*
- * Ambient field: plain ground plus a faint 32px grid. The --blob-1..4 stops are legacy
- * compat aliases (transparent) so unmigrated overrides still resolve.
+ * Ambient field: the ground, a faint 32px grid and four soft brand-hue fields (--blob-1..4)
+ * for clear glass to refract. Scrolls with the page (no `background-attachment: fixed`): the
+ * Liquid Glass engine paints its backdrop from the DOM, and a fixed background would be
+ * refracted from the wrong place.
  */
 @utility bg-ambient {
   --blob-mix: 70%;
@@ -126,22 +140,58 @@
     radial-gradient(circle 560px at 42% 112%, color-mix(in srgb, var(--blob-3) var(--blob-mix), transparent), transparent),
     radial-gradient(circle 400px at 84% 100%, color-mix(in srgb, var(--blob-4) var(--blob-mix), transparent), transparent);
   background-size: 32px 32px, 32px 32px, auto, auto, auto, auto;
-  background-attachment: fixed;
   &:where(.dark, .dark *) {
-    --blob-mix: 22%;
+    --blob-mix: 24%;
   }
 }
 
-/* Flat surface for cards and panels. Legacy name; kept so unmigrated components compile. */
+/*
+ * CSS liquid glass, for everything the WebGL kit does not draw (panels, sheets, menus, fields).
+ * Frosted translucent fill, a bright specular rim on top, a hairline outline so it holds on
+ * paper, and a warm lift. Text on it reads against --card/--popover (contrast-tested).
+ * Where backdrop-filter is unsupported, the fill falls back to the opaque surface.
+ */
 @utility glass {
-  background-color: var(--card);
-  border: 1px solid var(--line);
-  box-shadow: none;
+  background-color: var(--glass);
+  border: 1px solid var(--rim);
+  box-shadow: 0 0 0 1px var(--rim-outline), var(--glass-shadow);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--card);
+  }
 }
 
-/* Flat surface for overlays (dialogs, popovers, sheets). Legacy name; kept so unmigrated components compile. */
+/* Floating glass for overlays (dialogs, popovers, menus, sheets): denser fill, deeper lift. */
 @utility glass-2 {
-  background-color: var(--popover);
-  border: 1px solid var(--line);
-  box-shadow: none;
+  background-color: var(--glass-2);
+  border: 1px solid var(--rim);
+  box-shadow: 0 0 0 1px var(--rim-outline), var(--glass-shadow-lg);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background-color: var(--popover);
+  }
+}
+
+/* Recessed glass for fields and wells: translucent fill sunk below the rim. */
+@utility glass-3 {
+  background-color: var(--glass-3);
+  border: 1px solid var(--rim-outline);
+  box-shadow: inset 0 1px 2px rgba(20, 18, 15, 0.06), 0 1px 0 var(--rim);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+}
+
+/*
+ * Form field surface for the fields the kit does not draw (textarea, native select, input group,
+ * OTP cells, combobox): the same frosted pill as the kit's GlassInput, so every field on a form
+ * reads as one family. Focus and invalid rings are added by each component.
+ */
+@utility glass-field {
+  background-color: var(--field);
+  border: 1px solid var(--field-rim);
+  box-shadow: var(--field-shadow);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
 }

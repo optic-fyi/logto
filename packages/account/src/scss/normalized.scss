@@ -1,3 +1,5 @@
-html[data-theme] body {
-  background: var(--color-bg-float-base);
-}
+/*
+ * The account center shares the experience app's `normalized.scss` (imported first in
+ * `App.tsx`), including the ambient liquid-glass page ground. No override here: the
+ * previous flat `--color-bg-float-base` body background would have hidden it.
+ */

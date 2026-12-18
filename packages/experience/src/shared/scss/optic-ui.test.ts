@@ -2,7 +2,11 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
-/** Utility classes that kit components use; each must exist in the compiled CSS. */
+/**
+ * Utility classes the kit tokens/utilities provide and these apps rely on; each must exist in
+ * the compiled CSS. The fork is CSS-only (no kit TSX components), so this list is the contract
+ * that the vendored stylesheets still deliver what the restyled Logto components use.
+ */
 const kitClasses = [
   'bg-primary',
   'text-primary-foreground',
@@ -13,6 +17,14 @@ const kitClasses = [
   'shadow-block',
   'shadow-ledge',
   'rounded-2xl',
+  // Liquid-glass utilities from the kit's `tokens.css`.
+  'glass',
+  'glass-2',
+  'glass-3',
+  'bg-ambient',
+  'bg-glass',
+  'border-rim',
+  'border-rim-outline',
   // From tw-animate-css, which the entry stylesheet reaches through the kit's own dependencies.
   'animate-in',
   'fade-in-0',
@@ -41,9 +53,9 @@ describe('optic-ui.css', () => {
     css = compileOpticUiCss();
   }, 120_000);
 
-  // If this fails: a kit class compiles to nothing, so that kit component renders unstyled. One
-  // cause is `--color-*: initial` running after the kit's tokens, which erases the kit's colors;
-  // another is a stylesheet import (animate, tokens) that no longer resolves.
+  // If this fails: a kit utility compiles to nothing, so the restyled Logto components lose that
+  // style. One cause is `--color-*: initial` running after the kit's tokens, which erases the
+  // kit's colors; another is a stylesheet import (animate, tokens) that no longer resolves.
   it.each(kitClasses)('should generate the kit utility .%s', (className) => {
     expect(css).toContain(`.${className}`);
   });

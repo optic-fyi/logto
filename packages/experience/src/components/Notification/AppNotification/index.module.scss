@@ -1,13 +1,11 @@
 @use '@/shared/scss/underscore' as _;
 
 .notification {
+  @include _.glass-panel;
   padding: _.unit(3) _.unit(4);
   font: var(--font-body-2);
   color: var(--color-type-primary);
-  background: var(--color-neutral-variant-90);
-  border: _.border(var(--color-neutral-variant-80));
-  box-shadow: var(--color-shadow-1);
-  border-radius: var(--radius);
+  border-radius: 20px;
   @include _.flex_row;
   z-index: 50;
 
@@ -15,7 +13,7 @@
     width: 20px;
     height: 20px;
     margin-inline-end: _.unit(3);
-    color: var(--color-neutral-variant-60);
+    color: var(--color-type-secondary);
   }
 
   .message {

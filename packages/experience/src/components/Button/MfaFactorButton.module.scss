@@ -5,10 +5,10 @@
   padding-inline: _.unit(3) _.unit(4);
   height: unset;
   gap: _.unit(4);
-  border-radius: calc(var(--radius) * 1.4); // the kit's `rounded-xl`, as on `Button`
+  border-radius: 20px;
 
-  // A disabled factor keeps the key's frame (the base `Button` fades it) instead of dropping the
-  // border: removing it would also remove the ledge, which is drawn by `border` + `box-shadow`.
+  // A disabled factor keeps the pill's frame (the base `Button` fades it) instead of dropping
+  // the border, so the row keeps its shape when it becomes unavailable.
   &.disabled {
     cursor: not-allowed;
     background: var(--color-bg-state-disabled);

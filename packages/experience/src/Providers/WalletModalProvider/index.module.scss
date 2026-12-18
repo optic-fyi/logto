@@ -12,7 +12,7 @@
   top: 50%;
   transform: translate(-50%, -50%);
   outline: none;
-  border-radius: 16px;
+  border-radius: 28px;
 
   &:focus-visible {
     outline: none;
@@ -20,9 +20,9 @@
 }
 
 .container {
+  @include _.glass-overlay;
   padding: _.unit(6);
-  border-radius: 16px;
-  background: var(--color-bg-float-overlay);
+  border-radius: 28px;
 }
 
 .title {
@@ -40,26 +40,39 @@
 }
 
 .wallet {
+  @include _.glass-field;
   display: flex;
   align-items: center;
   width: 100%;
   padding: _.unit(3) _.unit(4);
-  border: 1px solid var(--color-line-border);
-  border-radius: 12px;
-  background: var(--color-bg-layer-1);
+  border-radius: 20px;
   color: var(--color-type-primary);
   font: var(--font-body-1);
   text-align: start;
   cursor: pointer;
+  transition:
+    background-color 0.18s cubic-bezier(0.23, 1, 0.32, 1),
+    transform 0.18s cubic-bezier(0.23, 1, 0.32, 1);
 
   &:hover {
-    border-color: var(--color-brand-default);
-    background: var(--color-bg-layer-2);
+    background: color-mix(in srgb, var(--card) 82%, transparent);
+  }
+
+  &:active {
+    transform: scale(0.98);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-brand-default);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:active {
+      transform: none;
+    }
   }
 }
 
@@ -68,7 +81,7 @@
   width: _.unit(8);
   height: _.unit(8);
   margin-inline-end: _.unit(3);
-  border-radius: 8px;
+  border-radius: 12px;
   flex-shrink: 0;
 }
 

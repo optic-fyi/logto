@@ -17,8 +17,10 @@
   max-width: 295px;
   font: var(--font-body-1);
   color: var(--color-static-white);
-  border-radius: var(--radius);
+  border: 1px solid var(--rim);
+  border-radius: 999px;
   background: var(--color-bg-toast);
+  box-shadow: var(--shadow-glass-lg);
   text-align: center;
   word-break: break-word;
   pointer-events: auto;
@@ -48,6 +50,13 @@
 :global(body.desktop) {
   .toast {
     padding: _.unit(3) _.unit(4);
-    box-shadow: var(--color-shadow-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global {
+    .ReactModal__Content[role='toast'] {
+      transition: none;
+    }
   }
 }

@@ -33,6 +33,10 @@
 :global(body.mobile) {
   .header {
     padding: _.unit(4) _.unit(5);
-    background: var(--color-bg-float-base);
+    border-bottom: 1px solid var(--rim-outline);
+    background: color-mix(in srgb, var(--card) 55%, transparent);
+    /* stylelint-disable-next-line property-no-vendor-prefix -- Safari still needs the prefix */
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
   }
 }

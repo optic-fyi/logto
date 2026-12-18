@@ -5,7 +5,7 @@ body {
   @include colors.static;
   @include fonts.fonts;
 
-  --radius: 16px; // the kit's `--radius: 1rem`
+  --radius: 14px; // the kit's `--radius: 0.875rem`
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: auto;
   margin: 0;
@@ -19,23 +19,35 @@ html[data-theme='light'] body {
   @include colors.light;
 }
 
+/*
+ * Page ground: the kit's `bg-ambient` — paper/night `--background`, a faint 32px grid and four
+ * soft brand-hue fields (`--blob-1..4`) for the glass card to refract and blur. The blobs are
+ * mixed down in dark mode (`--blob-mix`), keyed off `data-theme` like the colour mixins
+ * (the kit utility keys off `.dark`; both are set together by the app shell). Static by design:
+ * no `background-attachment: fixed`, no animation, so reduced-motion needs no fallback here.
+ * The dark rule comes after the ambient rule so its `--blob-mix` wins at equal specificity.
+ */
+html[data-theme] body {
+  --blob-mix: 70%;
+  // The app's content is absolutely positioned, so without this body (and html) are 0px tall.
+  // The ground is painted on the canvas but positioned in the root box: a 0px-tall box gives the
+  // `auto`-sized blob layers no area, and only the fixed-size grid tiles would show.
+  min-height: 100dvh;
+  background-color: var(--background);
+  background-image:
+    linear-gradient(var(--ambient-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ambient-grid) 1px, transparent 1px),
+    radial-gradient(circle 480px at 8% 6%, color-mix(in srgb, var(--blob-1) var(--blob-mix), transparent), transparent),
+    radial-gradient(circle 440px at 94% 10%, color-mix(in srgb, var(--blob-2) var(--blob-mix), transparent), transparent),
+    radial-gradient(circle 560px at 42% 112%, color-mix(in srgb, var(--blob-3) var(--blob-mix), transparent), transparent),
+    radial-gradient(circle 400px at 84% 100%, color-mix(in srgb, var(--blob-4) var(--blob-mix), transparent), transparent);
+  background-size: 32px 32px, 32px 32px, auto, auto, auto, auto;
+  background-position: -1px -1px, -1px -1px, 0 0, 0 0, 0 0, 0 0;
+}
+
 html[data-theme='dark'] body {
   @include colors.dark;
-}
-
-html[data-theme] body:not(.desktop) {
-  background: var(--color-bg-body);
-}
-
-// Desktop: the card floats on grid paper, the same two-gradient pattern as the kit's `bg-grid`
-// (28px squares in `--color-neutral-variant-90`, which is the kit's `--grid-line`).
-html[data-theme] body.desktop {
-  background-color: var(--color-bg-body-base);
-  background-image:
-    linear-gradient(var(--color-neutral-variant-90) 1px, transparent 1px),
-    linear-gradient(90deg, var(--color-neutral-variant-90) 1px, transparent 1px);
-  background-size: 28px 28px;
-  background-position: -1px -1px;
+  --blob-mix: 24%;
 }
 
 * {

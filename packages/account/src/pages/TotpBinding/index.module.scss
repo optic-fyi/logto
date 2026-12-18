@@ -33,8 +33,8 @@
 
   .qrCode,
   .qrCodePlaceholder {
-    border: 1px solid var(--color-line-divider);
-    border-radius: var(--radius);
+    border: 1px solid var(--rim-outline);
+    border-radius: 20px;
     overflow: hidden;
     height: 136px;
     width: 136px;
@@ -48,16 +48,16 @@
   }
 
   .qrCodePlaceholder {
-    background-color: var(--color-bg-light);
+    @include _.glass-field;
   }
 
   .rawSecret {
+    @include _.glass-field;
     padding: _.unit(4);
     width: 100%;
     text-align: center;
     font: var(--font-label-1);
-    border-radius: var(--radius);
-    background-color: var(--color-bg-light);
+    border-radius: 20px;
     color: var(--color-type-primary);
     margin-bottom: _.unit(4);
     word-break: break-all;
@@ -70,7 +70,7 @@
 
 .divider {
   height: 1px;
-  background-color: var(--color-line-divider);
+  background-color: var(--line);
   margin: _.unit(2) 0;
 }
 

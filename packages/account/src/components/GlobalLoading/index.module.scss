@@ -8,13 +8,7 @@
   align-items: center;
   justify-content: center;
   gap: _.unit(6);
-  background: var(--color-bg-body-base);
-}
-
-:global(body.mobile) {
-  .container {
-    background: var(--color-bg-body);
-  }
+  background: transparent; // the ambient ground on `body` shows through
 }
 
 .logo {
@@ -35,5 +29,11 @@
 
   to {
     transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
   }
 }
