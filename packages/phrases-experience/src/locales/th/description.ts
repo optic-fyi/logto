@@ -99,6 +99,7 @@ const description = {
     underscore: 'ขีดล่าง',
   },
   use: 'ใช้',
+  use_single_sign_on: 'ใช้<a>การเข้าสู่ระบบ SSO</a>',
   single_sign_on_email_form: 'กรอกอีเมลบริษัทของคุณ',
   single_sign_on_connectors_list:
     'องค์กรของคุณได้เปิดใช้งาน Single Sign-On สำหรับอีเมล {{email}} คุณสามารถเข้าสู่ระบบผ่าน SSO ด้านล่างนี้',
@@ -147,6 +148,13 @@ const description = {
     verification_code_description: 'ส่งไปที่ {{target}}',
   },
   select_wallet: 'เลือกกระเป๋าเงิน',
+  consented: 'ให้ความยินยอมแล้ว',
+  consent_required: 'ต้องให้ความยินยอม',
+  new_permissions_requested: 'สิทธิ์ใหม่ที่ร้องขอ',
+  already_approved_permissions: 'สิทธิ์ที่อนุมัติแล้ว',
+  search_organizations: 'ค้นหาองค์กร',
+  select_an_organization: 'เลือกองค์กร',
+  no_organizations_found: 'ไม่พบองค์กร',
 };
 
 export default Object.freeze(description);

@@ -11,6 +11,7 @@ import type router from '@logto/cloud/routes';
 import {
   demoConnectorIds,
   ConnectorType,
+  ServiceConnector,
   type EmailConnector,
   type GetUsageFunction,
   type SmsConnector,
@@ -85,6 +86,7 @@ export const transpileLogtoConnector = async (
     type,
     ...metadata,
     ...pick(dbEntry, 'id', 'connectorId', 'syncProfile', 'metadata', 'enableTokenStorage'),
+    ...conditional(type === ConnectorType.Social && { skipMfa: dbEntry.skipMfa }),
     isDemo,
     extraInfo,
     // Hide demo connector config
@@ -141,5 +143,9 @@ export const loadConnectorFactories = async () => {
 
   checkDuplicateConnectorFactoriesId(connectorFactories);
 
-  return connectorFactories;
+  return connectorFactories.filter(
+    ({ metadata }) =>
+      // Built-in SMS service
+      EnvSet.values.isDevFeaturesEnabled || metadata.id !== ServiceConnector.Sms
+  );
 };

@@ -86,6 +86,7 @@ const description = {
     underscore: '下划线',
   },
   use: '使用',
+  use_single_sign_on: '使用<a>单点登录</a>',
   single_sign_on_email_form: '输入你的企业电子邮件地址',
   single_sign_on_connectors_list:
     '你的企业已为电子邮件账户 {{email}} 启用了单点登录。你可以继续使用以下 SSO 提供商进行登录。',
@@ -132,6 +133,13 @@ const description = {
     verification_code_description: '发送至 {{target}}',
   },
   select_wallet: '选择钱包',
+  consented: '已授权',
+  consent_required: '需要授权',
+  new_permissions_requested: '请求的新权限',
+  already_approved_permissions: '已批准的权限',
+  search_organizations: '搜索组织',
+  select_an_organization: '选择组织',
+  no_organizations_found: '未找到组织',
 };
 
 export default Object.freeze(description);

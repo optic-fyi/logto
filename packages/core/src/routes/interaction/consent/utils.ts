@@ -3,7 +3,7 @@ import { type MissingResourceScopes, type Scope, missingResourceScopesGuard } fr
 import { deduplicate } from '@silverhand/essentials';
 import { type Provider, errors } from 'oidc-provider';
 
-import { type EnvSet } from '#src/env-set/index.js';
+import { EnvSet } from '#src/env-set/index.js';
 import { shouldTreatAsCimdClient } from '#src/oidc/cimd/index.js';
 import { filterResourceScopesForTheCimdClient } from '#src/oidc/cimd/resource-scopes.js';
 import {
@@ -181,6 +181,33 @@ export const revalidateConsentClient = async ({
   );
 };
 
+/** Join personal missing resource scopes and per-organization missing resource scopes into one Grant map. */
+export const buildResourceScopesToGrant = (
+  missingResourceScopes: readonly MissingResourceScopes[],
+  organizationsWithMissingResourceScopes: ReadonlyArray<{
+    missingResourceScopes: readonly MissingResourceScopes[];
+  }>
+): Record<string, string[]> => {
+  const merged = new Map<string, string[]>();
+
+  for (const group of [
+    missingResourceScopes,
+    ...organizationsWithMissingResourceScopes.map((item) => item.missingResourceScopes),
+  ]) {
+    for (const { resource, scopes } of group) {
+      const scopeNames = scopes.map(({ name }) => name);
+      if (scopeNames.length === 0) {
+        continue;
+      }
+
+      const existing = merged.get(resource.indicator) ?? [];
+      merged.set(resource.indicator, deduplicate([...existing, ...scopeNames]));
+    }
+  }
+
+  return Object.fromEntries(merged.entries());
+};
+
 /**
  * Build the resource scopes to reject on the grant — the requested-but-not-granted remainder of
  * each group.
@@ -236,14 +263,14 @@ export const filterAndParseMissingResourceScopes = async ({
         async ([resourceIndicator, missingScopes]): Promise<[string, string[]]> => {
           // Per-org API scopes come from that organization's roles only (skipping global roles);
           // keep `ReservedResource.Organization` on `findResourceScopes` to preserve its short-circuit.
-          const scopes =
+          const findRoleScopes = async () =>
             organizationId && !isReservedResource(resourceIndicator)
-              ? await queries.organizations.relations.usersRoles.getUserResourceScopes(
+              ? queries.organizations.relations.usersRoles.getUserResourceScopes(
                   userId,
                   resourceIndicator,
                   organizationId
                 )
-              : await findResourceScopes({
+              : findResourceScopes({
                   queries,
                   libraries,
                   indicator: resourceIndicator,
@@ -259,7 +286,7 @@ export const filterAndParseMissingResourceScopes = async ({
             const filteredScopes = await filterResourceScopesForTheCimdClient(
               queries,
               resourceIndicator,
-              scopes,
+              await findRoleScopes(),
               {
                 includeOrganizationResourceScopes: Boolean(organizationId),
                 includeResourceScopes: !organizationId,
@@ -273,6 +300,28 @@ export const filterAndParseMissingResourceScopes = async ({
           }
 
           const isThirdPartyApp = await isThirdPartyApplication(queries, applicationId);
+
+          // Registered third-party apps list every personal API scope they enable regardless of
+          // global roles; token issuance still trims by roles.
+          // DEV: Incremental organization consent
+          if (
+            EnvSet.values.isDevFeaturesEnabled &&
+            isThirdPartyApp &&
+            !organizationId &&
+            !isReservedResource(resourceIndicator)
+          ) {
+            const enabledResources =
+              await libraries.applications.getApplicationUserConsentResourceScopes(applicationId);
+            const enabledScopeNames = new Set(
+              enabledResources
+                .find(({ resource }) => resource.indicator === resourceIndicator)
+                ?.scopes.map(({ name }) => name)
+            );
+
+            return [resourceIndicator, missingScopes.filter((name) => enabledScopeNames.has(name))];
+          }
+
+          const scopes = await findRoleScopes();
 
           // Filter the scopes for the third-party application.
           // Although the "missingResourceScopes" from the prompt details are already filtered,

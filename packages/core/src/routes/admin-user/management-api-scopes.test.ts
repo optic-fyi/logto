@@ -31,6 +31,7 @@ const { All } = PredefinedScope;
 const expectedRouteScopes: Readonly<
   Record<string, ManagementApiScope | PredefinedScope.All | undefined>
 > = {
+  'GET /users/:userId/social-connectors/:connectorId/access-token': All,
   'GET /users': ReadUsers,
   'POST /users': CreateUsers,
   'GET /users/:userId': ReadUsers,
@@ -51,6 +52,7 @@ const expectedRouteScopes: Readonly<
   'PATCH /users/:userId/logto-configs': All,
   'GET /users/:userId/mfa-verifications': ReadUsers,
   'POST /users/:userId/mfa-verifications': All,
+  'POST /users/:userId/mfa-verifications/totp/verify': All,
   'DELETE /users/:userId/mfa-verifications/:verificationId': All,
   'GET /users/:userId/organizations': ReadUsers,
   'PATCH /users/:userId/password': UpdateUsers,

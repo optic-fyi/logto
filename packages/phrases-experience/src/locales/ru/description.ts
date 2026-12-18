@@ -103,6 +103,7 @@ const description = {
     underscore: 'подчёркивания',
   },
   use: 'Использовать',
+  use_single_sign_on: 'Использовать <a>единый вход</a>',
   single_sign_on_email_form: 'Введите корпоративный адрес электронной почты',
   single_sign_on_connectors_list:
     'Ваше предприятие включило функцию единого входа для электронной почты {{email}}. Вы можете продолжить вход в систему с помощью следующих провайдеров SSO.',
@@ -151,6 +152,13 @@ const description = {
     verification_code_description: 'Отправить на {{target}}',
   },
   select_wallet: 'Выберите кошелек',
+  consented: 'Согласие дано',
+  consent_required: 'Требуется согласие',
+  new_permissions_requested: 'Запрошены новые разрешения',
+  already_approved_permissions: 'Уже одобренные разрешения',
+  search_organizations: 'Поиск организаций',
+  select_an_organization: 'Выберите организацию',
+  no_organizations_found: 'Организации не найдены',
 };
 
 export default Object.freeze(description);

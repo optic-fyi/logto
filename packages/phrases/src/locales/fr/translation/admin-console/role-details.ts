@@ -25,6 +25,8 @@ const role_details = {
     assign_title: 'Attribuer des autorisations',
     assign_subtitle:
       'Attribuez des autorisations à ce rôle. Le rôle acquerra les autorisations ajoutées, et les utilisateurs avec ce rôle hériteront de ces autorisations.',
+    assign_m2m_subtitle:
+      "Attribuez des autorisations à ce rôle machine à machine. Les applications attribuées à plusieurs rôles reçoivent les autorisations combinées de l'ensemble de ces rôles.",
     assign_form_field: 'Attribuer des autorisations',
     added_text: '{{count, number}} autorisation ajoutée',
     added_text_other: '{{count, number}} autorisations ajoutées',
@@ -34,8 +36,16 @@ const role_details = {
     permission_assigned: 'Les autorisations sélectionnées ont été attribuées avec succès à ce rôle',
     deletion_description:
       "Si cette autorisation est supprimée, l'utilisateur concerné ayant ce rôle perdra l'accès accordé par cette autorisation.",
+    m2m_deletion_description:
+      "Si cette autorisation est supprimée, ce rôle ne l'accordera plus aux applications machine-to-machine attribuées. Les applications qui reçoivent cette autorisation d'un autre rôle la conserveront.",
     permission_deleted: 'L\'autorisation "{{name}}" a été supprimée avec succès de ce rôle',
     empty: 'Aucune autorisation disponible',
+    management_api_full_access_group: 'Accès complet',
+    management_api_read_only_group: 'Lecture seule',
+    management_api_write_group: 'Écriture',
+    management_api_other_group: 'Autres',
+    select_all_read_only_scopes: 'Sélectionner toutes les portées en lecture seule',
+    deselect_all_read_only_scopes: 'Désélectionner toutes les portées en lecture seule',
   },
   users: {
     assign_button: 'Attribuer des utilisateurs',
@@ -63,7 +73,7 @@ const role_details = {
     deleted: '{{name}} a été supprimé avec succès de ce rôle',
     assign_title: 'Attribuer des applications machine à machine à {{name}}',
     assign_subtitle:
-      "Trouvez des applications machine à machine appropriées en recherchant par nom, description ou ID d'application.",
+      "Trouvez des applications machine à machine appropriées en recherchant par nom, description ou ID d'application. Les applications attribuées à plusieurs rôles reçoivent les autorisations combinées de l'ensemble de ces rôles.",
     assign_field: 'Attribuer des applications machine à machine',
     confirm_assign: 'Attribuer des applications machine à machine',
     assigned_toast_text: 'Les applications sélectionnées ont été attribuées avec succès à ce rôle',

@@ -99,7 +99,9 @@ const description = {
     number: 'numbers',
     underscore: 'underscores',
   },
+  // Deprecated: kept for backwards compatibility with existing custom phrases validation (`PUT /api/custom-phrases/:languageTag`).
   use: 'Use',
+  use_single_sign_on: 'Use <a>Single Sign-On</a>',
   single_sign_on_email_form: 'Enter your enterprise email address',
   single_sign_on_connectors_list:
     'Your enterprise has enabled Single Sign-On for the email account {{email}}. You can continue to sign in with the following SSO providers.',
@@ -149,6 +151,13 @@ const description = {
     phone_verification_code: 'Phone verification code',
     verification_code_description: 'Send to {{target}}',
   },
+  consented: 'Consented',
+  consent_required: 'Consent required',
+  new_permissions_requested: 'New permissions requested',
+  already_approved_permissions: 'Already approved permissions',
+  search_organizations: 'Search organizations',
+  select_an_organization: 'Select an organization',
+  no_organizations_found: 'No organizations found',
 };
 
 export default Object.freeze(description);

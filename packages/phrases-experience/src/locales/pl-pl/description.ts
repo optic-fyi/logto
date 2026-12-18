@@ -102,6 +102,7 @@ const description = {
     underscore: 'podkreślenia',
   },
   use: 'Użyj',
+  use_single_sign_on: 'Użyj <a>pojedynczego logowania</a>',
   single_sign_on_email_form: 'Wpisz swój służbowy adres email',
   single_sign_on_connectors_list:
     'Twoja firma włączyła jednokrotne logowanie dla konta e-mail {{email}}. Możesz kontynuować logowanie za pomocą następujących dostawców SSO.',
@@ -152,6 +153,13 @@ const description = {
     verification_code_description: 'Wyślij do {{target}}',
   },
   select_wallet: 'Wybierz portfel',
+  consented: 'Udzielono zgody',
+  consent_required: 'Wymagana zgoda',
+  new_permissions_requested: 'Nowe żądane uprawnienia',
+  already_approved_permissions: 'Już zatwierdzone uprawnienia',
+  search_organizations: 'Szukaj organizacji',
+  select_an_organization: 'Wybierz organizację',
+  no_organizations_found: 'Nie znaleziono organizacji',
 };
 
 export default Object.freeze(description);

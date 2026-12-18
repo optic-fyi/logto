@@ -100,6 +100,7 @@ const description = {
     underscore: 'trattini bassi',
   },
   use: 'Utilizzare',
+  use_single_sign_on: 'Utilizzare il <a>Single Sign-On</a>',
   single_sign_on_email_form: 'Inserisci il tuo indirizzo email aziendale',
   single_sign_on_connectors_list:
     "La tua azienda ha abilitato il Single Sign-On per l'account email {{email}}. Puoi continuare ad accedere con i seguenti fornitori di SSO.",
@@ -152,6 +153,13 @@ const description = {
     verification_code_description: 'Invia a {{target}}',
   },
   select_wallet: 'Seleziona un portafoglio',
+  consented: 'Consenso fornito',
+  consent_required: 'Consenso richiesto',
+  new_permissions_requested: 'Nuove autorizzazioni richieste',
+  already_approved_permissions: 'Autorizzazioni già approvate',
+  search_organizations: 'Cerca organizzazioni',
+  select_an_organization: "Seleziona un'organizzazione",
+  no_organizations_found: 'Nessuna organizzazione trovata',
 };
 
 export default Object.freeze(description);

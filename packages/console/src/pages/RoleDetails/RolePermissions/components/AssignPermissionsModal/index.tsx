@@ -1,4 +1,4 @@
-import type { ScopeResponse, RoleType } from '@logto/schemas';
+import { RoleType, type ScopeResponse } from '@logto/schemas';
 import { useContext, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { Trans, useTranslation } from 'react-i18next';
@@ -7,6 +7,7 @@ import ReactModal from 'react-modal';
 import ContactUsPhraseLink from '@/components/ContactUsPhraseLink';
 import QuotaGuardFooter from '@/components/QuotaGuardFooter';
 import RoleScopesTransfer from '@/components/RoleScopesTransfer';
+import { countQuotaScopes } from '@/components/RoleScopesTransfer/utils';
 import SkuName from '@/components/SkuName';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import Button from '@/ds-components/Button';
@@ -52,10 +53,18 @@ function AssignPermissionsModal({ roleId, roleType, onClose }: Props) {
     }
   };
 
-  const shouldBlockScopeAssignment = hasSurpassedSubscriptionQuotaLimit(
-    'scopesPerRoleLimit',
-    (currentSubscriptionRoleScopeUsage[roleId] ?? 0) + scopes.length
-  );
+  // Exclude built-in Management API scopes from `scopesPerRoleLimit` (matching Core
+  // `POST /roles/:id/scopes`).
+  const quotaScopeCount = countQuotaScopes(scopes);
+  const shouldSkipManagementApiOnlyQuotaCheck =
+    roleType === RoleType.MachineToMachine && quotaScopeCount === 0;
+
+  const shouldBlockScopeAssignment =
+    !shouldSkipManagementApiOnlyQuotaCheck &&
+    hasSurpassedSubscriptionQuotaLimit(
+      'scopesPerRoleLimit',
+      (currentSubscriptionRoleScopeUsage[roleId] ?? 0) + quotaScopeCount
+    );
 
   return (
     <ReactModal
@@ -69,7 +78,11 @@ function AssignPermissionsModal({ roleId, roleType, onClose }: Props) {
     >
       <ModalLayout
         title="role_details.permission.assign_title"
-        subtitle="role_details.permission.assign_subtitle"
+        subtitle={
+          roleType === RoleType.MachineToMachine
+            ? 'role_details.permission.assign_m2m_subtitle'
+            : 'role_details.permission.assign_subtitle'
+        }
         learnMoreLink={{
           href: 'https://docs.logto.io/docs/recipes/rbac/manage-permissions-and-roles#manage-role-permissions',
           targetBlank: 'noopener',

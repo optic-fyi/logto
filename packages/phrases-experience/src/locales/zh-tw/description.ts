@@ -86,6 +86,7 @@ const description = {
     underscore: '底線',
   },
   use: '使用',
+  use_single_sign_on: '使用<a>單點登錄</a>',
   single_sign_on_email_form: '輸入你的企業電子郵件地址',
   single_sign_on_connectors_list:
     '你的企業已為電子郵件帳戶{{email}}啟用單一登入。你可以繼續使用以下的SSO供應商登入。',
@@ -132,6 +133,13 @@ const description = {
     verification_code_description: '發送至 {{target}}',
   },
   select_wallet: '選擇錢包',
+  consented: '已授權',
+  consent_required: '需要授權',
+  new_permissions_requested: '要求的新權限',
+  already_approved_permissions: '已核准的權限',
+  search_organizations: '搜尋組織',
+  select_an_organization: '選擇組織',
+  no_organizations_found: '找不到組織',
 };
 
 export default Object.freeze(description);

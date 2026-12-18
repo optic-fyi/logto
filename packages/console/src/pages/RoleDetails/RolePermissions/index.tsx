@@ -1,4 +1,4 @@
-import type { ScopeResponse } from '@logto/schemas';
+import { RoleType, type Scope, type ScopeResponse } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
 import { useState } from 'react';
 import { toast } from 'react-hot-toast';
@@ -48,7 +48,7 @@ function RolePermissions() {
 
   const api = useApi();
 
-  const handleDelete = async (scope: ScopeResponse) => {
+  const handleDelete = async (scope: Scope) => {
     await api.delete(`api/roles/${roleId}/scopes/${scope.id}`);
     toast.success(t('role_details.permission.permission_deleted', { name: scope.name }));
     await mutate();
@@ -63,7 +63,10 @@ function RolePermissions() {
         createButtonTitle="role_details.permission.assign_button"
         deletionText={{
           actionButton: 'permissions.remove',
-          confirmation: 'role_details.permission.deletion_description',
+          confirmation:
+            roleType === RoleType.MachineToMachine
+              ? 'role_details.permission.m2m_deletion_description'
+              : 'role_details.permission.deletion_description',
           confirmButton: 'general.remove',
         }}
         createHandler={() => {

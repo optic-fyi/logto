@@ -102,6 +102,7 @@ const description = {
     underscore: 'підкреслення',
   },
   use: 'Використовувати',
+  use_single_sign_on: 'Використовувати <a>єдиний вхід (SSO)</a>',
   single_sign_on_email_form: 'Введіть вашу корпоративну електронну адресу',
   single_sign_on_connectors_list:
     'Ваше підприємство увімкнуло єдиний вхід (SSO) для електронної пошти {{email}}. Ви можете продовжити вхід за допомогою таких постачальників SSO.',
@@ -152,6 +153,13 @@ const description = {
     verification_code_description: 'Надіслати на {{target}}',
   },
   select_wallet: 'Виберіть гаманець',
+  consented: 'Згоду надано',
+  consent_required: 'Потрібна згода',
+  new_permissions_requested: 'Нові запитані дозволи',
+  already_approved_permissions: 'Вже схвалені дозволи',
+  search_organizations: 'Пошук організацій',
+  select_an_organization: 'Виберіть організацію',
+  no_organizations_found: 'Організацій не знайдено',
 };
 
 export default Object.freeze(description);

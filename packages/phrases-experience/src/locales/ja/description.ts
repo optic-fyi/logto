@@ -97,6 +97,7 @@ const description = {
     underscore: 'アンダースコア',
   },
   use: '使用する',
+  use_single_sign_on: '<a>シングルサインオン</a>を利用する',
   single_sign_on_email_form: '企業のメールアドレスを入力してください',
   single_sign_on_connectors_list:
     'あなたの企業は、メールアカウント{{email}}に対してシングルサインオンを有効にしました。以下のSSOプロバイダーを使用してサインインを続けることができます。',
@@ -146,6 +147,13 @@ const description = {
     verification_code_description: '{{target}}に送信',
   },
   select_wallet: 'ウォレットを選択',
+  consented: '同意済み',
+  consent_required: '同意が必要です',
+  new_permissions_requested: '新しく要求された権限',
+  already_approved_permissions: '承認済みの権限',
+  search_organizations: '組織を検索',
+  select_an_organization: '組織を選択',
+  no_organizations_found: '組織が見つかりません',
 };
 
 export default Object.freeze(description);

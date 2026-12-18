@@ -73,7 +73,11 @@ function AssignRoleModal<T extends Application | User>({
             />
           </DangerousRaw>
         }
-        subtitle={`role_details.${phraseKey}.assign_subtitle`}
+        subtitle={
+          roleType === RoleType.User
+            ? 'role_details.users.assign_subtitle'
+            : 'role_details.applications.assign_subtitle'
+        }
         size="large"
         footer={
           <>

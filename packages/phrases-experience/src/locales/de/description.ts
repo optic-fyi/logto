@@ -103,6 +103,7 @@ const description = {
     underscore: 'Unterstriche',
   },
   use: 'Verwenden',
+  use_single_sign_on: '<a>Single Sign-On</a> verwenden',
   single_sign_on_email_form: 'Gib deine Unternehmens-E-Mail-Adresse ein.',
   single_sign_on_connectors_list:
     'Ihr Unternehmen hat Single Sign-On für das E-Mail-Konto {{email}} aktiviert. Sie können sich weiterhin mit den folgenden SSO-Anbietern anmelden.',
@@ -154,6 +155,13 @@ const description = {
     verification_code_description: 'Senden an {{target}}',
   },
   select_wallet: 'Wallet auswählen',
+  consented: 'Zugestimmt',
+  consent_required: 'Zustimmung erforderlich',
+  new_permissions_requested: 'Neue Berechtigungen angefordert',
+  already_approved_permissions: 'Bereits genehmigte Berechtigungen',
+  search_organizations: 'Organisationen durchsuchen',
+  select_an_organization: 'Organisation auswählen',
+  no_organizations_found: 'Keine Organisationen gefunden',
 };
 
 export default Object.freeze(description);

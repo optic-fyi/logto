@@ -99,6 +99,7 @@ const description = {
     underscore: 'زیرخط',
   },
   use: 'استفاده',
+  use_single_sign_on: 'استفاده از <a>ورود یکپارچه</a>',
   single_sign_on_email_form: 'آدرس ایمیل سازمانی خود را وارد کنید',
   single_sign_on_connectors_list:
     'سازمان شما ورود یکپارچه (SSO) را برای حساب ایمیل {{email}} فعال کرده است. می‌توانید با ارائه‌دهندگان SSO زیر ادامه دهید.',
@@ -147,6 +148,13 @@ const description = {
     verification_code_description: 'ارسال به {{target}}',
   },
   select_wallet: 'یک کیف پول انتخاب کنید',
+  consented: 'موافقت شده',
+  consent_required: 'نیاز به موافقت دارد',
+  new_permissions_requested: 'مجوزهای جدید درخواست‌شده',
+  already_approved_permissions: 'مجوزهای قبلاً تأییدشده',
+  search_organizations: 'جستجوی سازمان‌ها',
+  select_an_organization: 'یک سازمان انتخاب کنید',
+  no_organizations_found: 'هیچ سازمانی یافت نشد',
 };
 
 export default Object.freeze(description);

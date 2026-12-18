@@ -5,6 +5,7 @@ import Sinon from 'sinon';
 
 import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
+import { getProviderConfiguration } from '#src/oidc/oidc-provider-internals.js';
 import { mockEnvSet } from '#src/test-utils/env-set.js';
 import { createOidcContext } from '#src/test-utils/oidc-provider.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
@@ -84,6 +85,62 @@ describe('refresh token grant for CIMD clients', () => {
     assertUserHasApplicationAccess.mockClear();
   });
 
+  it.each([
+    {
+      reason: 'the resource was not granted',
+      params: { resource: 'https://other.example.com' },
+      reachesLookup: false,
+      error: errors.InvalidTarget,
+    },
+    {
+      reason: 'the resource server is no longer available',
+      params: { resource: 'https://mcp.example.com' },
+      reachesLookup: true,
+      error: errors.InvalidTarget,
+    },
+  ])('should allow a corrected retry when $reason', async ({ params, reachesLookup, error }) => {
+    const resource = 'https://mcp.example.com';
+    const refreshParams = { refresh_token: 'original', resource };
+    const ctx = createOidcContext({
+      ...validOidcContext,
+      client: cimdClient,
+      entities: { ...validOidcContext.entities, Client: cimdClient },
+      params: { ...refreshParams, ...params },
+    });
+    const { provider } = ctx.oidc;
+    const config = getProviderConfiguration(provider);
+    Sinon.stub(config, 'rotateRefreshToken').value(true);
+    const lookup = Sinon.stub(config.features.resourceIndicators, 'getResourceServerInfo').rejects(
+      new errors.InvalidTarget()
+    );
+    const consume = jest.fn();
+    const token = {
+      clientId: cimdClientId,
+      gty: 'authorization_code',
+      resource,
+      resourceIndicators: new Set([resource]),
+      consume,
+    };
+    stubRefreshToken(ctx, token);
+    stubGrant(ctx, { clientId: cimdClientId });
+    stubAccount(ctx);
+    const save = Sinon.stub(provider.RefreshToken.prototype, 'save').resolves('rotated');
+    Sinon.stub(provider.AccessToken.prototype, 'save').resolves('access_token');
+    const handler = buildCimdHandler(new MockTenant());
+
+    await expect(handler(ctx)).rejects.toThrow(error);
+    expect(lookup.called).toBe(reachesLookup);
+    expect(consume).not.toHaveBeenCalled();
+    expect(save.called).toBe(false);
+
+    lookup.resolves({ scope: 'foo' });
+    const retry = createOidcContext({ ...ctx.oidc, params: refreshParams });
+    await handler(retry);
+    expect(consume).toHaveBeenCalledTimes(1);
+    expect(save.calledOnce).toBe(true);
+    expect(retry.body).toMatchObject({ refresh_token: 'rotated' });
+  });
+
   it('should skip the application access check without an organization_id', async () => {
     const ctx = createCimdPreparedContext({
       ...validOidcContext.params,
@@ -133,6 +190,10 @@ describe('refresh token grant for CIMD clients', () => {
 
     Sinon.stub(tenant.queries.organizations.relations.users, 'exists').resolves(true);
     Sinon.stub(tenant.queries.cimd.grantOrganizations, 'exists').resolves(true);
+    const findConsent = Sinon.stub(
+      tenant.queries.applications.userConsentOrganizations,
+      'findConsent'
+    );
     Sinon.stub(tenant.queries.organizations.relations.usersRoles, 'getUserScopes').resolves([
       { tenantId: 'default', id: 'foo', name: 'foo', description: 'foo' },
       { tenantId: 'default', id: 'bar', name: 'bar', description: 'bar' },
@@ -147,6 +208,8 @@ describe('refresh token grant for CIMD clients', () => {
 
     const entityStub = Sinon.stub(ctx.oidc, 'entity');
     await expect(buildCimdHandler(tenant)(ctx)).resolves.toBeUndefined();
+
+    expect(findConsent.called).toBe(false);
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- `entity()` args are typed `unknown`; the assertions below narrow them
     const [key, value] = entityStub.lastCall.args;

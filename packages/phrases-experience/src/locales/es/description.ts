@@ -103,6 +103,7 @@ const description = {
     underscore: 'guiones bajos',
   },
   use: 'Usar',
+  use_single_sign_on: 'Usar el <a>inicio de sesión único</a>',
   single_sign_on_email_form: 'Ingrese su dirección de correo electrónico corporativo',
   single_sign_on_connectors_list:
     'Su empresa ha habilitado el inicio de sesión único (Single Sign-On) para la cuenta de correo electrónico {{email}}. Puede continuar iniciando sesión con los siguientes proveedores de SSO.',
@@ -155,6 +156,13 @@ const description = {
     verification_code_description: 'Enviar a {{target}}',
   },
   select_wallet: 'Selecciona una cartera',
+  consented: 'Consentimiento otorgado',
+  consent_required: 'Se requiere consentimiento',
+  new_permissions_requested: 'Nuevos permisos solicitados',
+  already_approved_permissions: 'Permisos ya aprobados',
+  search_organizations: 'Buscar organizaciones',
+  select_an_organization: 'Selecciona una organización',
+  no_organizations_found: 'No se encontraron organizaciones',
 };
 
 export default Object.freeze(description);

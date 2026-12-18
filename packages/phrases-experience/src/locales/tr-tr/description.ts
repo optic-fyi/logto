@@ -97,6 +97,7 @@ const description = {
     underscore: 'alt çizgiler',
   },
   use: 'Kullan',
+  use_single_sign_on: '<a>Tek oturum açma</a> özelliğini kullan',
   single_sign_on_email_form: 'Kurumsal e-posta adresinizi girin',
   single_sign_on_connectors_list:
     'Şirketiniz, {{email}} e-posta hesabı için Tekli Oturum Açmayı (Single Sign-On) etkinleştirdi. Aşağıdaki SSO sağlayıcıları ile oturum açmaya devam edebilirsiniz.',
@@ -146,6 +147,13 @@ const description = {
     verification_code_description: '{{target}} adresine gönder',
   },
   select_wallet: 'Bir cüzdan seçin',
+  consented: 'Onay verildi',
+  consent_required: 'Onay gerekli',
+  new_permissions_requested: 'Yeni istenen izinler',
+  already_approved_permissions: 'Zaten onaylanmış izinler',
+  search_organizations: 'Organizasyonlarda ara',
+  select_an_organization: 'Bir organizasyon seçin',
+  no_organizations_found: 'Organizasyon bulunamadı',
 };
 
 export default Object.freeze(description);

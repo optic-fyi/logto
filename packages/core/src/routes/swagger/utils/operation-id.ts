@@ -71,6 +71,7 @@ export const customRoutes: Readonly<RouteDictionary> = Object.freeze({
   // Users
   'post /users/:userId/roles': 'AssignUserRoles',
   'post /users/:userId/password/verify': 'VerifyUserPassword',
+  'post /users/:userId/mfa-verifications/totp/verify': 'VerifyUserMfaTotp',
   'patch /users/:userId/password/expiration': 'UpdateUserPasswordExpiration',
   'post /users/:userId/personal-access-tokens/delete': 'DeletePersonalAccessTokenByName',
   'patch /users/:userId/personal-access-tokens': 'UpdatePersonalAccessTokenByName',
@@ -106,6 +107,9 @@ export const customRoutes: Readonly<RouteDictionary> = Object.freeze({
   // ID token config
   'get /configs/id-token': 'GetIdTokenConfig',
   'put /configs/id-token': 'UpsertIdTokenConfig',
+  // OIDC conformance config
+  'get /configs/oidc-conformance': 'GetOidcConformanceConfig',
+  'patch /configs/oidc-conformance': 'UpdateOidcConformanceConfig',
   // Session config
   'get /configs/oidc/session': 'GetOidcSessionConfig',
   'patch /configs/oidc/session': 'UpdateOidcSessionConfig',

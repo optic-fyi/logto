@@ -24,6 +24,8 @@ const role_details = {
     assign_button: '分配權限',
     assign_title: '分配權限',
     assign_subtitle: '將權限分配給此角色。角色將獲得添加的權限，具有此角色的用戶將繼承這些權限。',
+    assign_m2m_subtitle:
+      '將權限指派給此機器對機器角色。被指派多個角色的應用程式會獲得所有這些角色的合併權限。',
     assign_form_field: '分配權限',
     added_text: '添加了 {{count, number}} 個權限',
     added_text_other: '添加了 {{count, number}} 個權限',
@@ -32,8 +34,16 @@ const role_details = {
     confirm_assign: '分配權限',
     permission_assigned: '所選的權限已成功分配給此角色',
     deletion_description: '如果刪除此權限，則具有此角色的受影響用戶將失去此權限授予的訪問權限。',
+    m2m_deletion_description:
+      '如果移除此權限，此角色將不再向已分配的機器對機器應用程式授予該權限。透過其他角色獲得此權限的應用程式仍將保留該權限。',
     permission_deleted: '權限 {{name}} 已成功從此角色中刪除',
     empty: '無可用權限',
+    management_api_full_access_group: '完全存取',
+    management_api_read_only_group: '唯讀',
+    management_api_write_group: '寫入',
+    management_api_other_group: '其他',
+    select_all_read_only_scopes: '選擇所有唯讀權限',
+    deselect_all_read_only_scopes: '取消選擇所有唯讀權限',
   },
   users: {
     assign_button: '分配用戶',
@@ -57,7 +67,8 @@ const role_details = {
     delete_description: '它將保留在您的應用程式集區中，但喪失此角色的授權。',
     deleted: '{{name}} 已從此角色中成功刪除',
     assign_title: '將機器對機器應用程式分配給 {{name}}',
-    assign_subtitle: '透過搜索名稱、描述或應用程式 ID 來查找合適的機器對機器應用程式。',
+    assign_subtitle:
+      '透過搜尋名稱、描述或應用程式 ID 來尋找合適的機器對機器應用程式。被指派多個角色的應用程式會獲得所有這些角色的合併權限。',
     assign_field: '分配機器對機器應用程式',
     confirm_assign: '分配機器對機器應用程式',
     assigned_toast_text: '所選應用程式已成功分配給此角色',

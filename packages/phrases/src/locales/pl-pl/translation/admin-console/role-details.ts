@@ -25,6 +25,8 @@ const role_details = {
     assign_title: 'Przypisz uprawnienia',
     assign_subtitle:
       'Przypisz uprawnienia do tej roli. Rola zyska dodane uprawnienia, a użytkownicy z tą rolą odziedziczą te uprawnienia.',
+    assign_m2m_subtitle:
+      'Przypisz uprawnienia do tej roli maszyna-do-maszyny. Aplikacje przypisane do wielu ról otrzymują połączone uprawnienia ze wszystkich z nich.',
     assign_form_field: 'Przypisz uprawnienia',
     added_text: '{{count, number}} uprawnienie dodane',
     added_text_other: '{{count, number}} uprawnień dodanych',
@@ -34,8 +36,16 @@ const role_details = {
     permission_assigned: 'Wybrane uprawnienia zostały pomyślnie przypisane do tej roli',
     deletion_description:
       'Jeśli to uprawnienie zostanie usunięte, dotknięty użytkownik z tą rolą straci dostęp przyznany przez to uprawnienie.',
+    m2m_deletion_description:
+      'Jeśli to uprawnienie zostanie usunięte, ta rola nie będzie go już przyznawać przypisanym aplikacjom machine-to-machine. Aplikacje, które otrzymują to uprawnienie z innej roli, zachowają je.',
     permission_deleted: 'Uprawnienie "{{name}}" zostało pomyślnie usunięte z tej roli',
     empty: 'Brak dostępnych uprawnień',
+    management_api_full_access_group: 'Pełny dostęp',
+    management_api_read_only_group: 'Tylko do odczytu',
+    management_api_write_group: 'Zapis',
+    management_api_other_group: 'Inne',
+    select_all_read_only_scopes: 'Zaznacz wszystkie zakresy tylko do odczytu',
+    deselect_all_read_only_scopes: 'Odznacz wszystkie zakresy tylko do odczytu',
   },
   users: {
     assign_button: 'Przydziel użytkowników',
@@ -63,7 +73,7 @@ const role_details = {
     deleted: '{{name}} został pomyślnie usunięty z tej roli',
     assign_title: 'Przypisz aplikacje',
     assign_subtitle:
-      'Przypisz aplikacje do tej roli. Znajdź odpowiednie aplikacje, wyszukując po nazwie, opisie lub identyfikatorze aplikacji.',
+      'Znajdź odpowiednie aplikacje maszyna-do-maszyny, wyszukując nazwę, opis lub ID aplikacji. Aplikacje przypisane do wielu ról otrzymują połączone uprawnienia ze wszystkich z nich.',
     assign_field: 'Przypisz aplikacje',
     confirm_assign: 'Przypisz aplikacje',
     assigned_toast_text: 'Wybrane aplikacje zostały pomyślnie przypisane do tej roli',

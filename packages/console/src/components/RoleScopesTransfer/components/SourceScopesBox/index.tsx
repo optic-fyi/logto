@@ -1,5 +1,5 @@
 import type { ResourceResponse, ScopeResponse } from '@logto/schemas';
-import { PredefinedScope, RoleType } from '@logto/schemas';
+import { isManagementApi, PredefinedScope, RoleType } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
 import classNames from 'classnames';
 import type { ChangeEvent } from 'react';
@@ -18,6 +18,7 @@ import useDebounce from '@/hooks/use-debounce';
 import transferLayout from '@/scss/transfer.module.scss';
 import { buildUrl, formatSearchKeyword } from '@/utils/url';
 
+import { isReadOnlyManagementApiScope, toggleScopesSelection } from '../../utils';
 import ResourceItem from '../ResourceItem';
 
 import styles from './index.module.scss';
@@ -81,17 +82,12 @@ function SourceScopesBox({ roleId, roleType, selectedScopes, onChange }: Props) 
     );
   };
 
+  const onToggleScopes = (targetScopes: ScopeResponse[]) => {
+    onChange(toggleScopesSelection(selectedScopes, targetScopes));
+  };
+
   const onSelectResource = ({ scopes: resourceScopes }: DetailedResourceResponse) => {
-    const isAllSelected = resourceScopes.every((scope) => isScopeAdded(scope));
-    const resourceScopesIds = new Set(resourceScopes.map(({ id }) => id));
-    const selectedScopesExcludeResourceScopes = selectedScopes.filter(
-      ({ id }) => !resourceScopesIds.has(id)
-    );
-    onChange(
-      isAllSelected
-        ? selectedScopesExcludeResourceScopes
-        : [...resourceScopes, ...selectedScopesExcludeResourceScopes]
-    );
+    onToggleScopes(resourceScopes);
   };
 
   const getResourceSelectedScopes = ({ scopes }: DetailedResourceResponse) =>
@@ -118,11 +114,29 @@ function SourceScopesBox({ roleId, roleType, selectedScopes, onChange }: Props) 
           resource.name.toLowerCase().includes(lowerCasedKeyword) ||
           resource.indicator.toLowerCase().includes(lowerCasedKeyword);
 
+        const filteredScopes = doesResourceMatchKeyword
+          ? assignableScopes
+          : assignableScopes.filter(({ name }) => name.toLowerCase().includes(lowerCasedKeyword));
+        // Enable the read-only shortcut only when every assignable Management API read-only scope
+        // is visible in the current filter.
+        const canToggleAllReadOnlyScopes = conditional(
+          isManagementApi(resource.indicator) &&
+            (() => {
+              const totalReadOnlyCount = assignableScopes.filter(({ name }) =>
+                isReadOnlyManagementApiScope(name)
+              ).length;
+              const visibleReadOnlyCount = filteredScopes.filter(({ name }) =>
+                isReadOnlyManagementApiScope(name)
+              ).length;
+
+              return totalReadOnlyCount > 0 && visibleReadOnlyCount === totalReadOnlyCount;
+            })()
+        );
+
         return {
           ...resource,
-          scopes: doesResourceMatchKeyword
-            ? assignableScopes
-            : assignableScopes.filter(({ name }) => name.toLowerCase().includes(lowerCasedKeyword)),
+          scopes: filteredScopes,
+          canToggleAllReadOnlyScopes,
         };
       })
       .filter(({ scopes }) => scopes.length > 0);
@@ -153,6 +167,7 @@ function SourceScopesBox({ roleId, roleType, selectedScopes, onChange }: Props) 
               selectedScopes={getResourceSelectedScopes(resource)}
               onSelectResource={onSelectResource}
               onSelectScope={onSelectScope}
+              onSelectScopes={onToggleScopes}
             />
           ))
         )}

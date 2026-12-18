@@ -25,6 +25,8 @@ const role_details = {
     assign_title: 'Berechtigungen zuweisen',
     assign_subtitle:
       'Weisen Sie dieser Rolle Berechtigungen zu. Die Rolle erhält die hinzugefügten Berechtigungen, und Benutzer mit dieser Rolle erben diese Berechtigungen.',
+    assign_m2m_subtitle:
+      'Weise dieser Maschine-zu-Maschine-Rolle Berechtigungen zu. Anwendungen, denen mehrere Rollen zugewiesen sind, erhalten die kombinierten Berechtigungen aller Rollen.',
     assign_form_field: 'Berechtigungen zuweisen',
     added_text: 'Ein Berechtigung hinzugefügt',
     added_text_other: '{{count, number}} Berechtigungen hinzugefügt',
@@ -35,8 +37,16 @@ const role_details = {
       'Die ausgewählten Berechtigungen wurden dieser Rolle erfolgreich zugewiesen',
     deletion_description:
       'Wenn diese Berechtigung entfernt wird, verliert der betroffene Benutzer mit dieser Rolle den Zugriff, der durch diese Berechtigung gewährt wurde.',
+    m2m_deletion_description:
+      'Wenn diese Berechtigung entfernt wird, gewährt diese Rolle sie zugewiesenen Maschinen-zu-Maschinen-Apps nicht mehr. Apps, die diese Berechtigung über eine andere Rolle erhalten, behalten sie.',
     permission_deleted: 'Die Berechtigung "{{name}}" wurde erfolgreich von dieser Rolle entfernt',
     empty: 'Keine Berechtigung verfügbar',
+    management_api_full_access_group: 'Vollzugriff',
+    management_api_read_only_group: 'Nur Lesen',
+    management_api_write_group: 'Schreiben',
+    management_api_other_group: 'Sonstige',
+    select_all_read_only_scopes: 'Alle schreibgeschützten Scopes auswählen',
+    deselect_all_read_only_scopes: 'Alle schreibgeschützten Scopes abwählen',
   },
   users: {
     assign_button: 'Benutzer zuweisen',
@@ -64,7 +74,7 @@ const role_details = {
     deleted: '{{name}} wurde erfolgreich aus dieser Rolle entfernt',
     assign_title: 'Maschinen-zu-Maschinen-Apps zu {{name}} zuweisen',
     assign_subtitle:
-      'Finden Sie geeignete Maschinen-zu-Maschinen-Apps, indem Sie nach Name, Beschreibung oder App-ID suchen.',
+      'Finde geeignete Maschine-zu-Maschine-Apps, indem du nach Name, Beschreibung oder App-ID suchst. Anwendungen, denen mehrere Rollen zugewiesen sind, erhalten die kombinierten Berechtigungen aller Rollen.',
     assign_field: 'Maschine-zu-Maschine-Anwendungen zuweisen',
     confirm_assign: 'Maschine-zu-Maschine-Anwendungen zuweisen',
     assigned_toast_text: 'Die ausgewählten Anwendungen wurden erfolgreich dieser Rolle zugewiesen',

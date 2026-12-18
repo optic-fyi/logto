@@ -46,8 +46,8 @@ const description = {
   enter_password_for: '{{method}} {{value}} 비밀번호 로그인',
   enter_username: '사용자 이름 설정하기',
   enter_username_description:
-    '사용자 이름은 로그인을 할 때 사용되요. 사용자 이름에는 문자, 숫자 및 밑줄만 포함되어야 해요.',
-  enter_username_policy_description: '사용자 이름은 로그인을 할 때 사용되요. {{requirements}}',
+    '사용자 이름은 로그인을 할 때 사용돼요. 사용자 이름에는 문자, 숫자 및 밑줄만 포함되어야 해요.',
+  enter_username_policy_description: '사용자 이름은 로그인을 할 때 사용돼요. {{requirements}}',
   link_email: '이메일 연동',
   link_phone: '휴대전화번호 연동',
   link_email_or_phone: '이메일 또는 휴대전화번호 연동',
@@ -91,6 +91,7 @@ const description = {
     underscore: '밑줄',
   },
   use: '사용',
+  use_single_sign_on: '<a>단일 로그인</a> 사용',
   single_sign_on_email_form: '기업 이메일 주소를 입력하세요',
   single_sign_on_connectors_list:
     '귀하의 기업은 {{email}} 이메일 계정에 대해 Single Sign-On을 활성화했습니다. 다음 SSO 제공업체를 사용하여 로그인을 계속할 수 있습니다.',
@@ -140,6 +141,13 @@ const description = {
     verification_code_description: '{{target}}로 전송',
   },
   select_wallet: '지갑 선택',
+  consented: '동의 완료',
+  consent_required: '동의 필요',
+  new_permissions_requested: '새로 요청된 권한',
+  already_approved_permissions: '이미 승인된 권한',
+  search_organizations: '조직 검색',
+  select_an_organization: '조직 선택',
+  no_organizations_found: '조직을 찾을 수 없습니다',
 };
 
 export default Object.freeze(description);

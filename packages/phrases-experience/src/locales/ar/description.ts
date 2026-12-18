@@ -97,6 +97,7 @@ const description = {
     underscore: 'الشرطات السفلية',
   },
   use: 'استخدام',
+  use_single_sign_on: 'استخدام <a>تسجيل الدخول الموحد</a>',
   single_sign_on_email_form: 'أدخل عنوان بريدك الإلكتروني الخاص بالشركة',
   single_sign_on_connectors_list:
     'لقد قامت الشركة بتمكين تسجيل الدخول الموحد لحساب البريد الإلكتروني {{email}}. يمكنك الاستمرار في تسجيل الدخول باستخدام موفرات SSO التالية.',
@@ -146,6 +147,13 @@ const description = {
     verification_code_description: 'إرسال إلى {{target}}',
   },
   select_wallet: 'اختر محفظة',
+  consented: 'تمت الموافقة',
+  consent_required: 'الموافقة مطلوبة',
+  new_permissions_requested: 'أذونات جديدة مطلوبة',
+  already_approved_permissions: 'أذونات تمت الموافقة عليها مسبقاً',
+  search_organizations: 'ابحث في المؤسسات',
+  select_an_organization: 'اختر مؤسسة',
+  no_organizations_found: 'لم يتم العثور على مؤسسات',
 };
 
 export default Object.freeze(description);

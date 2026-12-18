@@ -100,6 +100,7 @@ const description = {
     underscore: 'podtržítka',
   },
   use: 'Použít',
+  use_single_sign_on: 'Použít <a>Single Sign-On</a>',
   single_sign_on_email_form: 'Zadej svou firemní e-mailovou adresu',
   single_sign_on_connectors_list:
     'Tvá firma povolila jednotné přihlašování (Single Sign-On) pro e-mailový účet {{email}}. Můžeš pokračovat přihlášením přes následující poskytovatele SSO.',
@@ -148,6 +149,13 @@ const description = {
     verification_code_description: 'Odeslat na {{target}}',
   },
   select_wallet: 'Vyberte peněženku',
+  consented: 'Souhlas udělen',
+  consent_required: 'Vyžaduje se souhlas',
+  new_permissions_requested: 'Nově požadovaná oprávnění',
+  already_approved_permissions: 'Již schválená oprávnění',
+  search_organizations: 'Hledat organizace',
+  select_an_organization: 'Vyberte organizaci',
+  no_organizations_found: 'Nebyly nalezeny žádné organizace',
 };
 
 export default Object.freeze(description);
