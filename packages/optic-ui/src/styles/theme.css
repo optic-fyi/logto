@@ -50,7 +50,7 @@
   --mint-deep: #47A06D;
   --coral: #F6E3DE;
   --coral-foreground: #9A3522;
-  --coral-deep: #C4553D;
+  --coral-deep: #B94A32;
   --lavender: #EAE4EF;
   --lavender-foreground: #54406C;
   --lavender-deep: #8A73A8;
@@ -86,7 +86,7 @@
   /* Form fields drawn in CSS, matched to the kit's GlassInput: frosted white pill with a soft drop. */
   --field: rgba(255, 254, 250, 0.86);
   --field-rim: rgba(255, 255, 255, 0.95);
-  --field-shadow: 0 0 0 1px rgba(20, 18, 15, 0.05), 0 8px 20px -10px rgba(60, 44, 20, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --field-shadow: 0 0 0 1px rgba(20, 18, 15, 0.05), 0 2px 6px -3px rgba(60, 44, 20, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   /* Ambient ground: four soft brand-hue fields the glass refracts. */
   --blob-1: #F2C877;
   --blob-2: #A9C6DE;
@@ -119,7 +119,7 @@
   --border: #2A2622;
   --input: #36312B;
   --border-strong: #433C34;
-  --grid-line: #171513;
+  --grid-line: #211E1B;
   --ring: #E0AA55;
   /* Logo mark only; never a UI fill. UI accent stays --honey-deep / --ring (#E0AA55). */
   --pupil: #D99A1F;
@@ -145,7 +145,7 @@
   --chart-3: #47A06D;
   --chart-4: #D9694F;
   --chart-5: #9C86BC;
-  --sidebar: #131110;
+  --sidebar: #0B0A09;
   --sidebar-foreground: #F6F1E6;
   --sidebar-primary: #FFFDF7;
   --sidebar-primary-foreground: #14120F;
@@ -166,13 +166,13 @@
   --rim: rgba(255, 253, 247, 0.14);
   --rim-outline: rgba(0, 0, 0, 0.4);
   --hi: inset 0 1px 0 rgba(255, 253, 247, 0.1);
-  --glass-shadow: inset 0 1px 0 rgba(255, 253, 247, 0.12), inset 0 -1px 0 rgba(255, 253, 247, 0.04), 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -14px rgba(0, 0, 0, 0.7);
-  --glass-shadow-lg: inset 0 1px 0 rgba(255, 253, 247, 0.14), inset 0 -1px 0 rgba(255, 253, 247, 0.05), 0 2px 8px rgba(0, 0, 0, 0.45), 0 30px 70px -20px rgba(0, 0, 0, 0.8);
+  --glass-shadow: inset 0 1px 0 rgba(255, 253, 247, 0.12), inset 0 -1px 0 rgba(255, 253, 247, 0.04), 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.45);
+  --glass-shadow-lg: inset 0 1px 0 rgba(255, 253, 247, 0.14), inset 0 -1px 0 rgba(255, 253, 247, 0.05), 0 2px 6px rgba(0, 0, 0, 0.4), 0 24px 54px -22px rgba(0, 0, 0, 0.55);
   --blur: saturate(160%) blur(24px);
   /* Form fields drawn in CSS, matched to the kit's GlassInput: near-black frosted pill on night. */
-  --field: rgba(8, 7, 6, 0.72);
-  --field-rim: rgba(255, 253, 247, 0.08);
-  --field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 8px 20px -10px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 253, 247, 0.05);
+  --field: rgba(34, 31, 27, 0.85);
+  --field-rim: rgba(255, 253, 247, 0.14);
+  --field-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), 0 2px 6px -3px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 253, 247, 0.07);
   /* Ambient ground: four soft brand-hue fields the glass refracts (mixed down by --blob-mix). */
   --blob-1: #E0AA55;
   --blob-2: #5B87A8;
