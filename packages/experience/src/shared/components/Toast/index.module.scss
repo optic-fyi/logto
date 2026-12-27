@@ -17,10 +17,10 @@
   max-width: 295px;
   font: var(--font-body-1);
   color: var(--color-static-white);
-  border: 1px solid var(--rim);
-  border-radius: 999px;
+  border: 1px solid transparent;
+  border-radius: 12px;
   background: var(--color-bg-toast);
-  box-shadow: var(--shadow-glass-lg);
+  box-shadow: 0 8px 24px rgba(20, 18, 15, 22%);
   text-align: center;
   word-break: break-word;
   pointer-events: auto;

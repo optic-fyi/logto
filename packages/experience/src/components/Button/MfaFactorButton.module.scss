@@ -5,7 +5,7 @@
   padding-inline: _.unit(3) _.unit(4);
   height: unset;
   gap: _.unit(4);
-  border-radius: 20px;
+  border-radius: 12px;
 
   // A disabled factor keeps the pill's frame (the base `Button` fades it) instead of dropping
   // the border, so the row keeps its shape when it becomes unavailable.

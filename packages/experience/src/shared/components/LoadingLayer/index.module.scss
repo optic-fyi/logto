@@ -9,7 +9,7 @@
   @include _.glass-overlay;
   width: 60px;
   height: 60px;
-  border-radius: 20px;
+  border-radius: 12px;
   @include _.flex-column;
 
   .loadingIcon {

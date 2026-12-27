@@ -2,7 +2,7 @@
 
 .wrapper {
   border: _.border(var(--color-line-divider));
-  border-radius: 8px;
+  border-radius: 10px;
   padding: _.unit(4);
   @include _.flex-row;
 }

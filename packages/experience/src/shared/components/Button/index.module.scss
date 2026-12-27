@@ -1,9 +1,9 @@
 @use '@/shared/scss/underscore' as _;
 
 /*
- * Liquid-glass pill button, in the kit's `GlassButton` language drawn in CSS (the fork's
- * React 18 cannot run the WebGL kit): a pill with a 1px edge, an inner top highlight and a
- * soft coloured shadow, confirming presses with a scale instead of the old ledge dip.
+ * Flat pill button at the kit's default metrics (40px, `rounded-full`): solid fill, hairline
+ * edge, no glow and no inner highlight — the primary is the same ink block the installer and
+ * dashboard put bottom-right. A press confirms with a scale instead of the old ledge dip.
  * The class names are shared with `account/VerificationMethodButton`, so keep them.
  *
  * --btn-shadow is each variant's resting shadow; `:focus-visible` appends the amber ring to it.
@@ -12,12 +12,12 @@
   @include _.flex-row;
   justify-content: center;
   align-items: center;
-  height: 44px;
+  height: 40px;
   padding: 0 _.unit(4);
   border: 1px solid transparent;
   border-radius: 999px; // pill, like the kit's buttons
   cursor: pointer;
-  font: var(--font-label-1);
+  font: var(--font-label-2);
   -webkit-appearance: none;
   appearance: none;
   -webkit-tap-highlight-color: transparent;
@@ -29,10 +29,6 @@
     border-color 0.18s cubic-bezier(0.23, 1, 0.32, 1);
   user-select: none;
   overflow: hidden;
-
-  :global(body.desktop) & {
-    font: var(--font-label-2);
-  }
 
   .content {
     position: relative;
@@ -88,15 +84,11 @@
 }
 
 /*
- * Tinted ink primary (kit `variant="default"`): solid ink — cream in dark — with an inner
- * highlight picked from the foreground colour and a soft ink-coloured shadow. Hover shifts
- * to `--primary-deep`, which is a step lighter in light mode and darker in dark.
+ * Ink primary (kit `variant="default"`): solid ink — cream in dark — with no shadow at rest.
+ * Hover shifts to `--primary-deep`, which is a step lighter in light mode and darker in dark.
  */
 .primary {
-  --btn-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--primary-foreground) 28%, transparent),
-    inset 0 -1px 0 color-mix(in srgb, var(--primary-foreground) 8%, transparent),
-    0 8px 20px -10px color-mix(in srgb, var(--primary) 55%, transparent);
+  --btn-shadow: none;
   border-color: var(--primary-deep);
   background: var(--primary);
   color: var(--primary-foreground);
@@ -106,34 +98,21 @@
   }
 }
 
-/* Clear glass secondary: translucent card fill over the ambient ground, specular rim, soft lift. */
+/* Quiet secondary (kit `variant="secondary"`): the muted layer fill with a hairline edge. */
 .secondary {
-  --btn-shadow:
-    inset 0 1px 0 var(--rim),
-    0 0 0 1px var(--rim-outline),
-    0 6px 16px -10px rgba(60, 44, 20, 35%);
-  border-color: var(--rim);
-  background: color-mix(in srgb, var(--card) 45%, transparent);
+  --btn-shadow: none;
+  border-color: var(--color-line-divider);
+  background: var(--color-bg-layer-2);
   color: var(--color-type-primary);
-  /* stylelint-disable-next-line property-no-vendor-prefix -- Safari still needs the prefix */
-  -webkit-backdrop-filter: var(--blur);
-  backdrop-filter: var(--blur);
-
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    background: var(--color-bg-layer-1);
-  }
 
   &:active {
-    background: color-mix(in srgb, var(--card) 62%, transparent);
+    background: var(--color-overlay-neutral-pressed);
   }
 }
 
-/* Coral destructive: soft coral fill, deep coral ink, inner highlight and a coral glow. */
+/* Coral destructive (kit `variant="destructive"`): flat coral fill, no glow. */
 .danger {
-  --btn-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 55%),
-    inset 0 -1px 0 color-mix(in srgb, var(--destructive-deep) 18%, transparent),
-    0 8px 20px -10px color-mix(in srgb, var(--destructive-deep) 60%, transparent);
+  --btn-shadow: none;
   border-color: var(--destructive-deep);
   background: var(--destructive);
   color: var(--destructive-foreground);
@@ -149,7 +128,7 @@
   }
 
   .secondary:not(:disabled):not(.disabled):not(:active):hover {
-    background: color-mix(in srgb, var(--card) 62%, transparent);
+    background: var(--color-overlay-neutral-hover);
   }
 
   .danger:not(:disabled):not(.disabled):not(:active):hover {

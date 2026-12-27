@@ -9,7 +9,7 @@
 
 .dropdownModal {
   @include _.glass-overlay;
-  border-radius: 20px;
+  border-radius: 12px;
   position: absolute;
   z-index: 50;
 
@@ -70,8 +70,10 @@
   // Use bottom drawer for mobile
   .dropdownModal {
     border: none;
-    border-top: 1px solid var(--rim);
-    box-shadow: 0 0 0 1px var(--rim-outline), var(--shadow-glass-lg);
+    border-top: 1px solid var(--color-line-divider);
+    box-shadow:
+      0 1px 2px rgba(20, 18, 15, 6%),
+      0 24px 48px -16px rgba(20, 18, 15, 32%);
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
     bottom: 0;

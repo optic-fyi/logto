@@ -114,12 +114,10 @@
 
   .cardMain {
     @include _.glass-panel;
-    width: 540px;
-    min-height: 540px;
+    width: 400px;
     position: relative;
     padding: _.unit(6);
-    border-radius: 28px; // the kit's `rounded-3xl` for glass cards
-    box-shadow: 0 0 0 1px var(--rim-outline), var(--shadow-glass-lg);
+    border-radius: 16px;
   }
 
   .signature {

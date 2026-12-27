@@ -2,11 +2,11 @@
 
 .container {
   // Where the label box and the top-border notch start. Both read this one value. At 16px the
-  // pill's 22px corner has already risen to within 1px of the top, so the floated label sits on
+  // field's 12px corner has already flattened onto the top run, so the floated label sits on
   // the straight run of the border; its text (+4px padding) lines up with the input's 20px.
   --label-inset: 16px;
   position: absolute;
-  // Exactly the frosted field box (`.inputField`), so fill and outline share one pill.
+  // Exactly the field box (`.inputField`), so fill and outline share one corner.
   inset: 0;
   pointer-events: none;
 
@@ -16,13 +16,13 @@
     position: absolute;
     // A <fieldset> draws its top border through the middle of its <legend> (20px tall), so the
     // box starts 10px above the field: the top border line then lands on the field's top edge
-    // and the outline coincides with the frosted fill's pill on every side.
+    // and the outline coincides with the flat fill's corner on every side.
     inset: -10px 0 0;
-    // 2px solid boundary in `--color-neutral-variant-80` (the kit's `--input` in light, lifted to
-    // 3.2:1 in dark — see `_colors.scss`): the hairline `--rim-outline` (~1.1:1) would make the
-    // field boundary effectively invisible, so the solid border stays and only the fill is glass.
-    border: _.border(var(--color-neutral-variant-80), 2);
-    border-radius: 999px;
+    // 1px solid boundary in `--color-neutral-variant-80` (the kit's `--input` in light, lifted to
+    // 3.2:1 in dark — see `_colors.scss`): a field boundary needs ~3:1 to stay visible, so the
+    // solid border stays while everything else goes flat.
+    border: _.border(var(--color-neutral-variant-80), 1);
+    border-radius: 12px;
     pointer-events: none;
     display: block;
     // The kit's `ring-4 ring-ring/30` halo is a spread-only `box-shadow` on this same box (set per
@@ -85,13 +85,11 @@
       top: 1px;
       font: var(--font-body-3);
       color: var(--color-type-secondary);
-      // Frosted card patch: masks the focus halo behind the text without an opaque rectangle
-      // on the glass field. The unfloated label below stays transparent (placeholder text).
-      background-color: color-mix(in srgb, var(--card) 78%, transparent);
-      border-radius: 999px;
-      /* stylelint-disable-next-line property-no-vendor-prefix -- Safari still needs the prefix */
-      -webkit-backdrop-filter: var(--blur);
-      backdrop-filter: var(--blur);
+      // Solid card patch: masks the border line behind the text. The unfloated label below
+      // stays transparent (placeholder text). The field sits in the auth card (or a dialog
+      // panel), whose surface is `--color-bg-float` in both themes.
+      background-color: var(--color-bg-float);
+      border-radius: 4px;
     }
   }
 
@@ -141,13 +139,13 @@
 
     &.focused {
       .border {
-        box-shadow: 0 0 0 4px var(--color-overlay-brand-focused);
+        box-shadow: 0 0 0 3px var(--color-overlay-brand-focused);
       }
     }
 
     &.focused.danger {
       .border {
-        box-shadow: 0 0 0 4px var(--color-overlay-danger-focused);
+        box-shadow: 0 0 0 3px var(--color-overlay-danger-focused);
       }
     }
   }

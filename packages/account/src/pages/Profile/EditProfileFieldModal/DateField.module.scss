@@ -42,10 +42,8 @@
   top: 50%;
   transform: translateY(-50%);
   padding: 0 _.unit(1);
-  background-color: color-mix(in srgb, var(--card) 78%, transparent);
-  /* stylelint-disable-next-line property-no-vendor-prefix -- Safari still needs the prefix */
-  -webkit-backdrop-filter: var(--blur);
-  backdrop-filter: var(--blur);
+  // Solid patch in the panel surface behind the label (see NotchedBorder in experience).
+  background-color: var(--color-bg-float);
   color: var(--color-type-secondary);
   font: var(--font-body-2);
   pointer-events: none;

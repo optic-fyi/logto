@@ -1,11 +1,13 @@
 @use '@/shared/scss/underscore' as _;
 
-$logo-height: 40px;
+$logo-height: 28px;
 $logo-max-width: 160px;
 
 .container {
   width: 100%;
-  @include _.flex-column;
+  // Left-aligned like the installer rail and the dashboard gate: logo and headline start at the
+  // same edge as the fields below them, instead of floating in the middle of the card.
+  @include _.flex-column(flex-start, center);
 }
 
 .logoWrapper {
@@ -35,18 +37,12 @@ $logo-max-width: 160px;
 
 .headline {
   flex-shrink: 0;
-  text-align: center;
+  text-align: start;
   color: var(--color-type-primary);
   @include _.multi-line-ellipsis(2);
 }
 
 :global(body.mobile) {
-  .container {
-    height: 15vh;
-    min-height: 92px;
-    max-height: 148px;
-  }
-
   .logoWrapper:not(:last-child) {
     margin-bottom: _.unit(2);
   }
@@ -58,7 +54,7 @@ $logo-max-width: 160px;
 
 :global(body.desktop) {
   .logoWrapper:not(:last-child) {
-    margin-bottom: _.unit(3);
+    margin-bottom: _.unit(2);
   }
 
   .headline {

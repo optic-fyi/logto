@@ -51,7 +51,7 @@
   // The real input is invisible; ring the visible glyph instead (amber, like every field).
   input:focus-visible ~ .icon {
     border-radius: 5px;
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--ring) 45%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 45%, transparent);
   }
 
   input:not(:checked):not(:disabled) ~ .icon > *:nth-child(1),

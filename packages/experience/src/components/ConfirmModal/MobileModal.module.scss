@@ -13,7 +13,7 @@
   margin: 0 auto;
   transform: translate(0, -50%);
   outline: none;
-  border-radius: 28px;
+  border-radius: 16px;
 
   &:focus-visible {
     outline: none;
@@ -23,7 +23,7 @@
 .container {
   @include _.glass-overlay;
   padding: _.unit(5);
-  border-radius: 28px; // the kit's `rounded-3xl` for dialogs
+  border-radius: 16px;
 
   &:focus-visible {
     outline: none;
@@ -56,7 +56,7 @@
 
   .container {
     padding: 0;
-    border-radius: 20px;
+    border-radius: 12px;
     width: 100%;
     height: 100%;
     @include _.flex_column(stretch, center);

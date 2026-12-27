@@ -11,7 +11,7 @@
   top: 50%;
   transform: translate(-50%, -50%);
   outline: none;
-  border-radius: 28px;
+  border-radius: 16px;
 
   &:focus-visible {
     outline: none;
@@ -20,7 +20,7 @@
 
 .container {
   @include _.glass-overlay;
-  border-radius: 28px;
+  border-radius: 16px;
   padding: _.unit(6);
 
   &:focus-visible {

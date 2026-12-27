@@ -11,11 +11,10 @@
  * - `--color-brand-default`, `--color-type-link`, `--color-danger-default` are used as TEXT, border
  *   and outline colour, so they hold the kit's `*-foreground` ink (light) or the lifted hue
  *   (dark), never the pastel fill, which fails contrast as text.
- * - These hex values stay opaque on purpose: they are the contrast anchor the translucent kit
- *   glass (`--glass*` in `theme.css`) is judged against. Components that draw glass surfaces use
- *   the kit variables directly (see the `glass-*` mixins in `_underscore.scss`) and fall back to
- *   these opaque surfaces where `backdrop-filter` is unsupported.
- * - Shadows are the kit's soft glass lifts (`--shadow-glass*`), not hard offsets.
+ * - These hex values stay opaque on purpose: every surface drawn in components is one of these
+ *   flat anchors (see the panel/field mixins in `_underscore.scss`), so text contrast judged
+ *   here is the contrast the user actually gets — there is no translucent layer left to re-judge.
+ * - Shadows are one soft warm lift from the panel mixins, not hard offsets.
  *
  * Ramp stops without a kit comment are mid-tones kept from the previous ramp; the kit now ships
  * fewer stops per hue, and these sit between the new endpoints without changing any hue.
@@ -26,9 +25,9 @@
   --color-static-white: #fff;
   --color-static-black: #000;
   --color-static-dark-type-primary: #f6f1e6; // For loading icon use
-  --color-shadow-1: var(--shadow-glass);
-  --color-shadow-2: var(--shadow-glass-lg);
-  --color-shadow-2-reversed: var(--shadow-glass-lg);
+  --color-shadow-1: 0 1px 2px rgba(20, 18, 15, 6%), 0 16px 40px -24px rgba(20, 18, 15, 28%);
+  --color-shadow-2: 0 1px 2px rgba(20, 18, 15, 6%), 0 24px 48px -16px rgba(20, 18, 15, 32%);
+  --color-shadow-2-reversed: var(--color-shadow-2);
 }
 
 @mixin light {
@@ -169,7 +168,7 @@
   --color-brand-60: #8f6419;
   --color-brand-70: #e0aa55; // honey-deep
 
-  /* Flat surfaces: Logto's dark theme tinted these with gradients; the kit's opaque anchors stay flat (glass translucency lives in components, not in these tokens). */
+  /* Flat surfaces: Logto's dark theme tinted these with gradients; the kit's opaque anchors stay flat. */
   --color-surface: var(--color-neutral-99);
   --color-surface-1: #171513; // card
   --color-surface-2: #171513; // card

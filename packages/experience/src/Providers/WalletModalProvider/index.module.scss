@@ -12,7 +12,7 @@
   top: 50%;
   transform: translate(-50%, -50%);
   outline: none;
-  border-radius: 28px;
+  border-radius: 16px;
 
   &:focus-visible {
     outline: none;
@@ -22,7 +22,7 @@
 .container {
   @include _.glass-overlay;
   padding: _.unit(6);
-  border-radius: 28px;
+  border-radius: 16px;
 }
 
 .title {
@@ -45,7 +45,7 @@
   align-items: center;
   width: 100%;
   padding: _.unit(3) _.unit(4);
-  border-radius: 20px;
+  border-radius: 12px;
   color: var(--color-type-primary);
   font: var(--font-body-1);
   text-align: start;
