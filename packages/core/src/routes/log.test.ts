@@ -1,6 +1,7 @@
 import {
   LogResult,
   token,
+  impersonation,
   interaction,
   action,
   LogKeyUnknown,
@@ -80,6 +81,7 @@ describe('logRoutes', () => {
             saml.prefix,
             action.prefix,
             providerToken.prefix,
+            impersonation.prefix,
             trustedDevice.prefix,
             LogKeyUnknown,
           ],
@@ -100,6 +102,7 @@ describe('logRoutes', () => {
           saml.prefix,
           action.prefix,
           providerToken.prefix,
+          impersonation.prefix,
           trustedDevice.prefix,
           LogKeyUnknown,
         ],

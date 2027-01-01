@@ -2,6 +2,7 @@ import {
   logResponseGuard,
   ManagementApiScope,
   action,
+  impersonation,
   interaction,
   token,
   LogKeyUnknown,
@@ -57,6 +58,7 @@ const auditLogKeyPrefixes: AuditLogPrefix[] = [
   saml.prefix,
   action.prefix,
   providerToken.prefix,
+  impersonation.prefix,
   trustedDevice.prefix,
   LogKeyUnknown,
 ];

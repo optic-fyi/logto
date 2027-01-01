@@ -30,6 +30,7 @@ export * from './consent.js';
 export * from './onboarding.js';
 export * from './sign-in-experience.js';
 export * from './subject-token.js';
+export * from './impersonation.js';
 export * from './ssr.js';
 export * from './saml-application.js';
 export * from './verification-records/index.js';

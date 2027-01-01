@@ -31,6 +31,7 @@ import koaAppSecretTranspilation from '#src/middleware/koa-app-secret-transpilat
 import koaAuditLog, { type WithLogContext } from '#src/middleware/koa-audit-log.js';
 import koaBodyEtag from '#src/middleware/koa-body-etag.js';
 import koaCimdOfflineAccessConsentPrompt from '#src/middleware/koa-cimd-offline-access-consent-prompt.js';
+import koaImpersonationLaunch from '#src/middleware/koa-impersonation-launch.js';
 import koaJwksCacheControl from '#src/middleware/koa-jwks-cache-control.js';
 import koaOidcCookies from '#src/middleware/koa-oidc-cookies.js';
 import koaOidcPostToGet from '#src/middleware/koa-oidc-post-to-get.js';
@@ -1046,6 +1047,7 @@ export default function initOidc(
 
   oidc.use(koaAppSecretTranspilation(queries));
   oidc.use(koaJwksCacheControl());
+  oidc.use(koaImpersonationLaunch(oidc, queries, cookieConfig));
 
   if (EnvSet.values.isCloud) {
     oidc.use(koaTokenUsageGuard(subscription));

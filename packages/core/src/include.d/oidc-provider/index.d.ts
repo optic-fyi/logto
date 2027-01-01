@@ -11,4 +11,9 @@ declare module 'oidc-provider' {
       Record<'client_id metadata document' | 'jwks_uri' | 'sector_identifier_uri', number>
     >;
   }
+
+  export interface Provider {
+    /** The configured name of a provider cookie. Not declared by `@types/oidc-provider` 9.5.0. */
+    cookieName(type: 'session' | 'interaction' | 'resume'): string;
+  }
 }

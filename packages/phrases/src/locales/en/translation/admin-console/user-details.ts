@@ -108,6 +108,20 @@ const user_details = {
     'Are you sure you want to unlock this user? This will clear all lockouts caused by failed sign-in and security verification attempts. Only unlock manually if you’ve confirmed the user’s identity and ensured no unauthorized access attempts.',
   unlock_action: 'Unlock',
   user_unlocked: 'User has been unlocked.',
+  impersonation: {
+    button: 'Impersonate',
+    title: 'Impersonate user',
+    description:
+      'Open an app signed in as this user. This replaces any sign-in session this browser already has for your apps, and the audit logs record it.',
+    application: 'Application',
+    application_placeholder: 'Select an application',
+    no_application: 'No first-party web application with a redirect URI is available.',
+    launch_url: 'Launch URL',
+    launch_url_description:
+      'The page to open. Use one that starts a sign-in right away. Set `initiateLoginUri` in the custom data of the application to change the default.',
+    invalid_launch_url: 'Enter a URL on the same origin as a redirect URI of the application.',
+    confirm: 'Open as user',
+  },
   roles: {
     name_column: 'User role',
     description_column: 'Description',

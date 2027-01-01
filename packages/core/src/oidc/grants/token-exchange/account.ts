@@ -2,6 +2,7 @@ import { trySafe } from '@silverhand/essentials';
 import { type JWTVerifyGetKey, jwtVerify } from 'jose';
 import { type Provider, errors } from 'oidc-provider';
 
+import { impersonationTokenPrefix } from '#src/constants/index.js';
 import type Queries from '#src/tenants/Queries.js';
 import assertThat from '#src/utils/assert-that.js';
 
@@ -32,6 +33,11 @@ const validateImpersonationToken = async (
   findSubjectToken: Queries['subjectTokens']['findSubjectToken'],
   subjectToken: string
 ): Promise<{ userId: string; subjectTokenId: string }> => {
+  // Impersonation links share the table, but only a browser may redeem them
+  assertThat(
+    !subjectToken.startsWith(impersonationTokenPrefix),
+    new InvalidGrant('subject token not found')
+  );
   const token = await trySafe(async () => findSubjectToken(subjectToken));
   assertThat(token, new InvalidGrant('subject token not found'));
   assertThat(token.expiresAt > Date.now(), new InvalidGrant('subject token is expired'));

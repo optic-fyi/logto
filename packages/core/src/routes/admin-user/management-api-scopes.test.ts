@@ -25,7 +25,8 @@ import type { ManagementApiRouter } from '../types.js';
 
 const { jest } = import.meta;
 
-const { ReadUsers, CreateUsers, UpdateUsers, DeleteUsers } = ManagementApiScope;
+const { ReadUsers, CreateUsers, UpdateUsers, DeleteUsers, CreateSubjectTokens } =
+  ManagementApiScope;
 const { All } = PredefinedScope;
 
 const expectedRouteScopes: Readonly<
@@ -48,6 +49,7 @@ const expectedRouteScopes: Readonly<
   'PUT /users/:userId/identities/:target': All,
   'DELETE /users/:userId/identities/:target': All,
   'PATCH /users/:userId/is-suspended': UpdateUsers,
+  'POST /users/:userId/impersonations': CreateSubjectTokens,
   'GET /users/:userId/logto-configs': ReadUsers,
   'PATCH /users/:userId/logto-configs': All,
   'GET /users/:userId/mfa-verifications': ReadUsers,
@@ -175,7 +177,7 @@ describe('Users Management API route policies', () => {
     expect(Object.fromEntries(operations)).toEqual(expectedRouteScopes);
   });
 
-  it.each([ReadUsers, CreateUsers, UpdateUsers, DeleteUsers, All])(
+  it.each([ReadUsers, CreateUsers, UpdateUsers, DeleteUsers, CreateSubjectTokens, All])(
     'enforces all mounted Users routes for %s',
     async (scope) => {
       const { app, router } = buildUsersApp(scope, true);

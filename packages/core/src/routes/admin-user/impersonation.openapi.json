@@ -1,0 +1,40 @@
+{
+  "paths": {
+    "/api/users/{userId}/impersonations": {
+      "post": {
+        "summary": "Create an impersonation link",
+        "description": "Create a single-use link that signs the browser opening it in as the user, then redirects to the given first-party web application. The link replaces any existing Logto session of that browser.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "applicationId": {
+                    "description": "The ID of the first-party web application (single-page, traditional web or protected app) to open."
+                  },
+                  "launchUrl": {
+                    "description": "The page of the application to open, ideally one that starts a sign-in right away. Must be on the origin of one of the application's redirect URIs."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The impersonation link has been created successfully."
+          },
+          "400": {
+            "description": "The application does not support impersonation, or the launch URL does not belong to it."
+          },
+          "403": {
+            "description": "The user is suspended."
+          },
+          "404": {
+            "description": "The user or the application does not exist."
+          }
+        }
+      }
+    }
+  }
+}

@@ -231,3 +231,19 @@ describe('validateSubjectToken() subject token client', () => {
     );
   });
 });
+
+describe('validateSubjectToken() impersonation links', () => {
+  // If this fails: the token of an impersonation link can be exchanged for access tokens, past its
+  // single use in a browser
+  it('should reject the token of an impersonation link', async () => {
+    await expect(
+      validateSubjectToken({
+        queries: mockQueries,
+        subjectToken: 'imp_token',
+        subjectTokenType: TokenExchangeTokenType.ImpersonationToken,
+        AccessToken: mockNoOpaqueToken,
+      })
+    ).rejects.toMatchError(new InvalidGrant('subject token not found'));
+    expect(mockQueries.subjectTokens.findSubjectToken).not.toHaveBeenCalled();
+  });
+});

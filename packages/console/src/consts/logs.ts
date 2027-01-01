@@ -99,6 +99,7 @@ export const auditLogEventTitle = Object.freeze({
   'Action.PreRegister': 'Execute pre-register action',
   'TrustedDevice.Created': 'Create trusted device',
   'TrustedDevice.Used': 'Use trusted device',
+  'Impersonation.Launch': 'Sign in as user by admin',
 } satisfies Partial<Record<Exclude<AuditLogKey, interaction.DeprecatedInteractionLogKey>, string>>);
 
 export const logEventTitle: Record<string, Optional<string>> & {

@@ -10,6 +10,18 @@ export const subjectTokenExpiresIn = 600;
 /** The prefix for subject tokens */
 export const subjectTokenPrefix = 'sub_';
 
+/** The prefix for the tokens of impersonation links, which are single-use `subject_tokens` rows */
+export const impersonationTokenPrefix = 'imp_';
+/** The lifetime of impersonation links (in seconds) */
+export const impersonationTokenExpiresIn = 60;
+/** The path that serves impersonation links, relative to the OIDC issuer */
+export const impersonationLaunchPath = '/impersonate';
+/**
+ * How long a launched impersonation session stays usable until the application's sign-in (in
+ * seconds). That sign-in renews the session with the tenant's regular session lifetime.
+ */
+export const impersonationSessionTtl = 60 * 60;
+
 /** The default lifetime of SSO SAML assertion record (in milliseconds) */
 export const defaultIdPInitiatedSamlSsoSessionTtl = 10 * 60 * 1000; // 10 minutes
 

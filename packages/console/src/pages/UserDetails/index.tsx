@@ -1,4 +1,5 @@
 import type { UserProfileResponse, User } from '@logto/schemas';
+import { conditional } from '@silverhand/essentials';
 import classNames from 'classnames';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
@@ -7,6 +8,7 @@ import { Outlet, useLocation, useParams } from 'react-router-dom';
 import useSWR from 'swr';
 
 import Delete from '@/assets/icons/delete.svg?react';
+import ExternalLinkIcon from '@/assets/icons/external-link.svg?react';
 import Forbidden from '@/assets/icons/forbidden.svg?react';
 import Shield from '@/assets/icons/shield.svg?react';
 import Unlock from '@/assets/icons/unlock.svg?react';
@@ -20,12 +22,14 @@ import DeleteConfirmModal from '@/ds-components/DeleteConfirmModal';
 import TabNav, { TabNavItem } from '@/ds-components/TabNav';
 import type { RequestError } from '@/hooks/use-api';
 import useApi from '@/hooks/use-api';
+import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import useTenantPathname from '@/hooks/use-tenant-pathname';
 import { buildUrl } from '@/utils/url';
 import { getUserTitle, getUserSubtitle } from '@/utils/user';
 
 import SuspendedTag from '../Users/components/SuspendedTag';
 
+import ImpersonateUserModal from './components/ImpersonateUserModal';
 import UnlockUserModal from './components/UnlockUserModal';
 import styles from './index.module.scss';
 import { type UserDetailsOutletContext } from './types';
@@ -41,6 +45,10 @@ function UserDetails() {
   const [isToggleSuspendFormOpen, setIsToggleSuspendFormOpen] = useState(false);
   const [isUpdatingSuspendState, setIsUpdatingSuspendState] = useState(false);
   const [isUnlockUserFormOpen, setIsUnlockUserFormOpen] = useState(false);
+  const [isImpersonateFormOpen, setIsImpersonateFormOpen] = useState(false);
+  const {
+    access: { isReadOnly },
+  } = useCurrentTenantScopes();
 
   // Get user info with user's SSO identities in a single API call.
   const { data, error, mutate } = useSWR<UserProfileResponse, RequestError>(
@@ -57,6 +65,7 @@ function UserDetails() {
     setIsDeleteFormOpen(false);
     setIsToggleSuspendFormOpen(false);
     setIsUnlockUserFormOpen(false);
+    setIsImpersonateFormOpen(false);
   }, [pathname]);
 
   const onDelete = async () => {
@@ -114,6 +123,16 @@ function UserDetails() {
             subtitle={userSubtitle}
             primaryTag={isSuspendedUser && <SuspendedTag />}
             identifier={{ name: 'User ID', value: data.id }}
+            additionalActionButton={conditional(
+              !isReadOnly &&
+                !isSuspendedUser && {
+                  title: 'user_details.impersonation.button',
+                  icon: <ExternalLinkIcon />,
+                  onClick: () => {
+                    setIsImpersonateFormOpen(true);
+                  },
+                }
+            )}
             actionMenuItems={[
               {
                 title: 'user_details.unlock_user',
@@ -175,6 +194,14 @@ function UserDetails() {
               setIsUnlockUserFormOpen(false);
             }}
           />
+          {isImpersonateFormOpen && (
+            <ImpersonateUserModal
+              userId={data.id}
+              onClose={() => {
+                setIsImpersonateFormOpen(false);
+              }}
+            />
+          )}
           <TabNav>
             <TabNavItem href={`/users/${data.id}/${UserDetailsTabs.Settings}`}>
               {t('user_details.tab_settings')}
