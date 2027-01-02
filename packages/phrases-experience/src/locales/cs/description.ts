@@ -61,6 +61,8 @@ const description = {
   continue_with_more_information: 'Pro zvýšení bezpečnosti, prosím, vyplň níže údaje k účtu.',
   create_your_account: 'Vytvoř si účet',
   sign_in_to_your_account: 'Přihlas se ke svému účtu',
+  last_used: 'Poslední přihlášení',
+  last_sign_in_method: 'Poslední přihlášení · {{method}}',
   device_activation: 'Aktivace zařízení',
   device_activation_description:
     'Zadej kód zobrazený na tvém zařízení. Ujisti se, že se shoduje, a poté pokračuj v přihlášení k tomuto zařízení.',
@@ -152,7 +154,6 @@ const description = {
   consented: 'Souhlas udělen',
   consent_required: 'Vyžaduje se souhlas',
   new_permissions_requested: 'Nově požadovaná oprávnění',
-  already_approved_permissions: 'Již schválená oprávnění',
   search_organizations: 'Hledat organizace',
   select_an_organization: 'Vyberte organizaci',
   no_organizations_found: 'Nebyly nalezeny žádné organizace',

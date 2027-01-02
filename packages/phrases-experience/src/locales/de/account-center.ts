@@ -301,12 +301,22 @@ const account_center = {
     third_party_apps_load_failed:
       'Drittanbieter-Apps konnten nicht geladen werden. Bitte versuche es erneut.',
     granted_at: 'Autorisiert {{date}}',
+    no_active_device_authorizations: 'Keine aktiven Geräteautorisierungen',
+    organizations: 'Organisationen:',
+    show_more: '{{count}} weitere anzeigen',
+    show_less: 'Weniger anzeigen',
+    revoke_access: 'Zugriff widerrufen',
+    revoke_access_title: 'Zugriff widerrufen?',
+    revoke_access_label: 'Zugriff von {{app}} auf {{organization}} widerrufen',
+    revoke_access_description:
+      '{{app}} verliert auf allen Geräten den Zugriff auf {{organization}}. Deine Mitgliedschaft und die Freigaben für dein persönliches Konto und andere Organisationen bleiben unverändert.',
+    revoke_all: 'Alle Zugriffe widerrufen',
+    revoke_all_title: 'Alle Zugriffe widerrufen?',
+    revoke_all_description:
+      'Damit widerrufst du alle Zugriffsrechte, die du {{app}} gewährt hast. Um den Zugriff wiederherzustellen, musst du die App erneut autorisieren.',
+    token_warning: 'Bereits ausgestellte Zugriffstoken können bis zum Ablauf gültig bleiben.',
     dynamic_app: 'Dynamische App',
     client_id: 'Client-ID: {{clientId}}',
-    revoke_grant: 'Entfernen',
-    revoke_grant_title: 'Drittanbieter-App-Zugriff entfernen',
-    revoke_grant_description:
-      'Dadurch wird der dieser Anwendung gewährte Zugriff widerrufen. Bereits ausgestellte Zugriffstokens können bis zu ihrem Ablauf gültig bleiben. Möchten Sie wirklich fortfahren?',
     revoke_grant_failed:
       'Einige Berechtigungen konnten nicht widerrufen werden. Bitte versuchen Sie es erneut.',
   },

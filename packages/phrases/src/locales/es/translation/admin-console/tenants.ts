@@ -13,14 +13,23 @@ const tenants = {
     license: 'Licencia',
   },
   messaging: {
-    title: 'Mensajería',
+    title: 'Créditos de mensajería',
+    sms_today: 'SMS de hoy',
+    last_top_up: 'Última recarga',
+    edit_limit: 'Editar límite',
+    ready: 'Listo',
+    paused: 'Envío de SMS en pausa. Tu límite diario es de $0.',
+    limit_reached: 'Se alcanzó el límite diario de SMS.',
+    limit_too_low:
+      'Su límite diario no cubre un SMS de {{price}}. Establézcalo en al menos {{minimum}}.',
+    reset: 'Se restablece a las {{time}}',
+    available_today: '{{amount}} disponibles hoy',
+    balance_only: 'Solo puedes gastar tu saldo disponible.',
     balance: 'Saldo de la cartera',
     balance_description:
       'Créditos de prepago para el servicio de SMS integrado. Los créditos pagados no caducan.',
     top_up: 'Recargar',
     amount: 'Créditos a añadir (USD)',
-    platform_fee: 'Comisión de la plataforma',
-    total: 'Total antes de impuestos',
     checkout: 'Continuar al pago',
     amount_error: 'Introduce un importe entre {{min}} y {{max}}, con hasta dos decimales.',
     checkout_pending:
@@ -35,11 +44,21 @@ const tenants = {
     limit_error: 'Introduce un importe no negativo con hasta dos decimales.',
     countries: 'Países permitidos para SMS',
     countries_description:
-      'Solo se pueden enviar SMS a los países seleccionados. Se cobra por cada mensaje aceptado; los mensajes no entregados no son reembolsables.',
+      'Solo puedes enviar SMS a los países seleccionados. Por cada SMS aceptado para su envío, pagas la tarifa de Twilio Verify y el coste de entrega del operador sin recargo. Si un código no se verifica, se reembolsa la tarifa de Twilio Verify. El coste de entrega del operador no es reembolsable.',
     country: 'País o región',
     rate: 'Tarifa (USD)',
     unsupported: 'No compatible',
-    search_countries: 'Buscar países o regiones',
+    view_pricing: 'Ver países admitidos y precios',
+    pricing: 'Cobertura y precios de SMS',
+    pricing_description:
+      'Pro y Enterprise permiten enviar SMS. Por cada SMS aceptado para su envío, pagas la tarifa de Twilio Verify y el coste de entrega del operador sin recargo. Si un código no se verifica, se reembolsa la tarifa de Twilio Verify. Activa los destinos tras la configuración.',
+    minimum_top_up: 'Recarga mínima: {{minimum}}.',
+    search_countries: 'Buscar por país, región o prefijo telefónico',
+    enabled_count: 'Habilitados: {{total}}',
+    enabled_count_unsaved: 'Habilitados: {{total}} (sin guardar)',
+    no_matching_country: 'No hay países ni regiones que coincidan',
+    no_longer_supported:
+      '{{country}} ya no está disponible. Elimina este destino antes de guardar.',
     no_countries: 'Habilita al menos un país antes de enviar SMS.',
     empty_balance: 'Tu cartera está vacía. Recarga para enviar SMS.',
     low_balance:
@@ -168,6 +187,34 @@ const tenants = {
       'Tienes acceso de solo lectura a este inquilino. Pide a un administrador del inquilino si necesitas hacer cambios.',
     hidden: 'Oculto para lectores',
   },
+  linked_tenant: {
+    development: 'Inquilino de desarrollo asociado',
+    production: 'Inquilino de producción vinculado',
+    not_linked: 'Sin vincular',
+    unlinked_dev_description:
+      'En la configuración de tu inquilino Pro o Enterprise, vincula este inquilino como su inquilino de desarrollo asociado. Luego podrás elegir hasta 10 usuarios de prueba para conservarlos durante más de 90 días.',
+    placeholder: 'Selecciona un inquilino de desarrollo',
+    description:
+      'Puedes conservar hasta 10 usuarios de prueba durante más de 90 días en el inquilino de desarrollo asociado.',
+    dev_description:
+      'Este inquilino está vinculado a uno de producción y puede conservar hasta 10 usuarios de prueba durante más de 90 días.',
+    free_description:
+      'Para vincular un inquilino de desarrollo se necesita un plan Pro o Enterprise.',
+    link: 'Vincular inquilino',
+    unlink: 'Desvincular',
+    no_tenants:
+      'No hay inquilinos disponibles. Debes ser administrador de un inquilino de desarrollo sin vincular.',
+    unlink_title: '¿Desvincular {{devTenant}} de {{tenant}}?',
+    unlink_warning:
+      'En la próxima limpieza programada, Logto Cloud eliminará todas las cuentas de usuario de {{tenant}} que tengan más de 90 días de antigüedad.',
+    convert:
+      '{{devTenant}} es el inquilino de desarrollo asociado a {{tenant}}. Una vez completada la conversión, se desvincularán automáticamente y todos los usuarios permanecerán en {{devTenant}}.',
+    cancel:
+      'Al cambiar al plan gratuito, se desvinculará de inmediato tu inquilino de desarrollo asociado.',
+    delete_dev: 'Al eliminar este inquilino, se desvinculará automáticamente de {{tenant}}.',
+    delete_production:
+      'Al eliminar este inquilino, se desvinculará automáticamente el inquilino de desarrollo asociado.',
+  },
   deletion_card: {
     title: 'ELIMINAR',
     tenant_deletion: 'Eliminar inquilino',
@@ -223,6 +270,8 @@ const tenants = {
     title: 'Eliminar inquilino',
     description_line1:
       '¿Está seguro de que desea eliminar su inquilino "<span>{{name}}</span>" con la etiqueta de sufijo de entorno "<span>{{tag}}</span>"? Esta acción no se puede deshacer y resultará en la eliminación permanente de todos sus datos e información del inquilino.',
+    messaging_credits:
+      'Aún tiene {{balance}} USD en créditos de mensajería. Tras la eliminación, no podrá usar estos créditos ni ver las facturas en la consola. El reembolso no es automático. Para solicitarlo, <supportLink>contacte con soporte</supportLink> antes de eliminar el inquilino. <invoiceLink>Guarde sus facturas</invoiceLink> primero.',
     description_line2:
       'Antes de eliminar el inquilino, tal vez podamos ayudarlo. <span><a>Contacte con nosotros por correo electrónico</a></span>',
     description_line3:

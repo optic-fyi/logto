@@ -51,6 +51,11 @@ const security = {
       description:
         'Görsel bulmaca gerektirmeyen, gizlilik odaklı ve GDPR uyumlu iş kanıtı tabanlı CAPTCHA.',
     },
+    fcaptcha: {
+      name: 'FCaptcha',
+      description:
+        'Kendi sunucunuzda çalışan ve kullanıcıları kesintiye uğratmadan arka planda botları algılayan CAPTCHA.',
+    },
   },
   captcha_details: {
     back_to_security: 'Güvenliğe dön',
@@ -76,6 +81,10 @@ const security = {
     friendly_captcha_api_endpoint: 'API uç noktası',
     friendly_captcha_api_endpoint_global: 'Küresel',
     friendly_captcha_api_endpoint_eu: 'AB',
+    fcaptcha_endpoint: 'FCaptcha uç noktası',
+    fcaptcha_endpoint_placeholder: 'https://fcaptcha.example.com',
+    fcaptcha_endpoint_error:
+      "Kimlik bilgileri, sorgu parametreleri, parça tanımlayıcıları veya joker karakterler içermeyen bir HTTP veya HTTPS temel URL'si girin.",
     deletion_description: 'Bu CAPTCHA sağlayıcısını silmek istediğinizden emin misiniz?',
     captcha_deleted: 'CAPTCHA sağlayıcısı başarıyla silindi',
     setup_captcha: "CAPTCHA'yı ayarla",
@@ -133,6 +142,8 @@ const security = {
     card_title: 'Doğrulama kodu',
     card_description:
       'Oturum açma, kaydolma ve parola sıfırlama akışlarında kullanılan doğrulama kodları için sona erme süresini ve maksimum yeniden deneme sayısını yapılandırın.',
+    managed_sms_notice:
+      'SMS kodları, SMS bağlayıcınızın sınırlarına tabidir: geçerlilik süresi {{duration}}, en fazla {{attempts}} deneme. Bu ayarlar yalnızca e-posta kodları için geçerlidir.',
     enable: {
       title: 'Doğrulama kodu ayarlarını özelleştir',
       description:

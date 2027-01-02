@@ -2,6 +2,7 @@
 import type { LanguageTag } from '@logto/language-kit';
 import { builtInLanguages } from '@logto/phrases-experience';
 import {
+  AgreeToTermsPolicy,
   CaptchaType,
   ForgotPasswordMethod,
   FriendlyCaptchaApiEndpoint,
@@ -29,6 +30,7 @@ import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import type { SubscriptionLibrary } from '#src/libraries/subscription.js';
 import { ssoConnectorFactories } from '#src/sso/index.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { mockSsoConnectorLibrary } from '#src/test-utils/mock-libraries.js';
 
 import { createConnectorLibrary } from '../connector.js';
@@ -63,6 +65,11 @@ const customProfileFields = {
 };
 const { findAllCustomProfileFields } = customProfileFields;
 
+const applicationSignInExperiences = {
+  safeFindSignInExperienceByApplicationId: jest.fn(),
+};
+const { safeFindSignInExperienceByApplicationId } = applicationSignInExperiences;
+
 const { MockQueries } = await import('#src/test-utils/tenant.js');
 
 const queries = new MockQueries({
@@ -70,6 +77,7 @@ const queries = new MockQueries({
   signInExperiences,
   captchaProviders,
   customProfileFields,
+  applicationSignInExperiences,
 });
 const connectorLibrary = createConnectorLibrary(queries, {
   getMessagingClient: jest.fn(),
@@ -283,10 +291,123 @@ describe('getFullSignInExperience()', () => {
   });
 });
 
+describe('getFullSignInExperience() app-level terms configuration', () => {
+  beforeEach(() => {
+    findDefaultSignInExperience.mockResolvedValueOnce({
+      ...mockSignInExperience,
+      appendUiLocalesToTermsUrls: true,
+    });
+    getLogtoConnectors.mockResolvedValueOnce([]);
+    findAllCustomProfileFields.mockResolvedValueOnce([]);
+    mockSsoConnectorLibrary.getAvailableSsoConnectors.mockResolvedValueOnce([]);
+  });
+
+  it('should override the tenant terms links and policy with non-empty app-level values', async () => {
+    safeFindSignInExperienceByApplicationId.mockResolvedValueOnce({
+      isThirdParty: false,
+      termsOfUseUrl: 'https://app.example.com/terms',
+      privacyPolicyUrl: 'https://app.example.com/privacy',
+      agreeToTermsPolicy: AgreeToTermsPolicy.Manual,
+    });
+
+    const { termsOfUseUrl, privacyPolicyUrl, agreeToTermsPolicy, appendUiLocalesToTermsUrls } =
+      await getFullSignInExperience({
+        locale: 'en',
+        appId: 'app_id',
+      });
+
+    expect(appendUiLocalesToTermsUrls).toBe(true);
+    expect(termsOfUseUrl).toBe('https://app.example.com/terms');
+    expect(privacyPolicyUrl).toBe('https://app.example.com/privacy');
+    expect(agreeToTermsPolicy).toBe(AgreeToTermsPolicy.Manual);
+  });
+
+  it.each([null, ''])(
+    'should fall back to the tenant terms links when the app-level value is %p',
+    async (emptyValue) => {
+      safeFindSignInExperienceByApplicationId.mockResolvedValueOnce({
+        isThirdParty: false,
+        termsOfUseUrl: emptyValue,
+        privacyPolicyUrl: emptyValue,
+        agreeToTermsPolicy: null,
+      });
+
+      const { termsOfUseUrl, privacyPolicyUrl, agreeToTermsPolicy } = await getFullSignInExperience(
+        {
+          locale: 'en',
+          appId: 'app_id',
+        }
+      );
+
+      expect(termsOfUseUrl).toBe(mockSignInExperience.termsOfUseUrl);
+      expect(privacyPolicyUrl).toBe(mockSignInExperience.privacyPolicyUrl);
+      expect(agreeToTermsPolicy).toBe(mockSignInExperience.agreeToTermsPolicy);
+    }
+  );
+
+  it('should not apply app-level terms links for third-party apps', async () => {
+    safeFindSignInExperienceByApplicationId.mockResolvedValueOnce({
+      isThirdParty: true,
+      termsOfUseUrl: 'https://app.example.com/terms',
+      privacyPolicyUrl: 'https://app.example.com/privacy',
+      agreeToTermsPolicy: AgreeToTermsPolicy.Manual,
+    });
+
+    const { termsOfUseUrl, privacyPolicyUrl, agreeToTermsPolicy } = await getFullSignInExperience({
+      locale: 'en',
+      appId: 'app_id',
+    });
+
+    expect(termsOfUseUrl).toBe(mockSignInExperience.termsOfUseUrl);
+    expect(privacyPolicyUrl).toBe(mockSignInExperience.privacyPolicyUrl);
+    expect(agreeToTermsPolicy).toBe(mockSignInExperience.agreeToTermsPolicy);
+  });
+});
+
 const setIsCloud = (isCloud: boolean) => {
   // eslint-disable-next-line @silverhand/fp/no-mutation -- Switch the environment under test.
   (EnvSet.values as { isCloud: boolean }).isCloud = isCloud;
 };
+
+describe('getFullSignInExperience() appendUiLocalesToTermsUrls', () => {
+  afterEach(resetDevFeaturesEnabled);
+
+  it.each([
+    { devFeatures: true, stored: true, expected: true },
+    { devFeatures: true, stored: false, expected: false },
+    { devFeatures: false, stored: true, expected: false },
+  ])(
+    'returns $expected when dev features are $devFeatures and the tenant setting is $stored',
+    async ({ devFeatures, stored, expected }) => {
+      setDevFeaturesEnabled(devFeatures);
+      findDefaultSignInExperience.mockResolvedValueOnce({
+        ...mockSignInExperience,
+        appendUiLocalesToTermsUrls: stored,
+      });
+      getLogtoConnectors.mockResolvedValueOnce([]);
+      findAllCustomProfileFields.mockResolvedValueOnce([]);
+      mockSsoConnectorLibrary.getAvailableSsoConnectors.mockResolvedValueOnce([]);
+
+      const { appendUiLocalesToTermsUrls } = await getFullSignInExperience({ locale: 'en' });
+      expect(appendUiLocalesToTermsUrls).toBe(expected);
+    }
+  );
+});
+
+describe('getFullSignInExperience() showLastSignInMethod', () => {
+  it.each([true, false])('returns the tenant setting (%s)', async (enabled) => {
+    findDefaultSignInExperience.mockResolvedValueOnce({
+      ...mockSignInExperience,
+      showLastSignInMethod: enabled,
+    });
+    getLogtoConnectors.mockResolvedValueOnce([]);
+    findAllCustomProfileFields.mockResolvedValueOnce([]);
+    mockSsoConnectorLibrary.getAvailableSsoConnectors.mockResolvedValueOnce([]);
+
+    const { showLastSignInMethod } = await getFullSignInExperience({ locale: 'en' });
+    expect(showLastSignInMethod).toBe(enabled);
+  });
+});
 
 describe('getFullSignInExperience() hideLogtoBranding', () => {
   const originalIsCloud = EnvSet.values.isCloud;
@@ -477,25 +598,28 @@ describe('findCaptchaPublicConfig', () => {
     });
   });
 
-  it('should return the endpoint for Cap', async () => {
-    findCaptchaProvider.mockResolvedValueOnce({
-      ...mockCaptchaProvider,
-      config: {
-        type: CaptchaType.Cap,
-        endpoint: 'https://cap.example.com',
+  it.each([CaptchaType.Cap, CaptchaType.FCaptcha] as const)(
+    'returns the %s endpoint without the secret key',
+    async (type) => {
+      findCaptchaProvider.mockResolvedValueOnce({
+        ...mockCaptchaProvider,
+        config: {
+          type,
+          endpoint: 'https://cap.example.com',
+          siteKey: 'captcha_site_key',
+          secretKey: 'captcha_secret_key',
+        },
+      });
+
+      const captchaPublicConfig = await findCaptchaPublicConfig();
+
+      expect(captchaPublicConfig).toEqual({
+        type,
         siteKey: 'captcha_site_key',
-        secretKey: 'captcha_secret_key',
-      },
-    });
-
-    const captchaPublicConfig = await findCaptchaPublicConfig();
-
-    expect(captchaPublicConfig).toEqual({
-      type: CaptchaType.Cap,
-      siteKey: 'captcha_site_key',
-      endpoint: 'https://cap.example.com',
-    });
-  });
+        endpoint: 'https://cap.example.com',
+      });
+    }
+  );
 
   it('should return the GeeTest public config without the secret key', async () => {
     findCaptchaProvider.mockResolvedValueOnce({

@@ -20,6 +20,8 @@ const security = {
     enable_captcha: 'تفعيل CAPTCHA',
     enable_captcha_description:
       'تفعيل التحقق CAPTCHA لعمليات التسجيل وتسجيل الدخول واستعادة كلمة المرور.',
+    custom_ui_captcha_notice:
+      'أنت تستخدم ميزة «اجلب واجهة المستخدم الخاصة بك». يلزم إعداد إضافي لتفعيل CAPTCHA في واجهتك المخصصة. <a>عرض دليل الإعداد</a>.',
   },
   create_captcha: {
     setup_captcha: 'إعداد CAPTCHA',
@@ -49,6 +51,10 @@ const security = {
       description:
         'CAPTCHA يعتمد على إثبات العمل يركز على الخصوصية ومتوافق مع اللائحة العامة لحماية البيانات (GDPR) دون ألغاز بصرية.',
     },
+    fcaptcha: {
+      name: 'FCaptcha',
+      description: 'اختبار CAPTCHA ذاتي الاستضافة يكشف الروبوتات في الخلفية دون مقاطعة المستخدمين.',
+    },
   },
   captcha_details: {
     back_to_security: 'العودة إلى الأمان',
@@ -74,6 +80,10 @@ const security = {
     friendly_captcha_api_endpoint: 'نقطة نهاية API',
     friendly_captcha_api_endpoint_global: 'عالمي',
     friendly_captcha_api_endpoint_eu: 'الاتحاد الأوروبي',
+    fcaptcha_endpoint: 'نقطة نهاية FCaptcha',
+    fcaptcha_endpoint_placeholder: 'https://fcaptcha.example.com',
+    fcaptcha_endpoint_error:
+      'أدخل عنوان URL أساسيًا يستخدم HTTP أو HTTPS دون بيانات اعتماد أو معلمات استعلام أو أجزاء مرجعية أو أحرف بدل.',
     deletion_description: 'هل أنت متأكد أنك تريد حذف مزود CAPTCHA هذا؟',
     captcha_deleted: 'تم حذف موفر CAPTCHA بنجاح',
     setup_captcha: 'إعداد CAPTCHA',
@@ -132,6 +142,8 @@ const security = {
     card_title: 'رمز التحقق',
     card_description:
       'قم بتكوين مدة انتهاء الصلاحية والحد الأقصى لمحاولات إعادة المحاولة لرموز التحقق المستخدمة في تدفقات تسجيل الدخول والتسجيل وإعادة تعيين كلمة المرور.',
+    managed_sms_notice:
+      'تتبع رموز الرسائل القصيرة حدود موصل الرسائل القصيرة: مدة الصلاحية {{duration}}، والحد الأقصى للمحاولات {{attempts}}. تنطبق هذه الإعدادات على رموز البريد الإلكتروني فقط.',
     enable: {
       title: 'تخصيص إعدادات رمز التحقق',
       description:

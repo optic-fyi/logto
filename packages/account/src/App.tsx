@@ -277,7 +277,7 @@ const Layout = () => {
 };
 
 const App = () => (
-  <BrowserRouter basename={accountCenterBasePath}>
+  <BrowserRouter basename={accountCenterBasePath} useTransitions={false}>
     <LogtoProvider
       config={{
         endpoint: window.location.origin,

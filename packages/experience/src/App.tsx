@@ -66,16 +66,18 @@ import SwitchAccount from './pages/SwitchAccount';
 import TrustedDevice from './pages/TrustedDevice';
 import VerificationCode from './pages/VerificationCode';
 import { UserMfaFlow } from './types';
+import { restoreRedirectFlowParameters } from './utils/social-redirect-fallback-context';
 import 'overlayscrollbars/overlayscrollbars.css';
 import './shared/scss/normalized.scss';
 import './shared/scss/optic-ui.css';
 import './scss/overlayscrollbars.scss';
 
+restoreRedirectFlowParameters();
 handleSearchParametersData();
 
 const App = () => {
   return (
-    <BrowserRouter>
+    <BrowserRouter useTransitions={false}>
       <PageContextProvider>
         <SettingsProvider>
           <UserInteractionContextProvider>

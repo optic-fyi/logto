@@ -133,6 +133,10 @@ export const findResource = async (
   return queries.resources.findResourceByIndicator(indicator);
 };
 
+// CIMD clients and the built-in device demo are third-party but have no applications row.
+export const isIncrementalConsentCandidate = (clientId: string, treatAsCimdClient: boolean) =>
+  !treatAsCimdClient && !isBuiltInApplicationId(clientId);
+
 /**
  * Resolve whether the given client is third-party, or `undefined` when no application matches the
  * identifier.

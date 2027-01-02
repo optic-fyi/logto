@@ -290,12 +290,22 @@ const account_center = {
     third_party_apps_load_failed:
       'Nie udało się załadować aplikacji firm trzecich. Spróbuj ponownie.',
     granted_at: 'Autoryzowano {{date}}',
+    no_active_device_authorizations: 'Brak aktywnych autoryzacji urządzeń',
+    organizations: 'Organizacje:',
+    show_more: 'Pokaż więcej ({{count}})',
+    show_less: 'Pokaż mniej',
+    revoke_access: 'Cofnij dostęp',
+    revoke_access_title: 'Cofnąć dostęp?',
+    revoke_access_label: 'Cofnij dostęp aplikacji {{app}} do organizacji {{organization}}',
+    revoke_access_description:
+      'Aplikacja {{app}} straci dostęp do organizacji {{organization}} na wszystkich urządzeniach. Twoje członkostwo i uprawnienia dostępu do konta osobistego i innych organizacji nie zmienią się.',
+    revoke_all: 'Cofnij cały dostęp',
+    revoke_all_title: 'Cofnąć cały dostęp?',
+    revoke_all_description:
+      'Cofniesz wszystkie uprawnienia przyznane aplikacji {{app}}. Aby przywrócić dostęp, musisz ponownie autoryzować aplikację.',
+    token_warning: 'Wydane tokeny dostępu mogą pozostać ważne do czasu wygaśnięcia.',
     dynamic_app: 'Aplikacja dynamiczna',
     client_id: 'ID klienta: {{clientId}}',
-    revoke_grant: 'Usuń',
-    revoke_grant_title: 'Usuń dostęp aplikacji firmy trzeciej',
-    revoke_grant_description:
-      'Spowoduje to cofnięcie uprawnień przyznanych tej aplikacji. Wcześniej wydane tokeny dostępu mogą pozostać ważne do czasu ich wygaśnięcia. Czy na pewno chcesz kontynuować?',
     revoke_grant_failed: 'Nie udało się cofnąć niektórych uprawnień. Spróbuj ponownie.',
   },
 };

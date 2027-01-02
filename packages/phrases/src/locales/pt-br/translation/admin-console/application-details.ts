@@ -81,7 +81,16 @@ const application_details = {
     'Ativar esta configuração permitirá que o Logto emita sempre tokens de atualização, independentemente de "prompt=consent" ser apresentado na solicitação de autenticação. No entanto, essa prática é desencorajada, a menos que seja necessária, pois não é compatível com o OpenID Connect e pode potencialmente causar problemas.',
   refresh_token_ttl: 'Tempo de vida do token de atualização em dias',
   refresh_token_ttl_tip:
-    'A duração para a qual um token de atualização pode ser usado para solicitar novos tokens de acesso antes de expirar e se tornar inválido. As solicitações de token estenderão o TTL do token de atualização para este valor.',
+    'A duração para a qual um token de atualização pode ser usado para solicitar novos tokens de acesso antes de expirar e se tornar inválido.',
+  grant_ttl: 'Tempo de vida (TTL) da concessão em dias',
+  grant_ttl_tip:
+    'A duração máxima em que uma concessão de autorização de usuário permanece válida para este aplicativo, mesmo com a rotação de tokens de atualização ativada. Aplica-se apenas a novas concessões; deixe em branco para usar o padrão de 180 dias. <a>Saiba mais</a>',
+  grant_ttl_greater_than_refresh_token_ttl_spa:
+    'Para aplicativos de página única (SPA), a rotação de tokens de atualização não estende a expiração, portanto os tokens de atualização ainda expiram após o TTL do token de atualização.',
+  grant_ttl_greater_than_refresh_token_ttl_no_rotation:
+    'Com a rotação de tokens de atualização desativada, os tokens de atualização não são renovados e ainda expiram após o TTL do token de atualização.',
+  grant_ttl_less_than_refresh_token_ttl:
+    'Tokens de atualização não podem ser usados após a expiração da concessão, portanto seu tempo de vida efetivo é limitado pelo TTL da concessão.',
   rotate_refresh_token: 'Rotacionar token de atualização',
   rotate_refresh_token_label:
     'Quando ativado, o Logto emitirá um novo token de atualização para solicitações de token quando 70% do tempo de vida original (TTL) tiver passado ou certas condições forem atendidas. <a>Saiba mais</a>',
@@ -177,13 +186,15 @@ const application_details = {
   branding: {
     name: 'Branding',
     description:
-      'Personalize o nome e logotipo da exibição de sua aplicação na tela de consentimento.',
+      'Personalize o logo do aplicativo e a cor da marca para a experiência de login ao nível do aplicativo.',
     description_third_party:
       'Personalize o nome e logotipo da exibição da sua aplicação na tela de consentimento.',
     app_logo: 'Logo do aplicativo',
     app_level_sie: 'Experiência de login ao nível do aplicativo',
-    app_level_sie_switch:
-      'Ative a experiência de login ao nível do aplicativo e configure o branding específico do aplicativo. Se desativado, a experiência de login omnicanal será usada.',
+    app_level_sie_switch_with_terms:
+      'Ative a experiência de login ao nível do aplicativo para personalizar o branding e os termos deste aplicativo. Se desativado, a experiência de login omnicanal será usada.',
+    app_level_sie_no_overrides:
+      'Personalize pelo menos uma configuração abaixo para salvar. Para usar a experiência de login omnicanal, desative esta opção.',
     more_info: 'Mais informações',
     more_info_description:
       'Ofereça aos usuários mais detalhes sobre sua aplicação na tela de consentimento.',
@@ -194,6 +205,12 @@ const application_details = {
     brand_color_dark: 'Cor da marca (escuro)',
     terms_of_use_url: 'URL dos termos de uso da aplicação',
     privacy_policy_url: 'URL da política de privacidade da aplicação',
+    terms_and_privacy: 'Termos e privacidade',
+    terms_and_privacy_description:
+      'Personalize os links de termos de uso e política de privacidade deste aplicativo. Se deixados em branco, serão usadas as configurações da experiência de login omnicanal.',
+    use_omni_agree_to_terms_policy: 'Usar a configuração da experiência de login omnicanal',
+    agree_to_terms_policy_description:
+      'Esta política se aplica somente quando a página de login ou de cadastro deste aplicativo é exibida. Usuários com uma sessão existente podem fazer login sem receber novamente uma solicitação de consentimento.',
   },
   permissions: {
     name: 'Permissões',

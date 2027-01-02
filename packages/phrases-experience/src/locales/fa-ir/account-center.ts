@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Locale catalog mirrors the complete Account Center phrase schema. */
 const account_center = {
   home: {
     title: 'صفحه یافت نشد',
@@ -286,14 +287,25 @@ const account_center = {
     third_party_apps_load_failed:
       'بارگذاری برنامه‌های شخص ثالث ناموفق بود. لطفاً دوباره تلاش کنید.',
     granted_at: 'مجازشده در {{date}}',
+    no_active_device_authorizations: 'هیچ مجوز فعالی برای دستگاه‌ها وجود ندارد',
+    organizations: 'سازمان‌ها:',
+    show_more: 'نمایش {{count}} مورد دیگر',
+    show_less: 'نمایش کمتر',
+    revoke_access: 'لغو دسترسی',
+    revoke_access_title: 'دسترسی لغو شود؟',
+    revoke_access_label: 'لغو دسترسی {{app}} به {{organization}}',
+    revoke_access_description:
+      'دسترسی {{app}} به {{organization}} در همهٔ دستگاه‌ها لغو می‌شود. عضویت شما و مجوزهای دسترسی به حساب شخصی یا سایر سازمان‌ها تغییری نمی‌کنند.',
+    revoke_all: 'لغو همهٔ دسترسی‌ها',
+    revoke_all_title: 'همهٔ دسترسی‌ها لغو شوند؟',
+    revoke_all_description:
+      'همهٔ دسترسی‌هایی که به {{app}} داده‌اید لغو می‌شوند. برای بازیابی دسترسی باید دوباره به برنامه مجوز بدهید.',
+    token_warning: 'توکن‌های دسترسی صادرشده ممکن است تا زمان انقضا معتبر بمانند.',
     dynamic_app: 'برنامه پویا',
     client_id: 'شناسه کلاینت: {{clientId}}',
-    revoke_grant: 'حذف',
-    revoke_grant_title: 'حذف دسترسی برنامه شخص ثالث',
-    revoke_grant_description:
-      'این کار دسترسی اعطاشده به این برنامه را لغو می‌کند. توکن‌های دسترسی صادرشده قبلی ممکن است تا زمان انقضا معتبر بمانند. آیا مطمئن هستید که می‌خواهید ادامه دهید؟',
     revoke_grant_failed: 'لغو برخی از دسترسی‌ها ناموفق بود. لطفاً دوباره تلاش کنید.',
   },
 };
 
 export default Object.freeze(account_center);
+/* eslint-enable max-lines */

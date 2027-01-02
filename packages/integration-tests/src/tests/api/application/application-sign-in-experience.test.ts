@@ -1,4 +1,5 @@
 import {
+  AgreeToTermsPolicy,
   ApplicationType,
   type ApplicationSignInExperienceCreate,
   type Application,
@@ -99,6 +100,26 @@ describe('application sign in experience', () => {
     const getSignInExperience = await getApplicationSignInExperience(application.id);
 
     expect(getSignInExperience).toMatchObject(signInExperience);
+  });
+
+  describe('agreeToTermsPolicy', () => {
+    it('should set and clear agreeToTermsPolicy', async () => {
+      const application = applications.get('thirdPartyApp')!;
+
+      const signInExperience = await setApplicationSignInExperience(application.id, {
+        ...applicationSignInExperiences,
+        agreeToTermsPolicy: AgreeToTermsPolicy.Manual,
+      });
+      expect(signInExperience.agreeToTermsPolicy).toBe(AgreeToTermsPolicy.Manual);
+
+      const updatedSignInExperience = await setApplicationSignInExperience(application.id, {
+        agreeToTermsPolicy: null,
+      });
+      expect(updatedSignInExperience.agreeToTermsPolicy).toBeNull();
+
+      const getSignInExperience = await getApplicationSignInExperience(application.id);
+      expect(getSignInExperience.agreeToTermsPolicy).toBeNull();
+    });
   });
 
   it('should throw 404 if application sign in experience does not exist', async () => {

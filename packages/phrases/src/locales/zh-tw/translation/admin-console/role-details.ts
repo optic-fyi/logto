@@ -3,19 +3,21 @@ const role_details = {
   identifier: '識別符',
   delete_description:
     '這樣做將從受影響的用戶中刪除與該角色關聯的權限，並刪除角色、用戶和權限之間的映射關係。',
+  m2m_delete_description:
+    '刪除此角色後，所有獲指派此角色的機器對機器應用程式都會失去該角色。應用程式仍會保留透過其他角色取得的權限。',
   role_deleted: '{{name}} 已成功刪除。',
   general_tab: '常規',
   users_tab: '用戶',
   m2m_apps_tab: '機器對機器應用',
   permissions_tab: '權限',
-  settings: '設置',
+  settings: '設定',
   settings_description:
-    '角色是一組權限，可以分配給用戶。它們還提供了一種聚合不同 API 定義的權限的方法，使得添加、刪除或調整權限比將其單獨分配給用戶更有效率。',
+    '角色是一組權限，可以分配給用戶。它們還提供了一種聚合不同 API 定義的權限的方法，使得新增、刪除或調整權限比將其單獨分配給用戶更有效率。',
   field_name: '名稱',
   field_description: '描述',
-  field_is_default: '默認角色',
+  field_is_default: '預設角色',
   field_is_default_description:
-    '將此角色設置為新用戶的默認角色。可以設置多個默認角色。這也將影響通過管理 API 創建的用戶的默認角色。',
+    '將此角色設定為新用戶的預設角色。可以設定多個預設角色。這也將影響通過管理 API 建立的用戶的預設角色。',
   type_m2m_role_tag: '機器對機器角色',
   type_user_role_tag: '用戶角色',
   m2m_role_notification:
@@ -23,12 +25,12 @@ const role_details = {
   permission: {
     assign_button: '分配權限',
     assign_title: '分配權限',
-    assign_subtitle: '將權限分配給此角色。角色將獲得添加的權限，具有此角色的用戶將繼承這些權限。',
+    assign_subtitle: '將權限分配給此角色。角色將獲得新增的權限，具有此角色的用戶將繼承這些權限。',
     assign_m2m_subtitle:
       '將權限指派給此機器對機器角色。被指派多個角色的應用程式會獲得所有這些角色的合併權限。',
     assign_form_field: '分配權限',
-    added_text: '添加了 {{count, number}} 個權限',
-    added_text_other: '添加了 {{count, number}} 個權限',
+    added_text: '新增了 {{count, number}} 個權限',
+    added_text_other: '新增了 {{count, number}} 個權限',
     api_permission_count: '{{count, number}} 個權限',
     api_permission_count_other: '{{count, number}} 個權限',
     confirm_assign: '分配權限',
@@ -49,7 +51,7 @@ const role_details = {
     assign_button: '分配用戶',
     name_column: '用戶',
     app_column: '應用',
-    latest_sign_in_column: '最近登錄',
+    latest_sign_in_column: '最近登入',
     delete_description: '它將保留在您的用戶池中，但失去此角色的授權。',
     deleted: '{{name}} 已成功從此角色中刪除',
     assign_title: '分配用戶到 {{name}}',

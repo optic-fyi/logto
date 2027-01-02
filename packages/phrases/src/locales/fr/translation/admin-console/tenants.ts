@@ -13,14 +13,23 @@ const tenants = {
     license: 'Licence',
   },
   messaging: {
-    title: 'Messagerie',
+    title: 'Crédits de messagerie',
+    sms_today: 'SMS aujourd’hui',
+    last_top_up: 'Dernière recharge',
+    edit_limit: 'Modifier la limite',
+    ready: 'Prêt',
+    paused: 'Envoi de SMS suspendu. Votre limite quotidienne est de 0 $.',
+    limit_reached: 'Limite quotidienne de SMS atteinte.',
+    limit_too_low:
+      'Votre limite quotidienne ne couvre pas un SMS à {{price}}. Définissez-la à au moins {{minimum}}.',
+    reset: 'Réinitialisation à {{time}}',
+    available_today: '{{amount}} disponibles aujourd’hui',
+    balance_only: 'Vous ne pouvez dépenser que votre solde disponible.',
     balance: 'Solde du portefeuille',
     balance_description:
       'Crédits prépayés pour le service SMS intégré. Les crédits payés n’expirent pas.',
     top_up: 'Recharger',
     amount: 'Crédits à ajouter (USD)',
-    platform_fee: 'Frais de plateforme',
-    total: 'Total hors taxes',
     checkout: 'Continuer vers le paiement',
     amount_error: 'Saisissez un montant entre {{min}} et {{max}}, avec deux décimales au maximum.',
     checkout_pending:
@@ -35,11 +44,21 @@ const tenants = {
     limit_error: 'Saisissez un montant positif ou nul avec deux décimales au maximum.',
     countries: 'Pays autorisés pour les SMS',
     countries_description:
-      'Les SMS ne peuvent être envoyés qu’aux pays sélectionnés. Chaque message accepté est facturé ; les messages non délivrés ne sont pas remboursables.',
+      'Vous ne pouvez envoyer des SMS que vers les pays sélectionnés. Pour chaque SMS accepté pour envoi, vous payez les frais de Twilio Verify et les frais d’acheminement de l’opérateur, sans majoration. Si un code n’est pas vérifié, les frais de Twilio Verify sont remboursés. Les frais d’acheminement de l’opérateur ne sont pas remboursables.',
     country: 'Pays ou région',
     rate: 'Tarif (USD)',
     unsupported: 'Non pris en charge',
-    search_countries: 'Rechercher des pays ou des régions',
+    view_pricing: 'Voir les pays pris en charge et les tarifs',
+    pricing: 'Couverture et tarifs des SMS',
+    pricing_description:
+      'Les offres Pro et Enterprise donnent accès aux SMS. Pour chaque SMS accepté pour envoi, vous payez les frais de Twilio Verify et les frais d’acheminement de l’opérateur, sans majoration. Si un code n’est pas vérifié, les frais de Twilio Verify sont remboursés. Activez les destinations après la configuration.',
+    minimum_top_up: 'Recharge minimale : {{minimum}}.',
+    search_countries: 'Rechercher par pays, région ou indicatif',
+    enabled_count: 'Activés : {{total}}',
+    enabled_count_unsaved: 'Activés : {{total}} (non enregistré)',
+    no_matching_country: 'Aucun pays ni région ne correspond',
+    no_longer_supported:
+      '{{country}} n’est plus pris en charge. Retirez cette destination avant d’enregistrer.',
     no_countries: 'Activez au moins un pays avant d’envoyer des SMS.',
     empty_balance: 'Votre portefeuille est vide. Rechargez-le pour envoyer des SMS.',
     low_balance:
@@ -169,6 +188,33 @@ const tenants = {
       'Vous avez un accès en lecture seule à ce locataire. Demandez à un administrateur du locataire si vous devez effectuer des modifications.',
     hidden: 'Masqué pour les lecteurs',
   },
+  linked_tenant: {
+    development: 'Locataire de développement associé',
+    production: 'Locataire de production associé',
+    not_linked: 'Non associé',
+    unlinked_dev_description:
+      'Dans les paramètres de votre locataire Pro ou Enterprise, associez-lui ce locataire en tant que locataire de développement. Vous pourrez ensuite choisir jusqu’à 10 utilisateurs de test à conserver au-delà de 90 jours.',
+    placeholder: 'Sélectionner un locataire de développement',
+    description:
+      'Vous pouvez conserver jusqu’à 10 utilisateurs de test pendant plus de 90 jours dans le locataire de développement associé.',
+    dev_description:
+      'Ce locataire est associé à un locataire de production et peut conserver jusqu’à 10 utilisateurs de test pendant plus de 90 jours.',
+    free_description:
+      'L’association d’un locataire de développement nécessite un forfait Pro ou Enterprise.',
+    link: 'Associer un locataire',
+    unlink: 'Dissocier',
+    no_tenants:
+      'Aucun locataire disponible. Vous devez administrer un locataire de développement qui n’est pas encore associé.',
+    unlink_title: 'Dissocier {{devTenant}} de {{tenant}} ?',
+    unlink_warning:
+      'Lors du prochain nettoyage planifié, Logto Cloud supprimera tous les comptes utilisateur de {{tenant}} créés il y a plus de 90 jours.',
+    convert:
+      '{{devTenant}} est le locataire de développement associé à {{tenant}}. Une fois la conversion réussie, l’association prend fin automatiquement et tous les utilisateurs restent dans {{devTenant}}.',
+    cancel: 'Le passage au plan gratuit dissocie immédiatement votre locataire de développement.',
+    delete_dev: 'La suppression de ce locataire le dissociera automatiquement de {{tenant}}.',
+    delete_production:
+      'La suppression de ce locataire dissociera automatiquement le locataire de développement.',
+  },
   deletion_card: {
     title: 'SUPPRIMER',
     tenant_deletion: 'Supprimer le locataire',
@@ -225,6 +271,8 @@ const tenants = {
     title: 'Supprimer le locataire',
     description_line1:
       'Êtes-vous sûr de vouloir supprimer votre locataire "<span>{{name}}</span>" avec le tag de suffixe d\'environnement "<span>{{tag}}</span>"? Cette action est irréversible et entraînera la suppression permanente de toutes vos données et informations de locataire.',
+    messaging_credits:
+      'Il vous reste {{balance}} USD de crédits de messagerie. Après la suppression, vous ne pourrez plus utiliser ces crédits ni consulter les factures dans la Console. Le remboursement n’est pas automatique. Pour le demander, <supportLink>contactez l’assistance</supportLink> avant de supprimer le locataire. <invoiceLink>Enregistrez d’abord vos factures</invoiceLink>.',
     description_line2:
       'Avant de supprimer le locataire, peut-être pouvons-nous vous aider. <span><a>Contactez-nous par e-mail</a></span>',
     description_line3:

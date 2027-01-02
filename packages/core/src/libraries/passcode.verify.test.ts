@@ -1,9 +1,7 @@
-import { appInsights } from '@logto/app-insights/node';
-import { ConnectorType, TemplateType } from '@logto/connector-kit';
+import { TemplateType } from '@logto/connector-kit';
 import { type Passcode } from '@logto/schemas';
 
 import { mockSignInExperience } from '#src/__mocks__/index.js';
-import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import { MockQueries } from '#src/test-utils/tenant.js';
 
@@ -28,8 +26,6 @@ const {
   consumePasscode,
 } = passcodeQueries;
 
-const getMessageConnector = jest.fn();
-
 const { verifyPasscode } = createPasscodeLibrary(
   new MockQueries({
     passcodes: passcodeQueries,
@@ -37,8 +33,8 @@ const { verifyPasscode } = createPasscodeLibrary(
       findDefaultSignInExperience: jest.fn().mockResolvedValue(mockSignInExperience),
     },
   }),
-  // @ts-expect-error Only queries and getMessageConnector are required in these tests.
-  { getMessageConnector }
+  // @ts-expect-error Only connector lookups are required in these tests.
+  { getLogtoConnectors: async () => [] }
 );
 
 describe('verifyPasscode', () => {
@@ -53,6 +49,8 @@ describe('verifyPasscode', () => {
     consumed: false,
     tryCount: 0,
     createdAt: Date.now(),
+    connectorId: null,
+    verificationReference: null,
   } satisfies Passcode;
 
   beforeEach(() => {
@@ -163,95 +161,19 @@ describe('verifyPasscode', () => {
     expect(consumePasscode).not.toHaveBeenCalled();
   });
 
+  it('should fail when the passcode has no code', async () => {
+    findUnconsumedPasscodeByJtiAndType.mockResolvedValue({ ...passcode, code: null });
+    await expect(
+      verifyPasscode(passcode.interactionJti, passcode.type, '1234', { phone: 'phone' })
+    ).rejects.toThrow(new RequestError('verification_code.code_mismatch'));
+    expect(consumePasscode).not.toHaveBeenCalled();
+  });
+
   it('should fail when consumed by another request', async () => {
     findUnconsumedPasscodeByJtiAndType.mockResolvedValue(passcode);
     consumePasscode.mockResolvedValueOnce(null);
     await expect(
       verifyPasscode(passcode.interactionJti, passcode.type, passcode.code, { phone: 'phone' })
     ).rejects.toThrow(new RequestError('verification_code.not_found'));
-  });
-
-  describe('SMS verification approval report', () => {
-    const originalIsDevFeaturesEnabled = EnvSet.values.isDevFeaturesEnabled;
-
-    afterEach(() => {
-      Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', originalIsDevFeaturesEnabled);
-      jest.restoreAllMocks();
-    });
-
-    it('reports approval asynchronously after phone passcode verification when dev features are enabled', async () => {
-      Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', true);
-      findUnconsumedPasscodeByJtiAndType.mockResolvedValue(passcode);
-      const reportVerificationApproved = jest.fn(async () => {
-        await Promise.resolve();
-      });
-      getMessageConnector.mockResolvedValue({ reportVerificationApproved });
-
-      await verifyPasscode(passcode.interactionJti, passcode.type, passcode.code, {
-        phone: 'phone',
-      });
-
-      await Promise.resolve();
-      expect(getMessageConnector).toHaveBeenCalledWith(ConnectorType.Sms);
-      expect(reportVerificationApproved).toHaveBeenCalledWith({ to: 'phone' });
-    });
-
-    it('does not report approval for email verification, disabled dev features, or failed verification', async () => {
-      Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', true);
-      findUnconsumedPasscodeByJtiAndType.mockResolvedValue({
-        ...passcode,
-        phone: null,
-        email: 'user@example.com',
-      });
-      await verifyPasscode(passcode.interactionJti, passcode.type, passcode.code, {
-        email: 'user@example.com',
-      });
-      expect(getMessageConnector).not.toHaveBeenCalled();
-
-      findUnconsumedPasscodeByJtiAndType.mockResolvedValue(passcode);
-      await expect(
-        verifyPasscode(passcode.interactionJti, passcode.type, 'wrong-code', { phone: 'phone' })
-      ).rejects.toThrow(new RequestError('verification_code.code_mismatch'));
-      expect(getMessageConnector).not.toHaveBeenCalled();
-
-      Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', false);
-      await verifyPasscode(passcode.interactionJti, passcode.type, passcode.code, {
-        phone: 'phone',
-      });
-      expect(getMessageConnector).not.toHaveBeenCalled();
-    });
-
-    it('never fails verification when reporting fails', async () => {
-      Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', true);
-      findUnconsumedPasscodeByJtiAndType.mockResolvedValue(passcode);
-      const trackExceptionSpy = jest.spyOn(appInsights, 'trackException').mockResolvedValue();
-
-      // Connector without reportVerificationApproved is a clean no-op.
-      getMessageConnector.mockResolvedValueOnce({});
-      await expect(
-        verifyPasscode(passcode.interactionJti, passcode.type, passcode.code, { phone: 'phone' })
-      ).resolves.toBeUndefined();
-      await new Promise((resolve) => {
-        setTimeout(resolve, 0);
-      });
-      expect(trackExceptionSpy).not.toHaveBeenCalled();
-
-      // Unexpected rejection is swallowed and reported to telemetry.
-      const failure = new Error('Cloud timeout');
-      getMessageConnector.mockResolvedValueOnce({
-        reportVerificationApproved: jest.fn(async () => {
-          throw failure;
-        }),
-      });
-      await expect(
-        verifyPasscode(passcode.interactionJti, passcode.type, passcode.code, { phone: 'phone' })
-      ).resolves.toBeUndefined();
-      await new Promise((resolve) => {
-        setTimeout(resolve, 0);
-      });
-      expect(trackExceptionSpy).toHaveBeenCalledWith(failure, {
-        properties: { operation: 'reportSmsVerificationApproved' },
-      });
-    });
   });
 });

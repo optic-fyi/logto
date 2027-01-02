@@ -53,6 +53,11 @@ const security = {
       description:
         'CAPTCHA مبتنی بر اثبات کار با اولویت حریم خصوصی و منطبق با GDPR، بدون پازل بصری.',
     },
+    fcaptcha: {
+      name: 'FCaptcha',
+      description:
+        'کپچای خودمیزبان که ربات‌ها را در پس‌زمینه و بدون ایجاد وقفه برای کاربران شناسایی می‌کند.',
+    },
   },
   captcha_details: {
     back_to_security: 'بازگشت به امنیت',
@@ -78,6 +83,10 @@ const security = {
     friendly_captcha_api_endpoint: 'نقطه پایانی API',
     friendly_captcha_api_endpoint_global: 'جهانی',
     friendly_captcha_api_endpoint_eu: 'اتحادیه اروپا',
+    fcaptcha_endpoint: 'نقطه پایانی FCaptcha',
+    fcaptcha_endpoint_placeholder: 'https://fcaptcha.example.com',
+    fcaptcha_endpoint_error:
+      'یک نشانی پایه HTTP یا HTTPS بدون اطلاعات ورود، پارامترهای پرس‌وجو، شناسه قطعه یا نویسه‌های عام وارد کنید.',
     deletion_description: 'آیا مطمئن هستید که می‌خواهید این ارائه‌دهنده CAPTCHA را حذف کنید؟',
     captcha_deleted: 'ارائه‌دهنده CAPTCHA با موفقیت حذف شد',
     setup_captcha: 'راه‌اندازی CAPTCHA',
@@ -136,6 +145,8 @@ const security = {
     card_title: 'کد تأیید',
     card_description:
       'مدت زمان انقضا و حداکثر تعداد تلاش مجدد را برای کدهای تأیید استفاده‌شده در فرایندهای ورود، ثبت‌نام و بازنشانی رمز عبور پیکربندی کنید.',
+    managed_sms_notice:
+      'کدهای پیامکی از محدودیت‌های کانکتور پیامک شما پیروی می‌کنند: اعتبار {{duration}} و حداکثر {{attempts}} تلاش. این تنظیمات فقط برای کدهای ایمیلی اعمال می‌شود.',
     enable: {
       title: 'سفارشی‌سازی تنظیمات کد تأیید',
       description: 'اجازه دهید مدت زمان انقضا و حداکثر تعداد تلاش مجدد کد تأیید سفارشی شود.',

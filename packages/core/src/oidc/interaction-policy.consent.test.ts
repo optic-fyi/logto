@@ -1,6 +1,7 @@
 import { ReservedResource, UserScope } from '@logto/core-kit';
 import {
   defaultTenantId,
+  deviceDemoAppApplicationId,
   type ApplicationUserConsentOrganization,
   type OrganizationScope,
   type Scope,
@@ -10,7 +11,6 @@ import { type KoaContextWithOIDC } from 'oidc-provider';
 
 import { mockResource } from '#src/__mocks__/index.js';
 import { EnvSet } from '#src/env-set/index.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { mockEnvSet } from '#src/test-utils/env-set.js';
 import { createOidcContext } from '#src/test-utils/oidc-provider.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
@@ -19,6 +19,7 @@ import {
   buildInteractionPolicy,
   legacyRejectedScopesReason,
   organizationConsentRequiredReason,
+  userConsentRequiredReason,
 } from './interaction-policy.js';
 
 const { jest } = import.meta;
@@ -58,8 +59,8 @@ const orgRead = buildOrgScope('org_read', 'org:read');
 const orgWrite = buildOrgScope('org_write', 'org:write');
 
 const buildConsentRow = (
-  organizationScopes: Nullable<string[]>,
-  resourceScopes: Nullable<Record<string, string[]>>
+  organizationScopes: string[],
+  resourceScopes: Record<string, string[]>
 ): ApplicationUserConsentOrganization => ({
   tenantId: defaultTenantId,
   applicationId: registeredClientId,
@@ -81,6 +82,11 @@ const setup = ({
   const findApplicationById = jest.fn().mockResolvedValue({ isThirdParty });
   const tenant = new MockTenant(undefined, { applications: { findApplicationById } }, undefined, {
     applications: {
+      getApplicationUserConsentResourceScopes: jest
+        .fn()
+        .mockResolvedValue([
+          { resource: { ...mockResource, indicator: api }, scopes: [apiRead, apiWrite] },
+        ]),
       getApplicationUserConsentOrganizationScopes: jest.fn().mockResolvedValue([orgRead, orgWrite]),
       getApplicationUserConsentOrganizationResourceScopes: jest
         .fn()
@@ -92,6 +98,9 @@ const setup = ({
   const findConsent = jest
     .spyOn(tenant.queries.applications.userConsentOrganizations, 'findConsent')
     .mockResolvedValue(consentRow);
+  const findUserConsent = jest
+    .spyOn(tenant.queries.applications.userConsentUsers, 'findConsent')
+    .mockResolvedValue(null);
   const membershipExists = jest.spyOn(tenant.queries.organizations.relations.users, 'exists');
 
   const consentPrompt = buildInteractionPolicy({
@@ -114,6 +123,7 @@ const setup = ({
     consentPrompt,
     getCheck,
     findConsent,
+    findUserConsent,
     findApplicationById,
     membershipExists,
     clientId: isCimd ? cimdClientId : registeredClientId,
@@ -125,8 +135,8 @@ type OidcContext = KoaContextWithOIDC['oidc'];
 const sessionStub = { accountId } as unknown as NonNullable<OidcContext['session']>;
 const buildClientStub = (clientId: string) =>
   ({ clientId }) as unknown as NonNullable<OidcContext['client']>;
-const buildGrantStub = (resources: Record<string, string>) =>
-  ({ rejected: { resources } }) as unknown as NonNullable<OidcContext['entities']['Grant']>;
+const buildGrantStub = (iat?: number, resources?: Record<string, string>) =>
+  ({ iat, rejected: { resources } }) as unknown as NonNullable<OidcContext['entities']['Grant']>;
 
 type ContextOptions = {
   clientId?: string;
@@ -134,6 +144,7 @@ type ContextOptions = {
   resource?: string | string[];
   organizationId?: string;
   withSession?: boolean;
+  grantIssuedAt?: number;
   rejectedResources?: Record<string, string>;
   resourceServers?: Record<string, string>;
   result?: KoaContextWithOIDC['oidc']['result'];
@@ -154,6 +165,7 @@ const buildContext = ({
   resource = [api, ReservedResource.Organization],
   organizationId: orgId,
   withSession = true,
+  grantIssuedAt,
   rejectedResources,
   resourceServers = {},
   result,
@@ -163,7 +175,7 @@ const buildContext = ({
     client: buildClientStub(clientId),
     params: { scope, resource, ...(orgId ? { organization_id: orgId } : {}) },
     requestParamScopes: new Set(scope.split(' ')),
-    entities: rejectedResources ? { Grant: buildGrantStub(rejectedResources) } : {},
+    entities: { Grant: buildGrantStub(grantIssuedAt, rejectedResources) },
     resourceServers: Object.fromEntries(
       Object.entries(resourceServers).map(([indicator, scopes]) => [indicator, { scope: scopes }])
     ),
@@ -171,21 +183,14 @@ const buildContext = ({
   });
 
 describe('buildInteractionPolicy consent checks', () => {
-  beforeEach(() => {
-    setDevFeaturesEnabled(true);
-  });
-
-  afterEach(() => {
-    resetDevFeaturesEnabled();
-  });
-
   it('registers the incremental consent checks after the existing consent checks', () => {
     const { consentPrompt } = setup();
     const reasons = consentPrompt?.checks.map(({ reason }) => reason);
 
-    expect(reasons?.slice(-3)).toEqual([
+    expect(reasons?.slice(-4)).toEqual([
       'one_time_token_consent',
       organizationConsentRequiredReason,
+      userConsentRequiredReason,
       legacyRejectedScopesReason,
     ]);
     expect(
@@ -193,6 +198,64 @@ describe('buildInteractionPolicy consent checks', () => {
         .get('consent')
         ?.checks.map(({ reason }) => reason)
     ).not.toContain(organizationConsentRequiredReason);
+  });
+
+  describe('user_consent_required', () => {
+    const grantIssuedAt = 1_700_000_000;
+    const request = { grantIssuedAt, scope: `openid ${apiRead.name}`, resource: api };
+    const emptyConsent = {
+      tenantId: defaultTenantId,
+      applicationId: registeredClientId,
+      userId: accountId,
+      createdAt: grantIssuedAt * 1000,
+      resourceScopes: {},
+    };
+
+    it('uses the Grant creation time and distinguishes a legacy Grant from an empty approval', async () => {
+      const { getCheck, findUserConsent } = setup();
+      const check = getCheck(userConsentRequiredReason);
+
+      await expect(check.check(buildContext(request))).resolves.toBe(false);
+      expect(findUserConsent).toHaveBeenCalledWith(registeredClientId, accountId, grantIssuedAt);
+
+      findUserConsent.mockResolvedValue(emptyConsent);
+      await expect(check.check(buildContext(request))).resolves.toBe(true);
+      expect(check.error).toBe('consent_required');
+
+      findUserConsent.mockResolvedValue({
+        ...emptyConsent,
+        resourceScopes: { [api]: [apiRead.name] },
+      });
+      await expect(check.check(buildContext(request))).resolves.toBe(false);
+    });
+
+    it.each<[string, ContextOptions]>([
+      ['a different API', { resource: 'https://other.example.com' }],
+      ['a disabled API scope', { scope: 'openid api:disabled' }],
+      ['profile scopes', { scope: 'openid profile email' }],
+    ])('does not prompt for %s', async (_, options) => {
+      const { getCheck, findUserConsent } = setup();
+      findUserConsent.mockResolvedValue(emptyConsent);
+      await expect(
+        getCheck(userConsentRequiredReason).check(buildContext({ ...request, ...options }))
+      ).resolves.toBe(false);
+    });
+
+    it.each<[string, ContextOptions, Parameters<typeof setup>[0]]>([
+      ['an unsaved Grant', { grantIssuedAt: undefined }, {}],
+      ['a consent submission', { result: { consent: { grantId: 'grant_1' } } }, {}],
+      ['no session', { withSession: false }, {}],
+      ['only the organization resource', { resource: ReservedResource.Organization }, {}],
+      ['a first-party application', {}, { isThirdParty: false }],
+      ['the built-in device demo', { clientId: deviceDemoAppApplicationId }, {}],
+      ['a CIMD client', { clientId: cimdClientId }, { isCimd: true }],
+    ])('skips the lookup for %s', async (_, options, setupOptions) => {
+      const { getCheck, findUserConsent } = setup(setupOptions);
+      await expect(
+        getCheck(userConsentRequiredReason).check(buildContext({ ...request, ...options }))
+      ).resolves.toBe(false);
+      expect(findUserConsent).not.toHaveBeenCalled();
+    });
   });
 
   describe('organization_consent_required', () => {
@@ -213,11 +276,12 @@ describe('buildInteractionPolicy consent checks', () => {
         buildConsentRow([orgRead.name, orgWrite.name], { [api]: [apiRead.name, apiWrite.name] }),
         false,
       ],
-      ['a legacy (NULL, NULL) row', buildConsentRow(null, null), false],
-    ])('returns %s → %s', async (_, consentRow, expected) => {
+    ])('defers the check for %s until the next authorization', async (_, consentRow, expected) => {
       const { getCheck, findConsent, membershipExists } = setup({ consentRow });
       const check = getCheck(organizationConsentRequiredReason);
+      const result = { consent: { grantId: 'grant_1' } };
 
+      await expect(check.check(buildContext({ organizationId, result }))).resolves.toBe(false);
       await expect(check.check(buildContext({ organizationId }))).resolves.toBe(expected);
       expect(check.error).toBe('consent_required');
       expect(findConsent).toHaveBeenCalledWith(registeredClientId, accountId, organizationId);
@@ -270,16 +334,6 @@ describe('buildInteractionPolicy consent checks', () => {
       ).resolves.toBe(false);
       expect(findConsent).not.toHaveBeenCalled();
     });
-
-    it('does not prompt when dev features are disabled', async () => {
-      setDevFeaturesEnabled(false);
-      const { getCheck, findConsent } = setup();
-
-      await expect(
-        getCheck(organizationConsentRequiredReason).check(buildContext({ organizationId }))
-      ).resolves.toBe(false);
-      expect(findConsent).not.toHaveBeenCalled();
-    });
   });
 
   describe('legacy_rejected_scopes', () => {
@@ -321,15 +375,6 @@ describe('buildInteractionPolicy consent checks', () => {
 
       await expect(
         getCheck(legacyRejectedScopesReason).check(buildContext(contextOptions))
-      ).resolves.toBe(false);
-    });
-
-    it('does not prompt when dev features are disabled', async () => {
-      setDevFeaturesEnabled(false);
-      const { getCheck } = setup();
-
-      await expect(
-        getCheck(legacyRejectedScopesReason).check(buildContext(healableContext))
       ).resolves.toBe(false);
     });
   });

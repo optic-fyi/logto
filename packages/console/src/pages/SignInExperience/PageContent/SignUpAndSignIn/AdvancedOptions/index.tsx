@@ -57,6 +57,17 @@ function AdvancedOptions({ signInExperience }: Props) {
           )}
         />
       </FormField>
+      <FormField title="sign_in_exp.sign_up_and_sign_in.advanced_options.show_last_sign_in_method">
+        <Switch
+          {...register('showLastSignInMethod')}
+          aria-label={t(
+            'sign_in_exp.sign_up_and_sign_in.advanced_options.show_last_sign_in_method'
+          )}
+          label={t(
+            'sign_in_exp.sign_up_and_sign_in.advanced_options.show_last_sign_in_method_description'
+          )}
+        />
+      </FormField>
       <FormField title="sign_in_exp.sign_up_and_sign_in.advanced_options.enable_user_registration">
         <Switch
           {...register('createAccountEnabled')}

@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Locale catalog mirrors the complete Account Center phrase schema. */
 const account_center = {
   home: {
     title: 'Сторінку не знайдено',
@@ -288,14 +289,26 @@ const account_center = {
     no_third_party_apps: 'Немає авторизованих сторонніх додатків.',
     third_party_apps_load_failed: 'Не вдалося завантажити сторонні додатки. Спробуйте ще раз.',
     granted_at: 'Авторизовано {{date}}',
+    no_active_device_authorizations: 'Немає активних авторизацій на пристроях',
+    organizations: 'Організації:',
+    show_more: 'Показати ще {{count}}',
+    show_less: 'Згорнути',
+    revoke_access: 'Відкликати доступ',
+    revoke_access_title: 'Відкликати доступ?',
+    revoke_access_label: 'Відкликати доступ застосунку {{app}} до організації {{organization}}',
+    revoke_access_description:
+      'Застосунок {{app}} втратить доступ до організації {{organization}} на всіх пристроях. Ваше членство й дозволи на доступ до особистого облікового запису та інших організацій не зміняться.',
+    revoke_all: 'Відкликати весь доступ',
+    revoke_all_title: 'Відкликати весь доступ?',
+    revoke_all_description:
+      'Ви відкличете всі права доступу, які надали застосунку {{app}}. Щоб відновити доступ, потрібно повторно авторизувати застосунок.',
+    token_warning:
+      'Раніше видані токени доступу можуть залишатися дійсними до закінчення терміну дії.',
     dynamic_app: 'Динамічний додаток',
     client_id: 'Ідентифікатор клієнта: {{clientId}}',
-    revoke_grant: 'Видалити',
-    revoke_grant_title: 'Видалити доступ стороннього додатку',
-    revoke_grant_description:
-      'Це відкличе доступ, наданий цьому додатку. Раніше видані токени доступу можуть залишатися дійсними до завершення строку їхньої дії. Ви впевнені, що хочете продовжити?',
     revoke_grant_failed: 'Не вдалося відкликати деякі дозволи. Будь ласка, спробуйте ще раз.',
   },
 };
 
 export default Object.freeze(account_center);
+/* eslint-enable max-lines */

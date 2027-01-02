@@ -1,6 +1,13 @@
-import { type RouteObject } from 'react-router-dom';
-import { safeLazy } from 'react-safe-lazy';
+import { FormCardsSkeleton } from '@/components/FormCard/Skeleton';
+import { createLazyComponent } from '@/components/LazyComponent';
+import PageWrapper from '@/pages/Mfa/PageWrapper';
 
-const Mfa = safeLazy(async () => import('@/pages/Mfa'));
+import type { ConsoleRoute } from '../types';
 
-export const mfa: RouteObject = { path: 'mfa', element: <Mfa /> };
+const Mfa = createLazyComponent(
+  <PageWrapper>
+    <FormCardsSkeleton fieldCounts={[1, 1]} />
+  </PageWrapper>
+)(async () => import('@/pages/Mfa'));
+
+export const mfa: ConsoleRoute = { path: 'mfa', preload: Mfa.preload, element: <Mfa /> };

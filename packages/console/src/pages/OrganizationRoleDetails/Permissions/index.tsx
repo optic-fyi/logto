@@ -1,4 +1,4 @@
-import { type Scope, type OrganizationScope } from '@logto/schemas';
+import { RoleType, type Scope, type OrganizationScope } from '@logto/schemas';
 import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
@@ -22,7 +22,6 @@ import useSearchParametersWatcher from '@/hooks/use-search-parameters-watcher';
 import { type OrganizationRoleDetailsOutletContext } from '../types';
 
 import ResourceName from './ResourceName';
-import styles from './index.module.scss';
 import useOrganizationRoleScopes from './use-organization-role-scopes';
 
 type OrganizationRoleScope = OrganizationScope | Scope;
@@ -34,7 +33,7 @@ function Permissions() {
     access: { isReadOnly },
   } = useCurrentTenantScopes();
   const {
-    organizationRole: { id: organizationRoleId },
+    organizationRole: { id: organizationRoleId, type: organizationRoleType },
   } = useOutletContext<OrganizationRoleDetailsOutletContext>();
 
   const organizationRolePath = `api/organization-roles/${organizationRoleId}`;
@@ -137,7 +136,11 @@ function Permissions() {
             render: (scope) => (
               <ActionsButton
                 fieldName="organization_role_details.permissions.name_column"
-                deleteConfirmation="organization_role_details.permissions.remove_confirmation"
+                deleteConfirmation={
+                  organizationRoleType === RoleType.MachineToMachine
+                    ? 'organization_role_details.permissions.m2m_remove_confirmation'
+                    : 'organization_role_details.permissions.remove_confirmation'
+                }
                 textOverrides={{
                   delete: 'organization_role_details.permissions.remove_permission',
                   deleteConfirmation: 'general.remove',
@@ -150,8 +153,8 @@ function Permissions() {
             ),
           },
         ]}
-        filter={
-          <div className={styles.filter}>
+        toolbar={{
+          start: (
             <Search
               isClearable={Boolean(keyword)}
               placeholder={t('organization_template.permissions.search_placeholder')}
@@ -165,19 +168,18 @@ function Permissions() {
                 updateSearchParameters({ keyword: '' });
               }}
             />
-            {!isReadOnly && (
-              <Button
-                title="organization_role_details.permissions.assign_permissions"
-                className={styles.assignButton}
-                type="primary"
-                icon={<Plus />}
-                onClick={() => {
-                  setIsAssignScopesModalOpen(true);
-                }}
-              />
-            )}
-          </div>
-        }
+          ),
+          end: !isReadOnly && (
+            <Button
+              title="organization_role_details.permissions.assign_permissions"
+              type="primary"
+              icon={<Plus />}
+              onClick={() => {
+                setIsAssignScopesModalOpen(true);
+              }}
+            />
+          ),
+        }}
         placeholder={<EmptyDataPlaceholder />}
         isLoading={isLoading}
         errorMessage={error?.body?.message ?? error?.message}

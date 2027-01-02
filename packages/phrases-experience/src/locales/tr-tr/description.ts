@@ -61,6 +61,8 @@ const description = {
     'Daha fazla güvenlik için lütfen aşağıdaki hesap ayrıntılarını tamamlayın.',
   create_your_account: 'Hesabını oluştur',
   sign_in_to_your_account: 'Hesabına giriş yap',
+  last_used: 'Son kullanılan',
+  last_sign_in_method: 'Son giriş yöntemi: {{method}}',
   device_activation: 'Cihaz etkinleştirme',
   device_activation_description:
     'Cihazınızda gösterilen kodu girin. Eşleştiğinden emin olun ve bu cihazda oturum açmaya devam edin.',
@@ -150,7 +152,6 @@ const description = {
   consented: 'Onay verildi',
   consent_required: 'Onay gerekli',
   new_permissions_requested: 'Yeni istenen izinler',
-  already_approved_permissions: 'Zaten onaylanmış izinler',
   search_organizations: 'Organizasyonlarda ara',
   select_an_organization: 'Bir organizasyon seçin',
   no_organizations_found: 'Organizasyon bulunamadı',

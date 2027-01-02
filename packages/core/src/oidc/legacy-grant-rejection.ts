@@ -5,22 +5,20 @@
  * resource scopes a user could not use at that moment (no role yet, or a role only in an
  * unselected organization) into `Grant.rejected`. `oidc-provider` counts rejected scopes as
  * already decided, so they never reopen consent and are subtracted from every token for the
- * Grant's whole lifetime (up to 180 days).
+ * Grant's whole lifetime (180 days by default, up to 365 days with `grantTtlInDays`).
  *
  * The helpers here only read and mutate the in-memory Grant and never query the database. Remove
- * this module together with its call sites (the interaction policy, the consent GET and POST
- * routes, and `consent()`) 180 days after incremental organization consent launches, once every
+ * this module together with its call sites (the interaction policy, the consent GET route,
+ * and `consent()`) 365 days after incremental organization consent launches, once every
  * Grant created before the launch has expired.
  */
-import { deduplicate } from '@silverhand/essentials';
+import { splitScope } from '@logto/shared';
 import { type Provider } from 'oidc-provider';
 
 type Grant = InstanceType<Provider['Grant']>;
 
 /** Resource scope names keyed by resource indicator. */
 export type ResourceScopeRecord = Record<string, string[]>;
-
-const splitScope = (scope?: string): string[] => scope?.split(' ').filter(Boolean) ?? [];
 
 const pickRejectedResourceScopes = (
   grant: Pick<Grant, 'rejected'>,
@@ -64,8 +62,7 @@ export const getHealableLegacyRejectedResourceScopes = (
 };
 
 /**
- * The rejected scopes this authorization requests again, for the consent routes to treat as
- * missing. The routes apply their own role and application configuration filters afterwards.
+ * The rejected scopes this authorization requests again, for the consent page to show as missing.
  */
 export const getLegacyRejectedResourceScopesForRequest = (
   grant: Pick<Grant, 'rejected'>,
@@ -78,18 +75,6 @@ export const getLegacyRejectedResourceScopesForRequest = (
     requested.has(scope)
   );
 };
-
-/** Merge two resource scope records without mutating either. */
-export const mergeResourceScopeRecords = (
-  first: Readonly<ResourceScopeRecord>,
-  second: Readonly<ResourceScopeRecord>
-): ResourceScopeRecord =>
-  Object.fromEntries(
-    deduplicate([...Object.keys(first), ...Object.keys(second)]).map((indicator) => [
-      indicator,
-      deduplicate([...(first[indicator] ?? []), ...(second[indicator] ?? [])]),
-    ])
-  );
 
 /**
  * Remove the scopes this consent grants from `Grant.rejected`, which would otherwise subtract them

@@ -1,3 +1,4 @@
+/* init_order = 1 */
 create type sign_in_mode as enum ('SignIn', 'Register', 'SignInAndRegister');
 create type agree_to_terms_policy as enum ('Automatic', 'ManualRegistrationOnly', 'Manual');
 
@@ -13,6 +14,7 @@ create table sign_in_experiences (
   privacy_policy_url varchar(2048),
   /** The policy that determines how users agree to the terms of use and privacy policy. */
   agree_to_terms_policy agree_to_terms_policy not null default 'Automatic',
+  append_ui_locales_to_terms_urls boolean not null default false,
   sign_in jsonb /* @use SignIn */ not null,
   sign_up jsonb /* @use SignUp */ not null,
   social_sign_in jsonb /* @use SocialSignIn */ not null default '{}'::jsonb,
@@ -27,6 +29,7 @@ create table sign_in_experiences (
   mfa jsonb /* @use Mfa */ not null default '{}'::jsonb,
   adaptive_mfa jsonb /* @use AdaptiveMfa */ not null default '{}'::jsonb,
   trusted_device jsonb /* @use TrustedDevicePolicy */ not null default '{}'::jsonb,
+  show_last_sign_in_method boolean not null default false,
   single_sign_on_enabled boolean not null default false,
   /** Whether to expose SSO connector branding in the public sign-in experience before an email domain matches. */
   sso_branding_before_email_match boolean not null default true,

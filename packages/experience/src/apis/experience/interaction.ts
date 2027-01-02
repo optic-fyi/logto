@@ -2,8 +2,12 @@ import {
   type InteractionEvent,
   type IdentificationApiPayload,
   type PublicUserInfo,
+  type SignInMethodHint,
   type UpdateProfileApiPayload,
 } from '@logto/schemas';
+import { type Nullable } from '@silverhand/essentials';
+
+import { saveLastSignInMethod } from '@/utils/last-sign-in-method';
 
 import api from '../api';
 
@@ -24,8 +28,17 @@ export const initInteraction = async (interactionEvent: InteractionEvent, captch
 export const identifyUser = async (payload: IdentificationApiPayload = {}) =>
   api.post(experienceApiRoutes.identification, { json: payload });
 
-export const submitInteraction = async () =>
-  api.post(experienceApiRoutes.submit).json<SubmitInteractionResponse>();
+export const submitInteraction = async () => {
+  const response = await api
+    .post(experienceApiRoutes.submit)
+    .json<SubmitInteractionResponse & { signInMethod?: Nullable<SignInMethodHint> }>();
+
+  if (response.signInMethod !== undefined) {
+    saveLastSignInMethod(response.signInMethod);
+  }
+
+  return response;
+};
 
 export const setTrustedDeviceOptInDecision = async (trusted: boolean) => {
   await api.post(`${experienceApiRoutes.profile}/trusted-device`, {

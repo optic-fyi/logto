@@ -15,6 +15,7 @@ import TextLink from '@/ds-components/TextLink';
 import useAvailableDomains from '@/hooks/use-available-domains';
 import useDocumentationUrl from '@/hooks/use-documentation-url';
 import type { ConnectorFormType } from '@/types/connector';
+import { isEmailSyncSwitch } from '@/utils/connector-form';
 import { applyDomain } from '@/utils/url';
 import { jsonValidator } from '@/utils/validator';
 
@@ -103,7 +104,13 @@ function ConfigForm({
         </FormField>
       )}
       {formItems ? (
-        <ConfigFormFields formItems={formItems} />
+        <ConfigFormFields
+          // BasicForm already renders the social email sync switch. Filter it only here
+          // so the config parser still receives every field when saving.
+          formItems={formItems.filter(
+            (item) => connectorType !== ConnectorType.Social || !isEmailSyncSwitch(item)
+          )}
+        />
       ) : (
         <FormField title="connectors.guide.config">
           <Controller

@@ -268,12 +268,22 @@ const account_center = {
     no_third_party_apps: '沒有已授權的第三方應用程式。',
     third_party_apps_load_failed: '無法載入第三方應用程式。請再試一次。',
     granted_at: '授權於 {{date}}',
+    no_active_device_authorizations: '已無有效的裝置授權',
+    organizations: '已授權組織：',
+    show_more: '另有 {{count}} 個組織',
+    show_less: '收合組織',
+    revoke_access: '撤銷授權',
+    revoke_access_title: '撤銷授權？',
+    revoke_access_label: '撤銷 {{app}} 對 {{organization}} 的存取權',
+    revoke_access_description:
+      '將撤銷 {{app}} 在所有裝置上存取 {{organization}} 的權限。你的組織成員資格、個人授權及其他組織的授權不變。',
+    revoke_all: '撤銷全部授權',
+    revoke_all_title: '撤銷全部授權？',
+    revoke_all_description:
+      '將撤銷你授予 {{app}} 的所有存取權限。如需恢復存取權限，你必須重新授權。',
+    token_warning: '先前核發的存取權杖在到期前可能仍然有效。',
     dynamic_app: '動態應用',
     client_id: '客戶端 ID：{{clientId}}',
-    revoke_grant: '移除',
-    revoke_grant_title: '移除第三方應用程式存取權限',
-    revoke_grant_description:
-      '這將撤銷授予該應用程式的存取權限。先前已簽發的存取權杖可能在過期前仍然有效。確定要繼續嗎？',
     revoke_grant_failed: '部分授權撤銷失敗，請重試。',
   },
 };

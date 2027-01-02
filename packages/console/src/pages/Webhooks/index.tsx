@@ -77,7 +77,7 @@ function Webhooks() {
             size="large"
             title="webhooks.create"
             onClick={() => {
-              navigate({ pathname: createWebhookPathname, search });
+              void navigate({ pathname: createWebhookPathname, search });
             }}
           />
         )}
@@ -106,7 +106,7 @@ function Webhooks() {
           {
             title: <DynamicT forKey="webhooks.table.events" />,
             dataIndex: 'events',
-            colSpan: 7,
+            colSpan: 6,
             render: ({ event, events }) => {
               const eventArray = conditional(events.length > 0 && events) ?? [event];
               return eventArray.join(' / ');
@@ -129,7 +129,7 @@ function Webhooks() {
           {
             title: <DynamicT forKey="webhooks.table.requests" />,
             dataIndex: 'Requests',
-            colSpan: 2,
+            colSpan: 3,
             render: ({ enabled, executionStats: { requestCount } }) => {
               return (
                 <div className={styles.requests}>
@@ -140,7 +140,7 @@ function Webhooks() {
           },
         ]}
         rowClickHandler={({ id }) => {
-          navigate(buildDetailsPathname(id));
+          void navigate(buildDetailsPathname(id));
         }}
         placeholder={
           <TablePlaceholder
@@ -156,7 +156,7 @@ function Webhooks() {
                   size="large"
                   icon={<Plus />}
                   onClick={() => {
-                    navigate({ pathname: createWebhookPathname, search });
+                    void navigate({ pathname: createWebhookPathname, search });
                   }}
                 />
               )
@@ -179,11 +179,11 @@ function Webhooks() {
             if (createdHook) {
               void mutate();
               toast.success(t('webhooks.webhook_created', { name: createdHook.name }));
-              navigate(buildDetailsPathname(createdHook.id), { replace: true });
+              void navigate(buildDetailsPathname(createdHook.id), { replace: true });
               return;
             }
 
-            navigate({ pathname: webhooksPathname, search });
+            void navigate({ pathname: webhooksPathname, search });
           }}
         />
       )}

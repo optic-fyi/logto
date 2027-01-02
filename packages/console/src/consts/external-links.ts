@@ -53,6 +53,7 @@ export const organizationJit = Object.freeze({
 });
 export const integrateLogto = '/integrate-logto';
 export const applicationDataStructure = '/integrate-logto/application-data-structure';
+export const applicationGrantTtl = '/integrate-logto/application-data-structure#grant-ttl';
 export const thirdPartyApp =
   '/integrate-logto/third-party-applications/oidc-oauth-third-party-applications';
 /** The page is not published yet, it ships together with the dynamic app (CIMD) feature. */
@@ -95,7 +96,8 @@ export const secureWebhooks = '/developers/webhooks/secure-webhooks';
 export const auditLogs = '/developers/audit-logs';
 export const logtoCloud = '/logto-cloud';
 export const logtoCloudTenantSettings = '/logto-cloud/tenant-settings';
-export const logtoCloudDevTenantDataRetention = '/logto-cloud/dev-tenant-data-retention';
+export const logtoCloudDevTenantDataRetention =
+  '/logto-cloud/dev-tenant-data-retention#companion-development-tenant';
 export const customDomain = '/logto-cloud/custom-domain#use-custom-domain';
 export const customDomainFeatureLink = '/logto-cloud/custom-domain';
 export const retrieveTokenStorage = '/secret-vault/federated-token-set#token-retrieval';

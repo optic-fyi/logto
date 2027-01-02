@@ -12,6 +12,7 @@ import ExternalLinkIcon from '@/assets/icons/external-link.svg?react';
 import SocialDark from '@/assets/icons/social-dark.svg?react';
 import Social from '@/assets/icons/social.svg?react';
 import ApplicationCreation from '@/components/ApplicationCreation';
+import DemoAppEntry from '@/components/DemoAppEntry';
 import { type SelectedGuide } from '@/components/Guide/GuideCard';
 import GuideCardGroup from '@/components/Guide/GuideCardGroup';
 import { useApiGuideMetadata, useAppGuideMetadata } from '@/components/Guide/hooks';
@@ -20,7 +21,7 @@ import { ConnectorsTabs, convertToProductionThresholdDays } from '@/consts';
 import { isCloud } from '@/consts/env';
 import { AppDataContext } from '@/contexts/AppDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
-import { LinkButton } from '@/ds-components/Button';
+import Button, { LinkButton } from '@/ds-components/Button';
 import Card from '@/ds-components/Card';
 import Spacer from '@/ds-components/Spacer';
 import Tag from '@/ds-components/Tag';
@@ -94,7 +95,7 @@ function GetStarted() {
   const onAppCreationCompleted = useCallback(
     (newApp?: Application) => {
       if (newApp && selectedGuide) {
-        navigate(`/applications/${newApp.id}/guide/${selectedGuide.id}`, { replace: true });
+        void navigate(`/applications/${newApp.id}/guide/${selectedGuide.id}`, { replace: true });
         return;
       }
       setShowCreateAppForm(false);
@@ -111,7 +112,9 @@ function GetStarted() {
   const onCloseCreateApiForm = useCallback(
     (newResource?: Resource) => {
       if (newResource && selectedGuide) {
-        navigate(`/api-resources/${newResource.id}/guide/${selectedGuide.id}`, { replace: true });
+        void navigate(`/api-resources/${newResource.id}/guide/${selectedGuide.id}`, {
+          replace: true,
+        });
         return;
       }
       setShowCreateApiForm(false);
@@ -233,11 +236,19 @@ function GetStarted() {
               title="get_started.customize.continue_customizing"
               href="/sign-in-experience"
             />
-            <LinkButton
-              title="get_started.customize.try_now"
-              href={new URL('/demo-app', tenantEndpoint).href}
-              targetBlank="noopener"
-            />
+            <DemoAppEntry>
+              {(isDemoDisabled) =>
+                isDemoDisabled ? (
+                  <Button disabled title="get_started.customize.try_now" />
+                ) : (
+                  <LinkButton
+                    title="get_started.customize.try_now"
+                    href={new URL('/demo-app', tenantEndpoint).href}
+                    targetBlank="noopener"
+                  />
+                )
+              }
+            </DemoAppEntry>
           </div>
         </div>
         <div className={styles.borderBox}>

@@ -1,9 +1,9 @@
 const tenants = {
-  title: '設置',
+  title: '設定',
   description: '高效管理租戶設定並自訂您的網域。',
   oss_description: '請在此變更帳戶設定並管理您的個人資料，以確保帳戶安全。',
   tabs: {
-    settings: '設置',
+    settings: '設定',
     members: '成員',
     domains: '網域',
     oidc_configs: 'OIDC 設定',
@@ -12,13 +12,21 @@ const tenants = {
     license: '授權',
   },
   messaging: {
-    title: '訊息服務',
+    title: '訊息服務餘額',
+    sms_today: '今日簡訊費用',
+    last_top_up: '最近一次儲值',
+    edit_limit: '編輯限額',
+    ready: '就緒',
+    paused: '每日限額為 $0，已暫停傳送簡訊。',
+    limit_reached: '已達簡訊每日限額。',
+    limit_too_low: '每日限額低於一則簡訊的單價（{{price}}）。請將限額設為至少 {{minimum}}。',
+    reset: '每天 {{time}} 重設',
+    available_today: '今日可用 {{amount}}',
+    balance_only: '消費金額不能超過可用餘額。',
     balance: '錢包餘額',
     balance_description: '用於內建簡訊服務的預付額度。付費購買的額度不會到期。',
     top_up: '儲值',
     amount: '儲值額度（USD）',
-    platform_fee: '平台服務費',
-    total: '稅前總額',
     checkout: '繼續付款',
     amount_error: '請輸入 {{min}} 至 {{max}} 之間的金額，最多保留兩位小數。',
     checkout_pending: '付款可能仍在處理中。付款確認後，您的餘額便會更新。',
@@ -30,11 +38,21 @@ const tenants = {
     spent_today: '今日已消費：{{amount}}',
     limit_error: '請輸入非負金額，最多保留兩位小數。',
     countries: '允許傳送簡訊的國家',
-    countries_description: '簡訊只能傳送至所選國家。按每則已受理的訊息收費，未送達的訊息不予退款。',
+    countries_description:
+      '簡訊只能傳送至所選國家。簡訊依服務商受理的則數計費，費用包含 Twilio Verify 驗證費和電信業者的傳送費，均按成本收取。如果驗證碼未通過驗證，Twilio Verify 驗證費將會退還。電信業者的傳送費不予退還。',
     country: '國家或地區',
     rate: '單價（USD）',
     unsupported: '不支援',
-    search_countries: '搜尋國家或地區',
+    view_pricing: '查看支援的國家和地區及價格',
+    pricing: '簡訊涵蓋範圍和價格',
+    pricing_description:
+      'Pro 和 Enterprise 方案可使用簡訊服務。簡訊依服務商受理的則數計費，費用包含 Twilio Verify 驗證費和電信業者的傳送費，均按成本收取。如果驗證碼未通過驗證，Twilio Verify 驗證費將會退還。設定後需啟用目的地。',
+    minimum_top_up: '最低儲值金額為 {{minimum}}。',
+    search_countries: '搜尋國家、地區或電話區碼',
+    enabled_count: '已啟用 {{total}} 個',
+    enabled_count_unsaved: '已啟用 {{total}} 個（未儲存）',
+    no_matching_country: '沒有符合的國家或地區',
+    no_longer_supported: '已不再支援 {{country}}，請移除後再儲存。',
     no_countries: '傳送簡訊前，請至少啟用一個國家。',
     empty_balance: '您的錢包餘額為零。請儲值以傳送簡訊。',
     low_balance: '您的餘額低於 $5。請儲值以避免簡訊傳送中斷。',
@@ -139,7 +157,7 @@ const tenants = {
     tenant_mfa_setup_action: '設定 MFA',
     enterprise_sso: '企業 SSO',
     enterprise_sso_description:
-      '僅限付費方案。聯繫我們啟用企業 SSO，讓所有成員可以使用您組織的身分提供者登入 Logto Cloud 控制台。',
+      '僅限付費方案。聯絡我們啟用企業 SSO，讓所有成員可以使用您組織的身分提供者登入 Logto Cloud 控制台。',
   },
   full_env_tag: {
     development: '開發',
@@ -149,6 +167,28 @@ const tenants = {
     tag: '僅檢視',
     notification: '您對此租戶只有檢視權限。如需變更，請聯絡租戶管理員。',
     hidden: '對檢視者隱藏',
+  },
+  linked_tenant: {
+    development: '關聯開發租戶',
+    production: '關聯生產租戶',
+    not_linked: '未關聯',
+    unlinked_dev_description:
+      '在 Pro 或 Enterprise 租戶的「設定」中，將此租戶設為「關聯開發租戶」。關聯後，你可以指定最多 10 位測試使用者不受 90 天清理規則限制。',
+    placeholder: '選擇開發租戶',
+    description: '關聯開發租戶中最多可保留 10 位測試使用者，不受 90 天清理規則限制。',
+    dev_description: '此租戶已關聯生產租戶，最多可保留 10 位測試使用者，不受 90 天清理規則限制。',
+    free_description: '關聯開發租戶需要 Pro 或 Enterprise 方案。',
+    link: '關聯租戶',
+    unlink: '解除關聯',
+    no_tenants: '目前沒有可選的租戶。你只能關聯你擔任管理員且尚未關聯的開發租戶。',
+    unlink_title: '解除 {{devTenant}} 與 {{tenant}} 的關聯？',
+    unlink_warning:
+      'Logto Cloud 將在下次例行清理時刪除 {{tenant}} 中建立已超過 90 天的所有使用者帳號。',
+    convert:
+      '{{devTenant}} 是 {{tenant}} 的關聯開發租戶。轉換成功後，系統會自動解除關聯，{{devTenant}} 中的所有使用者都會保留。',
+    cancel: '降級至免費方案後，系統會立即解除與開發租戶的關聯。',
+    delete_dev: '刪除此租戶會自動解除與 {{tenant}} 的關聯。',
+    delete_production: '刪除此租戶會自動解除與開發租戶的關聯。',
   },
   deletion_card: {
     title: '刪除',
@@ -175,33 +215,35 @@ const tenants = {
     create_button: '建立租戶',
     tenant_name_placeholder: '我的租戶',
     tenant_created: '租戶建立成功。',
-    invitation_failed: '某些邀請發送失敗。請稍後在設置 -> 成員中再試。',
+    invitation_failed: '某些邀請發送失敗。請稍後在設定 -> 成員中再試。',
     tenant_type_description: '這一點在建立後無法更改。',
     tenant_id_invalid: '租戶 ID 只能包含小寫字母、數字和連字符，且不能超過 {{max}} 個字元。',
     tenant_id_placeholder: '你的租戶 ID',
     tenant_id_tip: '自訂租戶 ID。如果留空，Logto 將產生預設 ID。租戶 ID 在建立後無法更改。',
   },
   dev_tenant_migration: {
-    title: '您現在可以通過創建新的 "開發租戶" 免費試用我們的專業功能！',
+    title: '您現在可以通過建立新的 "開發租戶" 免費試用我們的專業功能！',
     affect_title: '這對您有什麼影響？',
     hint_1:
       '我們正將舊的<strong>環境標籤</strong>替換為兩種新的租戶類型：<strong>“開發</strong>”和<strong>“產品</strong>”。',
     hint_2:
-      '為確保無縫過渡和不間斷的功能，所有早期創建的租戶將提升為<strong>產品</strong>租戶類型，並附上先前的訂閱。',
-    hint_3: '別擔心，您的其他設置將保持不變。',
+      '為確保無縫過渡和不間斷的功能，所有早期建立的租戶將提升為<strong>產品</strong>租戶類型，並附上先前的訂閱。',
+    hint_3: '別擔心，您的其他設定將保持不變。',
     about_tenant_type: '關於租戶類型',
   },
   delete_modal: {
     title: '刪除租戶',
     description_line1:
       '您確定要刪除您的租戶 "<span>{{name}}</span>" 以及環境標籤 "<span>{{tag}}</span>" 嗎？此操作無法撤銷，並將導致永久刪除所有資料和租戶資訊。',
+    messaging_credits:
+      '您的訊息服務餘額還有 {{balance}} USD。刪除租戶後，您將無法在控制台中使用餘額或查看發票。餘額不會自動退還，如需退款，請在刪除前<supportLink>聯絡支援團隊</supportLink>。請先<invoiceLink>儲存發票</invoiceLink>。',
     description_line2:
-      '在刪除租戶之前，也許我們可以幫助您。 <span><a>透過電子郵件與我們聯繫</a></span>',
+      '在刪除租戶之前，也許我們可以幫助您。 <span><a>透過電子郵件與我們聯絡</a></span>',
     description_line3: '如果確定要繼續，請輸入租戶名稱 "<span>{{name}}</span>" 以確認。',
     delete_button: '永久刪除',
     cannot_delete_title: '無法刪除此租戶',
     cannot_delete_description:
-      '抱歉，您現在無法刪除此租戶。請確保您處於免費方案並已支付所有未結賬單。',
+      '抱歉，您現在無法刪除此租戶。請確保您處於免費方案並已支付所有未結帳單。',
   },
   leave_tenant_modal: {
     description: '您確定要離開此租戶？',
@@ -210,8 +252,8 @@ const tenants = {
   tenant_landing_page: {
     title: '您尚未建立租戶',
     description:
-      '要開始使用 Logto 配置您的項目，請創建一個新租戶。如果您需要登出或刪除您的帳戶，只需點擊右上角的頭像按鈕。',
-    create_tenant_button: '創建租戶',
+      '要開始使用 Logto 配置您的項目，請建立一個新租戶。如果您需要登出或刪除您的帳戶，只需點選右上角的頭像按鈕。',
+    create_tenant_button: '建立租戶',
   },
   status: {
     mau_exceeded: '超過 MAU 限制',
@@ -220,15 +262,15 @@ const tenants = {
     overdue: '逾期',
   },
   tenant_suspended_page: {
-    title: '租戶暫停。聯繫我們以恢復存取。',
+    title: '租戶暫停。聯絡我們以恢復存取。',
     description_1:
       '很抱歉通知您，由於不當使用，包括超過 MAU 限制、逾期付款或其他未經授權的操作，您的租戶帳戶已被暫時停用。',
     description_2:
       '如果您需要進一步的說明、有任何疑慮或希望恢復全部功能並解鎖您的租戶，請立即聯絡我們。',
   },
   production_tenant_notification: {
-    text: '你正在一個開發租戶中免費測試。創建一個產品租戶來上線。',
-    action: '創建租戶',
+    text: '你正在一個開發租戶中免費測試。建立一個產品租戶來上線。',
+    action: '建立租戶',
   },
 };
 

@@ -191,39 +191,29 @@ const user_details = {
     description:
       'Verwende Logto als Identitätsanbieter, um Drittanbieter-Apps zu autorisieren. Zeige die Apps an und verwalte sie, denen dieser Benutzer Zugriff gewährt hat.',
     field_name: 'Autorisierte Drittanbieter-Apps',
-    multiple_authorized: 'Dieser Benutzer hat mehrere Drittanbieter-Apps und -Dienste autorisiert.',
     not_authorized: 'Dieser Benutzer hat noch keine Drittanbieter-Apps oder -Dienste autorisiert.',
-    name_column: 'Name',
-    app_id_column: 'App-ID',
     access_created_at_column: 'Zugriff erstellt am',
     no_active_device_authorizations: 'Keine aktiven Geräteautorisierungen',
-    revoke_access_title: 'Zugriff widerrufen?',
-    revoke_access_description:
-      'Dadurch wird der Zugriff der App auf das Konto dieses Benutzers auf allen Geräten widerrufen. Der Benutzer muss die App erneut autorisieren, um den Zugriff wiederherzustellen. Bereits ausgestellte Zugriffstokens können bis zu ihrem Ablauf gültig bleiben.',
     organizations: 'Organisationen:',
     show_more: '{{count}} weitere anzeigen',
     show_less: 'Weniger anzeigen',
     revoke_organization_access: 'Zugriff widerrufen',
     revoke_organization_access_title: 'Zugriff von {{app}} auf {{organization}} widerrufen?',
     revoke_organization_access_description:
-      'Damit wird nur die Freigabe von {{user}} für den Zugriff von {{app}} auf {{organization}} widerrufen. Mitgliedschaft und andere Freigaben bleiben unverändert.',
+      'Damit wird nur der Zugriff auf {{organization}} widerrufen, den dieser Benutzer {{app}} gewährt hat. Die Mitgliedschaft des Benutzers und andere Freigaben bleiben unverändert.',
     revoke_all: 'Alle Zugriffe widerrufen',
     revoke_all_title: 'Alle Zugriffe für {{app}} widerrufen?',
     revoke_all_description:
-      '{{app}} verliert auf allen Geräten den Zugriff auf das Konto von {{user}}. Alle Organisationsfreigaben für diese App werden gelöscht. {{user}} muss die App erneut autorisieren.',
-    revoke_organizations_description:
-      'Alle gespeicherten Organisationsfreigaben von {{user}} für {{app}} werden gelöscht: {{organizations}}.',
+      'Dadurch werden alle Zugriffsrechte widerrufen, die dieser Benutzer {{app}} gewährt hat. Um den Zugriff wiederherzustellen, muss der Benutzer die App erneut autorisieren.',
     token_warning: 'Bereits ausgestellte Zugriffstoken können bis zum Ablauf gültig bleiben.',
     revoke_organization_access_failed:
       'Der Zugriff von {{app}} auf {{organization}} konnte nicht widerrufen werden. Bitte versuche es später erneut.',
-    clear_failed:
-      'Organisationsfreigaben konnten nicht gelöscht werden. Keine Gerätezugriffe wurden widerrufen.',
+    revoke_all_failed:
+      'Nicht alle Zugriffsrechte von {{app}} konnten widerrufen werden. Bitte versuche es später erneut.',
     grants_failed:
       '{{count}} Gerätefreigabe für {{app}} konnte nicht widerrufen werden. Bitte versuche es später erneut.',
     grants_failed_other:
       '{{count}} Gerätefreigaben für {{app}} konnten nicht widerrufen werden. Bitte versuche es später erneut.',
-    cleanup_failed:
-      'Eine Freigabe für {{app}} wurde widerrufen, aber die Sitzungsdaten wurden nur teilweise bereinigt.',
   },
   connections: {
     title: 'Verbindung',

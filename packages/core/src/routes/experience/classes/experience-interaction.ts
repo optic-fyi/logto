@@ -25,16 +25,25 @@ import {
   type PreRegisterEvent,
   type RequestedAuthenticationContext,
   type SignInExperience,
+  type SignInMethodHint,
   type SubjectProofConnector,
   requestedAuthenticationContextGuard,
   VerificationType,
   type User,
 } from '@logto/schemas';
 import { maskEmail, maskPhone } from '@logto/shared';
-import { conditional, pick, removeUndefinedKeys, trySafe } from '@silverhand/essentials';
+import {
+  conditional,
+  type Nullable,
+  pick,
+  removeUndefinedKeys,
+  trySafe,
+} from '@silverhand/essentials';
 import { z } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
+import { updateInteractionResult } from '#src/libraries/session/interaction.js';
+import { resolveCaptchaProvider } from '#src/libraries/sign-in-experience/captcha.js';
 import { isMfaRequiredByUser } from '#src/libraries/sign-in-experience/mfa-policy.js';
 import { buildUserPasswordPayload } from '#src/libraries/user.utils.js';
 import { type LogEntry } from '#src/middleware/koa-audit-log.js';
@@ -97,7 +106,7 @@ import { UserUpdateLibrary } from './libraries/user-update-library.js';
 import { Mfa } from './mfa.js';
 import { Profile } from './profile.js';
 import { TrustedDevice } from './trusted-device.js';
-import { toUserSocialIdentityData } from './utils.js';
+import { toSignInMethodHint, toUserSocialIdentityData } from './utils.js';
 import {
   buildVerificationRecord,
   type VerificationRecord,
@@ -548,10 +557,12 @@ export default class ExperienceInteraction {
    * - id no `verificationId` is provided, directly create a new user with the current profile data.
    *
    * @throws {RequestError} with 403 if the register is not allowed by the sign-in experience settings
+   * @throws {RequestError} with 409 if the current interaction has already created an account
    * @throws {RequestError} with 404 if a `verificationId` is provided but the verification record is not found
    * @throws {RequestError} with 400 if the verification record can not be used for creating a new user or not verified
    * @throws {RequestError} with 422 if the profile data is not unique across users
    * @throws {RequestError} with 422 if any of required profile fields are missing
+   * @throws {RequestError} with 422 if the sign-up method is not enabled
    * @throws {RequestError} with 422 if the email domain is SSO only
    */
   public async createUser(verificationId?: string, log?: LogEntry) {
@@ -559,6 +570,7 @@ export default class ExperienceInteraction {
       this.interactionEvent === InteractionEvent.Register,
       new RequestError({ code: 'session.invalid_interaction_type', status: 400 })
     );
+    assertThat(!this.userId, new RequestError({ code: 'session.identity_conflict', status: 409 }));
 
     if (verificationId) {
       const verificationRecord = this.consumeForCreate(verificationId);
@@ -583,6 +595,10 @@ export default class ExperienceInteraction {
     await this.signInExperienceValidator.guardInteractionEvent(
       InteractionEvent.Register,
       this.verificationRecords.get(VerificationType.OneTimeToken)?.isVerified
+    );
+    await this.signInExperienceValidator.guardSignUpMethod(
+      this.profile.data,
+      this.verificationRecords.get(VerificationType.OneTimeToken)
     );
     await this.guardCaptcha();
     await this.profile.assertUserMandatoryProfileFulfilled({
@@ -709,7 +725,8 @@ export default class ExperienceInteraction {
     // account that was never identified.
     const user = await this.getIdentifiedUser();
 
-    const earlyDecision = this.resolveEarlyMfaGateDecision(isRequestedMfaUnmet);
+    const skipSsoMfa = await this.shouldSkipSsoMfa(user);
+    const earlyDecision = this.resolveEarlyMfaGateDecision(isRequestedMfaUnmet, skipSsoMfa);
 
     if (earlyDecision) {
       log?.append({ mfaVerificationReason: earlyDecision.reason });
@@ -726,6 +743,7 @@ export default class ExperienceInteraction {
         user,
         adaptiveMfaResult,
         isMfaRequiredByUser: isRequiredByUser,
+        skipSsoMfa,
         pursued,
         purpose: 'verification',
       }),
@@ -768,8 +786,8 @@ export default class ExperienceInteraction {
    * Whether this interaction may enroll an MFA factor.
    *
    * Registration and pure step-up always may. On sign-in, a user with no enabled factor yet may
-   * enroll (onboarding), and a verified MFA challenge, SSO identity or passkey sign-in opens
-   * enrollment. A password-only sign-in that skipped the MFA gate may not.
+   * enroll (onboarding), and a verified MFA challenge, an SSO identity that skips MFA or a passkey
+   * sign-in opens enrollment. A password-only sign-in that skipped the MFA gate may not.
    */
   public async canBindMfa() {
     return !(await this.getMfaBindingBlock());
@@ -782,8 +800,8 @@ export default class ExperienceInteraction {
    * adaptive MFA may not trigger, a trusted device may satisfy the gate, or optional MFA may be
    * skipped. In those cases a user who already has MFA factors must not bind a new one, or a
    * password-only visitor could enroll their own authenticator on the account. A user with no
-   * factor yet may still enroll (onboarding), and a verified MFA challenge, SSO identity or
-   * passkey sign-in opens enrollment.
+   * factor yet may still enroll (onboarding), and a verified MFA challenge, an SSO identity that
+   * skips MFA or a passkey sign-in opens enrollment.
    *
    * @throws {RequestError} with 403 if the user has enabled MFA factors but did not verify one
    */
@@ -978,8 +996,11 @@ export default class ExperienceInteraction {
 
     assertThat(captchaProvider, new RequestError({ code: 'session.captcha_failed', status: 422 }));
 
-    const captchaValidator = new CaptchaValidator(captchaProvider, log);
-    const isVerified = await captchaValidator.verifyCaptcha(token);
+    const captchaValidator = new CaptchaValidator(
+      await resolveCaptchaProvider(captchaProvider, this.ctx, log),
+      log
+    );
+    const isVerified = await captchaValidator.verifyCaptcha(token, this.ctx.URL.hostname);
 
     assertThat(isVerified, new RequestError({ code: 'session.captcha_failed', status: 422 }));
 
@@ -1146,13 +1167,16 @@ export default class ExperienceInteraction {
       return;
     }
 
-    const skipSocialEnrollment =
+    const skipFederatedEnrollment =
       this.#interactionEvent === InteractionEvent.SignIn
-        ? (await this.guardMfaVerificationStatus(log)) === MfaVerificationReason.SocialExempt
-        : await this.shouldSkipSocialMfa(
+        ? [MfaVerificationReason.SsoExempt, MfaVerificationReason.SocialExempt].includes(
+            await this.guardMfaVerificationStatus(log)
+          )
+        : (await this.shouldSkipSsoMfa(user)) ||
+          (await this.shouldSkipSocialMfa(
             await this.signInExperienceValidator.getMfaSettings(),
             user
-          );
+          ));
 
     // Aggregate the authentication context this sign-in or registration achieved from the proofs
     // its touchpoints recorded. The context seeds the OIDC session so the ID token carries `acr` /
@@ -1161,6 +1185,9 @@ export default class ExperienceInteraction {
     const authenticationContext = conditional(
       aggregateAuthenticationContext(this.countedAuthenticationProofs)
     );
+
+    const { showLastSignInMethod } = await this.signInExperienceValidator.getSignInExperienceData();
+    const signInMethod = showLastSignInMethod ? this.getSignInMethodHint(user) : undefined;
 
     // Revalidate the new profile data if any
     await this.profile.validateAvailability();
@@ -1195,11 +1222,7 @@ export default class ExperienceInteraction {
         : [];
     const requiresRequestedEnrollment = requestedEnrollmentFactors.length > 0;
 
-    if (
-      (!this.hasVerifiedSsoIdentity && !skipSocialEnrollment) ||
-      isRequestedMfaUnmet ||
-      requiresRequestedEnrollment
-    ) {
+    if (!skipFederatedEnrollment || isRequestedMfaUnmet || requiresRequestedEnrollment) {
       await this.mfa.assertMfaFulfilled({
         asNoSkipMandatoryPolicy: isRequestedMfaUnmet || requiresRequestedEnrollment,
         ...conditional(
@@ -1362,7 +1385,7 @@ export default class ExperienceInteraction {
       }
     );
 
-    this.ctx.body = { redirectTo };
+    this.ctx.body = removeUndefinedKeys({ redirectTo, signInMethod });
 
     this.ctx.assignReleaseOnSuccessInteractionHookResult({ userId: user.id });
 
@@ -1802,10 +1825,11 @@ export default class ExperienceInteraction {
   }
 
   private resolveEarlyMfaGateDecision(
-    isRequestedMfaUnmet: boolean
+    isRequestedMfaUnmet: boolean,
+    skipSsoMfa: boolean
   ): MfaVerificationDecision | undefined {
     return resolveUnconditionalExemption({
-      hasVerifiedSsoIdentity: this.hasVerifiedSsoIdentity,
+      skipSsoMfa,
       hasVerifiedSignInPasskey: this.hasVerifiedSignInPasskey,
       requestedAcr: {
         isRequestedMfaUnmet,
@@ -1819,6 +1843,7 @@ export default class ExperienceInteraction {
     user,
     adaptiveMfaResult,
     isMfaRequiredByUser,
+    skipSsoMfa,
     pursued,
     purpose,
   }: {
@@ -1826,6 +1851,7 @@ export default class ExperienceInteraction {
     user: User;
     adaptiveMfaResult?: AdaptiveMfaResult;
     isMfaRequiredByUser: boolean;
+    skipSsoMfa: boolean;
     pursued?: { acr: LogtoAcr; decision?: StepUpEligibility };
     purpose: MfaVerificationSnapshot['purpose'];
   }): MfaVerificationSnapshot {
@@ -1837,7 +1863,7 @@ export default class ExperienceInteraction {
       userFactors: mfaValidator.availableUserMfaVerificationTypes,
       userMfaConfig: parseUserMfaConfig(user.logtoConfig),
       isMfaRequiredByUser,
-      hasVerifiedSsoIdentity: this.hasVerifiedSsoIdentity,
+      skipSsoMfa,
       hasVerifiedSignInPasskey: this.hasVerifiedSignInPasskey,
       hasVerifiedMfaRecord: mfaValidator.isMfaVerified(this.verificationRecordsArray),
       isTrustedDeviceVerified: false,
@@ -1856,7 +1882,7 @@ export default class ExperienceInteraction {
    * The factors a sign-in must verify before it may enroll another MFA factor, or `undefined`
    * when enrollment is allowed.
    *
-   * Mirrors {@link guardMfaVerificationStatus}: a verified SSO identity or sign-in passkey
+   * Mirrors {@link guardMfaVerificationStatus}: an SSO identity that skips MFA or a sign-in passkey
    * satisfies the gate, and a requested `mfa` only accepts a factor pairable with the proven first
    * factor that the eligibility can also deliver. Enrollment is the only way forward only when a
    * first factor is proven and nothing can pair with it; without one, the enabled factors still
@@ -1874,7 +1900,9 @@ export default class ExperienceInteraction {
     // exemption can answer for it.
     const user = await this.getIdentifiedUser();
 
-    if (this.resolveEarlyMfaGateDecision(isRequestedMfaUnmet)) {
+    const skipSsoMfa = await this.shouldSkipSsoMfa(user);
+
+    if (this.resolveEarlyMfaGateDecision(isRequestedMfaUnmet, skipSsoMfa)) {
       return;
     }
 
@@ -1884,6 +1912,7 @@ export default class ExperienceInteraction {
         mfaSettings,
         user,
         isMfaRequiredByUser: false,
+        skipSsoMfa,
         pursued,
         purpose: 'binding',
       })
@@ -2308,15 +2337,63 @@ export default class ExperienceInteraction {
     );
   }
 
-  private get hasVerifiedSsoIdentity() {
-    const ssoVerificationRecord = this.verificationRecords.get(VerificationType.EnterpriseSso);
+  private getSignInMethodHint(user: User): Nullable<SignInMethodHint> {
+    const proof = this.authenticationProofs.proofs.find(
+      ({ role }) =>
+        role === AuthenticationProofRole.Identify || role === AuthenticationProofRole.Create
+    );
+    if (!proof) {
+      // Hosted username/password registration creates the user from the submitted profile
+      // without an identify or create proof.
+      if (
+        this.interactionEvent === InteractionEvent.Register &&
+        user.username &&
+        user.passwordEncrypted &&
+        user.passwordEncryptionMethod
+      ) {
+        return { type: 'identifier', identifier: SignInIdentifier.Username };
+      }
+      return null;
+    }
 
-    return Boolean(
-      ssoVerificationRecord?.isVerified &&
-        this.hasAuthenticationProof(ssoVerificationRecord.id, [
+    const record = this.verificationRecordsArray.find(({ id }) => id === proof.id);
+
+    if (record) {
+      return toSignInMethodHint(record);
+    }
+
+    // Enrollment can replace a code record. A replaced one-time token also proves
+    // email but must never be presented as a reusable email sign-in method.
+    if (
+      proof.factor === AuthenticationFactor.Email &&
+      !this.verificationRecords.has(VerificationType.OneTimeToken)
+    ) {
+      return { type: 'identifier', identifier: SignInIdentifier.Email };
+    }
+    if (proof.factor === AuthenticationFactor.Phone) {
+      return { type: 'identifier', identifier: SignInIdentifier.Phone };
+    }
+    return null;
+  }
+
+  private get hasVerifiedSsoIdentity() {
+    return Boolean(this.verifiedSsoIdentity);
+  }
+
+  private async shouldSkipSsoMfa(user: User): Promise<boolean> {
+    return (await this.verifiedSsoIdentity?.shouldSkipMfa(user, this.profile.data)) ?? false;
+  }
+
+  private get verifiedSsoIdentity() {
+    const record = this.verificationRecords.get(VerificationType.EnterpriseSso);
+
+    return conditional(
+      record?.isVerified &&
+        this.hasAuthenticationProof(record.id, [
           AuthenticationProofRole.Identify,
           AuthenticationProofRole.Create,
-        ])
+        ]) &&
+        record
     );
   }
 
@@ -2384,10 +2461,9 @@ export default class ExperienceInteraction {
    * Clean up the interaction storage.
    */
   private async cleanUp() {
-    const { provider } = this.tenant;
     // Proofs are interaction-scoped and must never be visible to a subsequent interaction.
     this.authenticationProofs.clear();
-    await provider.interactionResult(this.ctx.req, this.ctx.res, {});
+    await updateInteractionResult(this.ctx, this.tenant.provider, {});
   }
 }
 /* eslint-enable max-lines */

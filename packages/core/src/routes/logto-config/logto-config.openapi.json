@@ -165,6 +165,7 @@
                     "description": "The sample raw token payload for the JWT customizer script testing purpose."
                   },
                   "blockIssuanceOnError": {
+                    "x-logto-dev-feature": true,
                     "description": "Whether to block token issuance when the JWT customizer script fails."
                   }
                 }
@@ -215,6 +216,7 @@
                     "description": "The sample raw token payload for the JWT customizer script testing purpose."
                   },
                   "blockIssuanceOnError": {
+                    "x-logto-dev-feature": true,
                     "description": "Whether to block token issuance when the JWT customizer script fails."
                   }
                 }
@@ -554,6 +556,39 @@
         }
       }
     },
+    "/api/configs/demo-apps": {
+      "get": {
+        "summary": "Get built-in demo app settings",
+        "description": "Get the tenant setting for the sign-in experience live preview and the device flow demo. Both remain enabled for existing tenants. New production tenants default to disabled. Development and self-hosted tenants default to enabled. Converting a development tenant to production applies the production default unless an explicit setting was saved.",
+        "responses": {
+          "200": {
+            "description": "The current demo app settings."
+          }
+        }
+      },
+      "put": {
+        "summary": "Update built-in demo app settings",
+        "description": "Enable or disable the built-in demo apps for this tenant. Disabling them makes the demo pages unavailable and blocks new authorizations and token refreshes. Previously issued access tokens remain valid until they expire or are revoked.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "enabled": {
+                    "description": "Whether to allow the sign-in experience live preview and the device flow demo."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated demo app settings."
+          }
+        }
+      }
+    },
     "/api/configs/oidc-conformance": {
       "get": {
         "summary": "Get OIDC conformance configuration",
@@ -612,6 +647,10 @@
                     "addConsentPromptForOfflineAccess": {
                       "description": "Experimental. When enabled, Logto adds `consent` to the `prompt` parameter of CIMD authorization requests that include the `offline_access` scope without it, so the client can receive a refresh token. Requests with `prompt=none` are not changed. Defaults to `false`."
                     },
+                    "ignoreUnavailableUserScopes": {
+                      "description": "Dev feature. Experimental. When enabled, Logto removes user scopes that are not enabled for CIMD clients from CIMD authorization requests, instead of rejecting the request with `invalid_scope`. Defaults to `false`.",
+                      "x-logto-dev-feature": true
+                    },
                     "refreshTokenTtlInDays": {
                       "description": "The refresh token lifetime in days (1 to 180) for CIMD clients. Existing refresh tokens keep their expiration. Defaults to 14 days."
                     }
@@ -636,6 +675,10 @@
                   "addConsentPromptForOfflineAccess": {
                     "description": "Experimental. When enabled, Logto adds `consent` to the `prompt` parameter of CIMD authorization requests that include the `offline_access` scope without it, so the client can receive a refresh token. Requests with `prompt=none` are not changed. Defaults to `false`."
                   },
+                  "ignoreUnavailableUserScopes": {
+                    "description": "Dev feature. Experimental. When enabled, Logto removes user scopes that are not enabled for CIMD clients from CIMD authorization requests, instead of rejecting the request with `invalid_scope`. Defaults to `false`.",
+                    "x-logto-dev-feature": true
+                  },
                   "refreshTokenTtlInDays": {
                     "description": "The refresh token lifetime in days (1 to 180) for CIMD clients. Existing refresh tokens keep their expiration. Defaults to 14 days."
                   }
@@ -653,6 +696,10 @@
                   "properties": {
                     "addConsentPromptForOfflineAccess": {
                       "description": "Experimental. When enabled, Logto adds `consent` to the `prompt` parameter of CIMD authorization requests that include the `offline_access` scope without it, so the client can receive a refresh token. Requests with `prompt=none` are not changed. Defaults to `false`."
+                    },
+                    "ignoreUnavailableUserScopes": {
+                      "description": "Dev feature. Experimental. When enabled, Logto removes user scopes that are not enabled for CIMD clients from CIMD authorization requests, instead of rejecting the request with `invalid_scope`. Defaults to `false`.",
+                      "x-logto-dev-feature": true
                     },
                     "refreshTokenTtlInDays": {
                       "description": "The refresh token lifetime in days (1 to 180) for CIMD clients. Existing refresh tokens keep their expiration. Defaults to 14 days."

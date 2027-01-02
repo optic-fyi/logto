@@ -292,12 +292,22 @@ const account_center = {
     no_third_party_apps: 'Nenhum aplicativo de terceiros autorizado.',
     third_party_apps_load_failed: 'Falha ao carregar apps de terceiros. Tente novamente.',
     granted_at: 'Autorizado em {{date}}',
+    no_active_device_authorizations: 'Nenhuma autorização de dispositivo ativa',
+    organizations: 'Organizações:',
+    show_more: 'Mostrar mais {{count}}',
+    show_less: 'Mostrar menos',
+    revoke_access: 'Revogar acesso',
+    revoke_access_title: 'Revogar acesso?',
+    revoke_access_label: 'Revogar o acesso de {{app}} a {{organization}}',
+    revoke_access_description:
+      'O acesso de {{app}} a {{organization}} será revogado em todos os dispositivos. Seu vínculo com a organização e as permissões para sua conta pessoal e outras organizações não mudarão.',
+    revoke_all: 'Revogar todo o acesso',
+    revoke_all_title: 'Revogar todo o acesso?',
+    revoke_all_description:
+      'Todas as permissões de acesso que você concedeu a {{app}} serão revogadas. Para restaurar o acesso, você precisará autorizar o aplicativo novamente.',
+    token_warning: 'Os tokens de acesso já emitidos podem continuar válidos até expirarem.',
     dynamic_app: 'Aplicativo dinâmico',
     client_id: 'ID do cliente: {{clientId}}',
-    revoke_grant: 'Remover',
-    revoke_grant_title: 'Remover acesso do app de terceiros',
-    revoke_grant_description:
-      'Isso revogará o acesso concedido a este aplicativo. Os tokens de acesso emitidos anteriormente podem permanecer válidos até expirarem. Tem certeza de que deseja continuar?',
     revoke_grant_failed: 'Falha ao revogar algumas permissões. Tente novamente.',
   },
 };

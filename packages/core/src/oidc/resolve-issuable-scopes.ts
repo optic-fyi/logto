@@ -1,7 +1,8 @@
 import { ReservedResource } from '@logto/core-kit';
+import { splitScope } from '@logto/shared';
 import { type Provider } from 'oidc-provider';
 
-import { EnvSet } from '#src/env-set/index.js';
+import { type EnvSet } from '#src/env-set/index.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
 
@@ -23,6 +24,7 @@ type FilterIssuableScopesOptions = {
   clientId: string;
   userId: string;
   organizationId?: string;
+  grantIssuedAt?: number;
   filterIndicator: string;
   roleScopes: ReadonlyArray<{ id: string; name: string }>;
   filterOptions?: ScopeFilterOptions;
@@ -36,6 +38,7 @@ type ResolveIssuableResourceScopesOptions = {
   userId: string | undefined;
   indicator: string;
   organizationId?: string;
+  grantIssuedAt?: number;
 };
 
 type ResolveIssuableOrganizationScopesOptions = {
@@ -77,13 +80,6 @@ const filterByOrganizationConsent = async ({
 
   const { resourceScopes, organizationScopes } = consent;
 
-  // TODO @xiaoyijun: Remove once legacy NULL records are backfilled and columns become NOT NULL.
-  // Pre-backfill records already narrow to the app's enabled scopes via
-  // `filterResourceScopesForTheThirdPartyApplication`.
-  if (resourceScopes === null || organizationScopes === null) {
-    return scopeNames;
-  }
-
   const consentedScopes = new Set(
     indicator === ReservedResource.Organization
       ? organizationScopes
@@ -100,6 +96,7 @@ const filterIssuableScopes = async ({
   clientId,
   userId,
   organizationId,
+  grantIssuedAt,
   filterIndicator,
   roleScopes,
   filterOptions = {},
@@ -124,19 +121,36 @@ const filterIssuableScopes = async ({
   );
   const scopeNames = allowedScopes.map(({ name }) => name);
 
-  // DEV: Incremental organization consent
-  if (!EnvSet.values.isDevFeaturesEnabled || !organizationId) {
+  if (scopeNames.length === 0) {
     return scopeNames;
   }
 
-  return filterByOrganizationConsent({
-    queries,
-    applicationId: clientId,
+  if (organizationId) {
+    return filterByOrganizationConsent({
+      queries,
+      applicationId: clientId,
+      userId,
+      organizationId,
+      indicator: filterIndicator,
+      scopeNames,
+    });
+  }
+
+  // Compare the Grant's creation time with the first user consent record so that consenting
+  // on another device doesn't change which scopes an older session gets on refresh.
+  const consent = await queries.applications.userConsentUsers.findConsent(
+    clientId,
     userId,
-    organizationId,
-    indicator: filterIndicator,
-    scopeNames,
-  });
+    grantIssuedAt
+  );
+
+  if (!consent) {
+    return scopeNames;
+  }
+
+  // The shared Grant can include scopes approved only for an organization.
+  const consentedScopes = new Set(consent.resourceScopes[filterIndicator]);
+  return scopeNames.filter((name) => consentedScopes.has(name));
 };
 
 /** Third-party apps and CIMD clients only; first-party callers use live role scopes directly. */
@@ -148,6 +162,7 @@ export const resolveIssuableResourceScopes = async ({
   userId,
   indicator,
   organizationId,
+  grantIssuedAt,
 }: ResolveIssuableResourceScopesOptions): Promise<string[]> => {
   // `ReservedResource.Organization` is a consent-only virtual indicator; real organization tokens
   // are issued via `resolveIssuableOrganizationScopes`.
@@ -170,6 +185,7 @@ export const resolveIssuableResourceScopes = async ({
     clientId,
     userId,
     organizationId,
+    grantIssuedAt,
     filterIndicator: indicator,
     roleScopes,
     filterOptions: organizationId
@@ -205,9 +221,7 @@ export const resolveIssuableOrganizationScopes = async ({
 
   // The refresh-token grant's organization-token branch skips `grant.getResourceScopeFiltered`, and
   // the flat RT scope set can't tell an organization scope from a same-named API or OIDC scope.
-  const grantedScopes = new Set(
-    grant.getResourceScope(ReservedResource.Organization).split(' ').filter(Boolean)
-  );
+  const grantedScopes = new Set(splitScope(grant.getResourceScope(ReservedResource.Organization)));
 
   return allowedScopeNames.filter((name) => grantedScopes.has(name));
 };

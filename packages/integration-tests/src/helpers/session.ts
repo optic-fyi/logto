@@ -1,7 +1,15 @@
 import { ReservedScope, UserScope } from '@logto/core-kit';
 import { fetchTokenByRefreshToken } from '@logto/js';
-import { ApplicationType, SignInIdentifier, type GetUserSessionsResponse } from '@logto/schemas';
+import {
+  ApplicationType,
+  defaultTenantId,
+  SignInIdentifier,
+  type ApplicationUserConsentUser,
+  type CustomClientMetadata,
+  type GetUserSessionsResponse,
+} from '@logto/schemas';
 import { assert } from '@silverhand/essentials';
+import { type DatabasePool, sql } from '@silverhand/slonik';
 
 import { assignUserConsentScopes } from '#src/api/application-user-consent-scope.js';
 import { createApplication, createApplicationWithSecret } from '#src/api/application.js';
@@ -24,6 +32,7 @@ type CreateAppAndSignInOptions = {
   isThirdParty?: boolean;
   scopes?: string[];
   appType?: ApplicationType;
+  customClientMetadata?: CustomClientMetadata;
   appName?: string;
   redirectUri?: string;
 };
@@ -32,6 +41,13 @@ type UserSession = GetUserSessionsResponse['sessions'][number];
 
 export const findSessionByAppId = <T extends UserSession>(sessions: T[], appId: string) =>
   sessions.find((session) => session.payload.authorizations?.[appId]);
+
+export const findUserConsent = async (pool: DatabasePool, applicationId: string, userId: string) =>
+  pool.maybeOne<Pick<ApplicationUserConsentUser, 'resourceScopes' | 'createdAt'>>(sql`
+    select resource_scopes, created_at
+    from application_user_consent_users
+    where tenant_id = ${defaultTenantId} and application_id = ${applicationId} and user_id = ${userId}
+  `);
 
 const tokenEndpoint = `${defaultConfig.endpoint}/oidc/token`;
 
@@ -91,6 +107,7 @@ export const createAppAndSignInWithPassword = async ({
   isThirdParty = false,
   scopes = defaultScopes,
   appType = ApplicationType.SPA,
+  customClientMetadata,
   appName = generateTestName(),
   redirectUri = demoAppRedirectUri,
 }: CreateAppAndSignInOptions) => {
@@ -104,6 +121,7 @@ export const createAppAndSignInWithPassword = async ({
     },
     customClientMetadata: {
       alwaysIssueRefreshToken: true,
+      ...customClientMetadata,
     },
   });
 
@@ -142,7 +160,8 @@ export const createAppAndSignInWithPassword = async ({
     if (isThirdParty) {
       await client.processSession(redirectTo, false);
       const { redirectTo: consentRedirectTo } = await consent(client.interactionCookie);
-      await client.manualConsent(consentRedirectTo);
+      // The provider rotates the session cookie on resume. Keep it for subsequent authorizations.
+      await client.resumeAuthorization(consentRedirectTo);
     } else {
       await processSession(client, redirectTo);
     }

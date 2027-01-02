@@ -45,7 +45,9 @@ const useSendVerificationCode = (flow: UserFlow, replaceCurrentPage?: boolean) =
       interactionEvent?: ContinueFlowInteractionEvent,
       errorHandlers?: ErrorHandlers
     ) => {
-      const captchaToken = await executeCaptcha();
+      // `UserFlow.Continue` reuses the existing interaction without calling `initInteraction`,
+      // so a fresh CAPTCHA token is neither needed nor sent to the server.
+      const captchaToken = flow === UserFlow.Continue ? undefined : await executeCaptcha();
 
       const [error, result] = await asyncSendVerificationCode(
         flow,
@@ -87,7 +89,7 @@ const useSendVerificationCode = (flow: UserFlow, replaceCurrentPage?: boolean) =
         // Store the verification ID in the context so that we can use it in the next step
         setVerificationId(codeVerificationTypeMap[identifier], result.verificationId);
 
-        navigate(
+        void navigate(
           {
             pathname: `/${flow}/verification-code`,
             search: window.location.search,

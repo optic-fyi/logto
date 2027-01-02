@@ -3,7 +3,7 @@ import { type MissingResourceScopes, type Scope, missingResourceScopesGuard } fr
 import { deduplicate } from '@silverhand/essentials';
 import { type Provider, errors } from 'oidc-provider';
 
-import { EnvSet } from '#src/env-set/index.js';
+import type { EnvSet } from '#src/env-set/index.js';
 import { shouldTreatAsCimdClient } from '#src/oidc/cimd/index.js';
 import { filterResourceScopesForTheCimdClient } from '#src/oidc/cimd/resource-scopes.js';
 import {
@@ -300,27 +300,6 @@ export const filterAndParseMissingResourceScopes = async ({
           }
 
           const isThirdPartyApp = await isThirdPartyApplication(queries, applicationId);
-
-          // Registered third-party apps list every personal API scope they enable regardless of
-          // global roles; token issuance still trims by roles.
-          // DEV: Incremental organization consent
-          if (
-            EnvSet.values.isDevFeaturesEnabled &&
-            isThirdPartyApp &&
-            !organizationId &&
-            !isReservedResource(resourceIndicator)
-          ) {
-            const enabledResources =
-              await libraries.applications.getApplicationUserConsentResourceScopes(applicationId);
-            const enabledScopeNames = new Set(
-              enabledResources
-                .find(({ resource }) => resource.indicator === resourceIndicator)
-                ?.scopes.map(({ name }) => name)
-            );
-
-            return [resourceIndicator, missingScopes.filter((name) => enabledScopeNames.has(name))];
-          }
-
           const scopes = await findRoleScopes();
 
           // Filter the scopes for the third-party application.
@@ -352,29 +331,21 @@ export const filterAndParseMissingResourceScopes = async ({
 };
 
 /**
- * Validate and persist user-consented organizations for an interaction consent submission.
+ * Validate the organizations selected in an interaction consent submission: the user must belong
+ * to each of them, and a CIMD client accepts at most one.
  *
- * Validates organization membership, enforces the single-organization rule for CIMD clients,
- * and populates newly inserted registered-app consent rows from the app's currently enabled
- * org-level scopes rather than this round's role-trimmed scopes, since `insert` uses
- * `on conflict do nothing` and never updates an existing row.
+ * Registered third-party apps save their organization consent in `submitThirdPartyConsent`, and
+ * the CIMD consent is grant-keyed, written by `consent()` after `grant.save()`.
  */
-export const saveUserConsentOrganizations = async ({
-  queries,
+export const validateConsentOrganizations = async ({
   libraries: {
-    applications: {
-      validateUserConsentOrganizationMembership,
-      getApplicationEnabledOrganizationConsentScopes,
-    },
+    applications: { validateUserConsentOrganizationMembership },
   },
-  applicationId,
   userId,
   organizationIds,
   treatAsCimdClient,
 }: {
-  queries: Queries;
   libraries: Libraries;
-  applicationId: string;
   userId: string;
   organizationIds: string[] | undefined;
   treatAsCimdClient: boolean;
@@ -393,20 +364,4 @@ export const saveUserConsentOrganizations = async ({
 
   // Assert that user is a member of all organizations
   await validateUserConsentOrganizationMembership(userId, organizationIds);
-
-  /** The CIMD counterpart is grant-keyed — `consent()` writes it after `grant.save()`. */
-  if (!treatAsCimdClient) {
-    const { resourceScopes, organizationScopes } =
-      await getApplicationEnabledOrganizationConsentScopes(applicationId);
-
-    await queries.applications.userConsentOrganizations.insert(
-      ...organizationIds.map((organizationId) => ({
-        applicationId,
-        userId,
-        organizationId,
-        resourceScopes,
-        organizationScopes,
-      }))
-    );
-  }
 };

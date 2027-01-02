@@ -5,7 +5,7 @@ import { z } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
 import { assignInteractionResults } from '#src/libraries/session/index.js';
-import { verifySsoOnlyEmailIdentifier } from '#src/libraries/verification-helpers/single-sign-on-guard.js';
+import { verifySsoOnlyEmailIdentifier } from '#src/libraries/verification-helpers/single-sign-on.guard.js';
 import koaAuditLog from '#src/middleware/koa-audit-log.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import type { WithInteractionDetailsContext } from '#src/middleware/koa-interaction-details.js';
@@ -321,7 +321,7 @@ export default function interactionRoutes<T extends AnonymousRouter>(
   router.post(
     `${interactionPrefix}/submit`,
     koaGuard({
-      status: [200, 204, 400, 401, 403, 404, 422],
+      status: [200, 204, 400, 401, 403, 404, 422, 500],
       response: z
         .object({
           redirectTo: z.string(),

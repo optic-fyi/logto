@@ -21,6 +21,7 @@ import CardTitle from '@/ds-components/CardTitle';
 import Search from '@/ds-components/Search';
 import Table from '@/ds-components/Table';
 import TablePlaceholder from '@/ds-components/Table/TablePlaceholder';
+import Tag from '@/ds-components/Tag';
 import type { RequestError } from '@/hooks/use-api';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import useSearchParametersWatcher from '@/hooks/use-search-parameters-watcher';
@@ -32,6 +33,8 @@ import { getUserTitle, getUserSubtitle } from '@/utils/user';
 import CreateForm from './components/CreateForm';
 import DevTenantDataRetentionNotice from './components/DevTenantDataRetentionNotice';
 import SuspendedTag from './components/SuspendedTag';
+import styles from './index.module.scss';
+import useDevRetainedUsers, { retainedUserLimit } from './use-dev-retained-users';
 
 const pageSize = defaultPageSize;
 const usersPathname = '/users';
@@ -53,13 +56,15 @@ function Users() {
     ...conditional(keyword && { search: formatSearchKeyword(keyword) }),
   });
 
-  const { data, error, mutate } = useSWR<[User[], number], RequestError>(url);
-  const isLoading = !data && !error;
+  const { data, error: usersError, mutate } = useSWR<[User[], number], RequestError>(url);
+  const retention = useDevRetainedUsers();
+  const error: RequestError | undefined = usersError ?? retention.error;
+  const isLoading = (!data && !usersError) || retention.isLoading;
   const { navigate, match } = useTenantPathname();
   const {
     access: { isReadOnly },
   } = useCurrentTenantScopes();
-  const [users, totalCount] = data ?? [];
+  const [users, totalCount] = retention.error ? [] : (data ?? []);
   const isCreating = match(createUserPathname);
 
   return (
@@ -78,7 +83,7 @@ function Users() {
             size="large"
             title="users.create"
             onClick={() => {
-              navigate({
+              void navigate({
                 pathname: createUserPathname,
                 search,
               });
@@ -107,7 +112,14 @@ function Users() {
                   subtitle={getUserSubtitle(user)}
                   icon={<UserAvatar size="large" user={user} />}
                   to={buildDetailsPathname(id)}
-                  suffix={conditional(isSuspended && <SuspendedTag />)}
+                  suffix={
+                    <>
+                      {isSuspended && <SuspendedTag />}
+                      {retention.userIds?.includes(id) && (
+                        <Tag>{t('users.retention.retained')}</Tag>
+                      )}
+                    </>
+                  }
                 />
               );
             },
@@ -139,19 +151,29 @@ function Users() {
             render: ({ lastSignInAt }) => <LocaleDate>{lastSignInAt}</LocaleDate>,
           },
         ]}
-        filter={
-          <Search
-            placeholder={t('users.search')}
-            defaultValue={keyword}
-            isClearable={Boolean(keyword)}
-            onSearch={(keyword) => {
-              updateSearchParameters({ keyword, page: 1 });
-            }}
-            onClearSearch={() => {
-              updateSearchParameters({ keyword: '', page: 1 });
-            }}
-          />
-        }
+        toolbar={{
+          start: (
+            <Search
+              placeholder={t('users.search')}
+              defaultValue={keyword}
+              isClearable={Boolean(keyword)}
+              onSearch={(keyword) => {
+                updateSearchParameters({ keyword, page: 1 });
+              }}
+              onClearSearch={() => {
+                updateSearchParameters({ keyword: '', page: 1 });
+              }}
+            />
+          ),
+          end: !isLoading && !error && retention.userIds && (
+            <span className={styles.retainedCount}>
+              {t('users.retention.counter', {
+                total: retention.userIds.length,
+                limit: retainedUserLimit,
+              })}
+            </span>
+          ),
+        }}
         placeholder={
           keyword ? (
             <EmptyDataPlaceholder />
@@ -169,7 +191,7 @@ function Users() {
                     size="large"
                     icon={<Plus />}
                     onClick={() => {
-                      navigate({
+                      void navigate({
                         pathname: createUserPathname,
                         search,
                       });
@@ -181,7 +203,7 @@ function Users() {
           )
         }
         rowClickHandler={({ id }) => {
-          navigate(buildDetailsPathname(id));
+          void navigate(buildDetailsPathname(id));
         }}
         pagination={{
           page,
@@ -191,12 +213,19 @@ function Users() {
             updateSearchParameters({ page });
           },
         }}
-        onRetry={async () => mutate(undefined, true)}
+        onRetry={() => {
+          if (usersError) {
+            void mutate(undefined, true);
+          }
+          if (retention.error) {
+            void retention.retry();
+          }
+        }}
       />
       {isCreating && !isReadOnly && (
         <CreateForm
           onClose={() => {
-            navigate({
+            void navigate({
               pathname: usersPathname,
               search,
             });

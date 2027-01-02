@@ -1,11 +1,16 @@
+import { ReservedPlanId } from '@logto/schemas';
 import { diff } from 'deep-object-diff';
-import { useMemo } from 'react';
+import { useContext, useMemo } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { type LogtoSkuResponse } from '@/cloud/types/router';
 import SkuName from '@/components/SkuName';
+import { isCloud } from '@/consts/env';
 import { comingSoonSkuQuotaKeys, hiddenQuotaDiffUsageKeys } from '@/consts/plan-quotas';
+import { TenantsContext } from '@/contexts/TenantsProvider';
+import InlineNotification from '@/ds-components/InlineNotification';
 import { type LogtoSkuQuota, type LogtoSkuQuotaEntries } from '@/types/skus';
+import { formatMicroUsd } from '@/utils/messaging';
 
 import PlanQuotaDiffCard from './PlanQuotaDiffCard';
 import styles from './index.module.scss';
@@ -13,6 +18,7 @@ import styles from './index.module.scss';
 type Props = {
   readonly currentSku: LogtoSkuResponse;
   readonly targetSku: LogtoSkuResponse;
+  readonly balanceMicroUsd?: number;
 };
 
 /**
@@ -30,8 +36,9 @@ const excludeHiddenUsages = (quotaDiff: Partial<LogtoSkuQuota>): Partial<LogtoSk
   );
 };
 
-function DowngradeConfirmModalContent({ currentSku, targetSku }: Props) {
+function DowngradeConfirmModalContent({ currentSku, targetSku, balanceMicroUsd }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
+  const { currentTenant } = useContext(TenantsContext);
 
   const currentSkuQuotaDiff = useMemo(
     () => excludeHiddenUsages(diff(targetSku.quota, currentSku.quota)),
@@ -55,6 +62,21 @@ function DowngradeConfirmModalContent({ currentSku, targetSku }: Props) {
           {t('subscription.downgrade_modal.description')}
         </Trans>
       </div>
+      {isCloud && targetSku.id === ReservedPlanId.Free && currentTenant?.linkedTenant && (
+        <InlineNotification severity="alert">
+          {t('tenants.linked_tenant.cancel')}{' '}
+          {t('tenants.linked_tenant.unlink_warning', {
+            tenant: currentTenant.linkedTenant.name ?? currentTenant.linkedTenant.id,
+          })}
+        </InlineNotification>
+      )}
+      {balanceMicroUsd !== undefined && balanceMicroUsd > 0 && (
+        <InlineNotification>
+          {t('subscription.downgrade_modal.messaging_credits', {
+            balance: formatMicroUsd(balanceMicroUsd),
+          })}
+        </InlineNotification>
+      )}
       <div className={styles.content}>
         <PlanQuotaDiffCard skuId={currentSku.id} skuQuotaDiff={currentSkuQuotaDiff} />
         <PlanQuotaDiffCard

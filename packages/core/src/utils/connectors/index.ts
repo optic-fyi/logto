@@ -14,6 +14,7 @@ import {
   ServiceConnector,
   type EmailConnector,
   type GetUsageFunction,
+  type ManagedSmsConnector,
   type SmsConnector,
 } from '@logto/connector-kit';
 import type { ConnectorFactoryResponse, ConnectorResponse } from '@logto/schemas';
@@ -27,7 +28,7 @@ import { type LogtoConnector } from './types.js';
 
 const isPasswordlessLogtoConnector = (
   connector: LogtoConnector
-): connector is LogtoConnector<EmailConnector | SmsConnector> =>
+): connector is LogtoConnector<EmailConnector | SmsConnector | ManagedSmsConnector> =>
   connector.type !== ConnectorType.Social;
 
 const isDemoConnector = (connectorId: string) => demoConnectorIds.includes(connectorId);
@@ -92,6 +93,13 @@ export const transpileLogtoConnector = async (
     // Hide demo connector config
     config: isDemo ? {} : config,
     ...usagePayload,
+    // Managed SMS verification
+    ...conditional(
+      EnvSet.values.isDevFeaturesEnabled && {
+        managedVerificationLimits:
+          'managedVerification' in connector ? connector.managedVerification.limits : null,
+      }
+    ),
   };
 };
 

@@ -3,31 +3,29 @@ import { useContext, useEffect, useMemo } from 'react';
 import useSWR from 'swr';
 
 import { useCloudApi } from '@/cloud/hooks/use-cloud-api';
+import { useHostedSmsAvailability } from '@/cloud/hooks/use-messaging';
 import { type TenantUsageAddOnSkus, type SubscriptionPeriodicUsage } from '@/cloud/types/router';
+import { FormCardsSkeleton } from '@/components/FormCard/Skeleton';
 import PageMeta from '@/components/PageMeta';
 import { isCloud } from '@/consts/env';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import useAvailableRegions from '@/hooks/use-available-regions';
-import { pickupFeaturedLogtoSkus } from '@/utils/subscription';
 
-import Skeleton from '../components/Skeleton';
+import { MessagingCredits } from '../Messaging';
 
 import ConsoleEmbeddedPricing from './ConsoleEmbeddedPricing';
 import CurrentPlan from './CurrentPlan';
-import SwitchPlanActionBar from './SwitchPlanActionBar';
 import styles from './index.module.scss';
 
 function Subscription() {
   const cloudApi = useCloudApi();
-  const { logtoSkus, currentSku, onCurrentSubscriptionUpdated } =
-    useContext(SubscriptionDataContext);
+  const { isEnabled } = useHostedSmsAvailability();
+  const { onCurrentSubscriptionUpdated } = useContext(SubscriptionDataContext);
 
   const { currentTenant, currentTenantId, updateTenant } = useContext(TenantsContext);
 
   const regions = useAvailableRegions();
-
-  const reservedSkus = pickupFeaturedLogtoSkus(logtoSkus);
 
   const { data: periodicUsage, error: periodicUsageError } = useSWR<
     SubscriptionPeriodicUsage,
@@ -79,31 +77,19 @@ function Subscription() {
   }, [currentTenantId, periodicUsage, updateTenant]);
 
   if (isLoading) {
-    return <Skeleton />;
+    return <FormCardsSkeleton fieldCounts={[1, 1]} />;
   }
 
   return (
     <div className={styles.container}>
       <PageMeta titleKey={['tenants.tabs.subscription', 'tenants.title']} />
-      <CurrentPlan periodicUsage={periodicUsage} usageAddOnSkus={usageAddOnSkus} />
-      {/* Hide pricing table for private regions */}
-      {!isPrivateRegionTenant && (
-        <>
-          <ConsoleEmbeddedPricing />
-          <SwitchPlanActionBar
-            currentSkuId={currentSku.id}
-            logtoSkus={reservedSkus}
-            onSubscriptionUpdated={async () => {
-              /**
-               * The upcoming billing info is calculated based on the current subscription usage,
-               * and the usage is based on the current subscription plan,
-               * need to manually trigger the usage update while the subscription plan is changed.
-               */
-              onCurrentSubscriptionUpdated();
-            }}
-          />
-        </>
-      )}
+      <CurrentPlan
+        periodicUsage={periodicUsage}
+        usageAddOnSkus={usageAddOnSkus}
+        isComparisonVisible={!isPrivateRegionTenant}
+      />
+      {isEnabled && <MessagingCredits key={currentTenantId} />}
+      {!isPrivateRegionTenant && <ConsoleEmbeddedPricing />}
     </div>
   );
 }

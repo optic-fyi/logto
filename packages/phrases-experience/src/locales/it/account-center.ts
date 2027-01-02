@@ -293,12 +293,22 @@ const account_center = {
     no_third_party_apps: 'Nessuna applicazione di terze parti autorizzata.',
     third_party_apps_load_failed: 'Impossibile caricare le app di terze parti. Riprova.',
     granted_at: 'Autorizzato {{date}}',
+    no_active_device_authorizations: 'Nessuna autorizzazione attiva sui dispositivi',
+    organizations: 'Organizzazioni:',
+    show_more: 'Mostra altri {{count}}',
+    show_less: 'Mostra meno',
+    revoke_access: 'Revoca accesso',
+    revoke_access_title: 'Revocare l’accesso?',
+    revoke_access_label: 'Revoca l’accesso di {{app}} a {{organization}}',
+    revoke_access_description:
+      '{{app}} perderà l’accesso a {{organization}} su tutti i dispositivi. La tua appartenenza e le autorizzazioni per il tuo account personale o altre organizzazioni non cambieranno.',
+    revoke_all: 'Revoca tutti gli accessi',
+    revoke_all_title: 'Revocare tutti gli accessi?',
+    revoke_all_description:
+      'Verranno revocate tutte le autorizzazioni di accesso che hai concesso a {{app}}. Per ripristinare l’accesso dovrai autorizzare di nuovo l’app.',
+    token_warning: 'I token di accesso già emessi potrebbero restare validi fino alla scadenza.',
     dynamic_app: 'App dinamica',
     client_id: 'ID client: {{clientId}}',
-    revoke_grant: 'Rimuovi',
-    revoke_grant_title: 'Rimuovi accesso app di terze parti',
-    revoke_grant_description:
-      "Questo revocherà l'accesso concesso a questa applicazione. I token di accesso già emessi potrebbero restare validi fino alla loro scadenza. Sei sicuro di voler continuare?",
     revoke_grant_failed: 'Revoca di alcune autorizzazioni non riuscita. Riprova.',
   },
 };

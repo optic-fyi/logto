@@ -55,6 +55,8 @@ beforeAll(() => {
       tryCount: 0,
       ...data,
       createdAt: Date.now(),
+      connectorId: null,
+      verificationReference: null,
     };
   });
 });
@@ -69,7 +71,7 @@ describe('createPasscode', () => {
     const passcode = await createPasscode('jti', TemplateType.SignIn, {
       phone,
     });
-    expect(new RegExp(`^\\d{${passcodeLength}}$`).test(passcode.code)).toBeTruthy();
+    expect(new RegExp(`^\\d{${passcodeLength}}$`).test(passcode.code ?? '')).toBeTruthy();
     expect(passcode.phone).toEqual(phone);
   });
 
@@ -78,7 +80,7 @@ describe('createPasscode', () => {
     const passcode = await createPasscode('jti', TemplateType.SignIn, {
       email,
     });
-    expect(new RegExp(`^\\d{${passcodeLength}}$`).test(passcode.code)).toBeTruthy();
+    expect(new RegExp(`^\\d{${passcodeLength}}$`).test(passcode.code ?? '')).toBeTruthy();
     expect(passcode.email).toEqual(email);
   });
 
@@ -87,7 +89,7 @@ describe('createPasscode', () => {
     const passcode = await createPasscode(undefined, TemplateType.Generic, {
       phone,
     });
-    expect(new RegExp(`^\\d{${passcodeLength}}$`).test(passcode.code)).toBeTruthy();
+    expect(new RegExp(`^\\d{${passcodeLength}}$`).test(passcode.code ?? '')).toBeTruthy();
     expect(passcode.phone).toEqual(phone);
   });
 
@@ -96,8 +98,20 @@ describe('createPasscode', () => {
     const passcode = await createPasscode(undefined, TemplateType.Generic, {
       email,
     });
-    expect(new RegExp(`^\\d{${passcodeLength}}$`).test(passcode.code)).toBeTruthy();
+    expect(new RegExp(`^\\d{${passcodeLength}}$`).test(passcode.code ?? '')).toBeTruthy();
     expect(passcode.email).toEqual(email);
+  });
+
+  it('should store a null code when the code is skipped', async () => {
+    const phone = '13000000000';
+    const passcode = await createPasscode(
+      'jti',
+      TemplateType.ForgotPassword,
+      { phone },
+      { skipCode: true }
+    );
+    expect(passcode.code).toBeNull();
+    expect(passcode.phone).toEqual(phone);
   });
 
   it('should remove unconsumed passcode from the same device before sending a new one', async () => {
@@ -157,6 +171,8 @@ describe('sendPasscode', () => {
       consumed: false,
       tryCount: 0,
       createdAt: Date.now(),
+      connectorId: null,
+      verificationReference: null,
     };
     await expect(sendPasscode(passcode)).rejects.toThrowError(
       new RequestError('verification_code.phone_email_empty')
@@ -193,6 +209,8 @@ describe('sendPasscode', () => {
       consumed: false,
       tryCount: 0,
       createdAt: Date.now(),
+      connectorId: null,
+      verificationReference: null,
     };
     await sendPasscode(passcode, { locale: 'en' });
     expect(sendMessage).toHaveBeenCalledWith({
@@ -235,6 +253,8 @@ describe('sendPasscode', () => {
       consumed: false,
       tryCount: 0,
       createdAt: Date.now(),
+      connectorId: null,
+      verificationReference: null,
     };
     await sendPasscode(passcode, { locale: 'en', ip: '192.168.1.100' });
     expect(sendMessage).toHaveBeenCalledWith({

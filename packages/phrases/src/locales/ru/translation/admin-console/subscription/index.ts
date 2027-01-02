@@ -3,6 +3,12 @@ import quota_table from './quota-table.js';
 import usage from './usage.js';
 
 const subscription = {
+  comparison: {
+    monthly_pricing: 'Цены за месяц',
+    free: 'Бесплатно',
+    pro: 'Pro',
+    enterprise: 'Предприятие',
+  },
   free_plan: 'Бесплатный план',
   free_plan_description: 'Для побочных проектов и начальных испытаний Logto. Без кредитной карты.',
   pro_plan: 'Про план',
@@ -57,6 +63,8 @@ const subscription = {
     how_to_reconsider: 'Что мы могли бы сделать, чтобы вы передумали?',
   },
   downgrade_modal: {
+    messaging_credits:
+      'Остаток средств на сообщения ({{balance}}) не сгорает. Вы сможете снова использовать его при возврате на Pro. Автоматического возврата средств нет. Чтобы запросить возврат, обратитесь в поддержку.',
     title: 'Вы действительно хотите понизить уровень?',
     description:
       'Если вы выберете переключиться на <targetName/>, обратите внимание, что у вас больше не будет доступа к квотам и функциям, которые были ранее в <currentName/>.',

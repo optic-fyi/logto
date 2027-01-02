@@ -111,7 +111,6 @@ const makeCimdTable = <T>(rows: T[]) => ({
 });
 
 export type SetupConsentRouteOptions = {
-  isDevFeaturesEnabled?: boolean;
   app?: Application;
   cimdClientId?: string;
   interactionParams?: Record<string, unknown>;
@@ -132,21 +131,15 @@ const noopAsync = async () => {
 export const createConsentRouteTestSetup =
   (routes: typeof consentRoutes) =>
   ({
-    isDevFeaturesEnabled = true,
     app = thirdPartyApp,
     cimdClientId,
     interactionParams = {},
     promptDetails = {},
-    userOrganizations = [
-      { id: orgA.id, name: orgA.name },
-      { id: orgB.id, name: orgB.name },
-    ],
+    userOrganizations = [orgA, orgB].map(({ id, name }) => ({ id, name })),
     consentRows = {},
     memberOrgIds = userOrganizations.map(({ id }) => id),
     grantRejectedResources,
   }: SetupConsentRouteOptions = {}) => {
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', isDevFeaturesEnabled);
-
     const clientId = cimdClientId ?? app.id;
     const defaultScope = `${ReservedScope.OpenId} ${ReservedScope.OfflineAccess} ${UserScope.Organizations} ${orgReadScope.name} ${orgWriteScope.name} ${orgApiReadScope.name} ${orgApiWriteScope.name}`;
     const interactionDetails = {
@@ -241,13 +234,6 @@ export const createConsentRouteTestSetup =
             { resource: apiResource, scopes: [orgApiReadScope, orgApiWriteScope] },
             { resource: extraApiResource, scopes: [extraBillingScope] },
           ]),
-          getApplicationEnabledOrganizationConsentScopes: jest.fn().mockResolvedValue({
-            organizationScopes: [orgReadScope.name, orgWriteScope.name],
-            resourceScopes: {
-              [apiResource.indicator]: [orgApiReadScope.name, orgApiWriteScope.name],
-              [extraApiResource.indicator]: [extraBillingScope.name],
-            },
-          }),
           validateUserConsentOrganizationMembership: jest.fn(noopAsync),
         },
       }
@@ -263,10 +249,9 @@ export const createConsentRouteTestSetup =
         relations: { users: orgUsers, usersRoles: orgUsersRoles },
         scopes: orgScopes,
       },
-      applications: { userConsentOrganizations },
+      applications: { userConsentOrganizations, userConsentUsers },
     } = tenant.queries;
     jest.spyOn(orgScopes, 'findAll').mockResolvedValue([2, [orgReadScope, orgWriteScope]]);
-    jest.spyOn(userConsentOrganizations, 'getEntities').mockImplementation(async () => [1, [orgA]]);
 
     const spies = {
       findGrant,
@@ -306,6 +291,10 @@ export const createConsentRouteTestSetup =
       upsertConsentedScopes: jest
         .spyOn(userConsentOrganizations, 'upsertConsentedScopes')
         .mockResolvedValue(),
+      findUserConsent: jest.spyOn(userConsentUsers, 'findConsent').mockResolvedValue(null),
+      upsertUserConsentedScopes: jest
+        .spyOn(userConsentUsers, 'upsertConsentedScopes')
+        .mockResolvedValue(),
       insertConsentOrganizations: jest
         .spyOn(userConsentOrganizations, 'insert')
         .mockResolvedValue(emptyQueryResult),
@@ -320,5 +309,5 @@ export const createConsentRouteTestSetup =
     routes(router, tenant);
     koaApp.use(router.routes()).use(router.allowedMethods());
 
-    return { requester: request(koaApp.callback()), spies };
+    return { requester: request(koaApp.callback()), spies, libraries: tenant.libraries };
   };

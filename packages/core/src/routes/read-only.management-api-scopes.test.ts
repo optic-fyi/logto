@@ -46,7 +46,7 @@ const { All } = PredefinedScope;
 const expectedRouteScopes: Readonly<
   Record<string, ManagementApiScope | PredefinedScope.All | undefined>
 > = {
-  // Applications, SAML applications & CIMD (14 GETs + 30 all-only writes)
+  // Applications, SAML applications & CIMD (14 GETs + 31 all-only writes)
   'GET /applications': ReadApplications,
   'POST /applications': All,
   'GET /applications/:id': ReadApplications,
@@ -76,6 +76,7 @@ const expectedRouteScopes: Readonly<
   'POST /applications/:id/secrets': All,
   'DELETE /applications/:id/secrets/:name': All,
   'PATCH /applications/:id/secrets/:name': All,
+  'DELETE /applications/:id/users/:userId/consent': All,
   'GET /applications/:id/users/:userId/consent-organizations': ReadApplications,
   'PUT /applications/:id/users/:userId/consent-organizations': All,
   'POST /applications/:id/users/:userId/consent-organizations': All,
@@ -144,7 +145,7 @@ const expectedRouteScopes: Readonly<
   'PATCH /sso-connectors/:id/signing-keys/:keyId': All,
   'DELETE /sso-connectors/:id/signing-keys/:keyId': All,
 
-  // Tenant settings (20 GETs + 29 all-only writes)
+  // Tenant settings (21 GETs + 30 all-only writes)
   'GET /captcha-provider': ReadTenantSettings,
   'PUT /captcha-provider': All,
   'DELETE /captcha-provider': All,
@@ -176,6 +177,8 @@ const expectedRouteScopes: Readonly<
   'DELETE /configs/actions/:actionType': All,
   'GET /configs/cimd': ReadTenantSettings,
   'PATCH /configs/cimd': All,
+  'GET /configs/demo-apps': ReadTenantSettings,
+  'PUT /configs/demo-apps': All,
   'GET /configs/id-token': ReadTenantSettings,
   'PUT /configs/id-token': All,
   'GET /configs/oidc-conformance': ReadTenantSettings,

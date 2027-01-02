@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Locale catalog mirrors the complete Account Center phrase schema. */
 const account_center = {
   home: {
     title: 'Stránka nenalezena',
@@ -287,14 +288,25 @@ const account_center = {
     third_party_apps_load_failed:
       'Nepodařilo se načíst aplikace třetích stran. Zkuste to prosím znovu.',
     granted_at: 'Autorizováno {{date}}',
+    no_active_device_authorizations: 'Žádná aktivní oprávnění zařízení',
+    organizations: 'Organizace:',
+    show_more: 'Zobrazit další ({{count}})',
+    show_less: 'Zobrazit méně',
+    revoke_access: 'Zrušit přístup',
+    revoke_access_title: 'Zrušit přístup?',
+    revoke_access_label: 'Zrušit přístup aplikace {{app}} k organizaci {{organization}}',
+    revoke_access_description:
+      'Aplikace {{app}} ztratí přístup k organizaci {{organization}} na všech zařízeních. Vaše členství a oprávnění k osobnímu účtu a dalším organizacím se nezmění.',
+    revoke_all: 'Zrušit veškerý přístup',
+    revoke_all_title: 'Zrušit veškerý přístup?',
+    revoke_all_description:
+      'Tím zrušíte veškerá přístupová oprávnění, která jste aplikaci {{app}} udělili. Pro obnovení přístupu musíte aplikaci znovu autorizovat.',
+    token_warning: 'Dříve vydané přístupové tokeny mohou zůstat platné až do vypršení platnosti.',
     dynamic_app: 'Dynamická aplikace',
     client_id: 'ID klienta: {{clientId}}',
-    revoke_grant: 'Odebrat',
-    revoke_grant_title: 'Odebrat přístup aplikace třetí strany',
-    revoke_grant_description:
-      'Tímto se zruší přístup udělený této aplikaci. Dříve vydané přístupové tokeny mohou zůstat platné až do svého vypršení. Opravdu chcete pokračovat?',
     revoke_grant_failed: 'Nepodařilo se zrušit některá oprávnění. Zkuste to prosím znovu.',
   },
 };
 
 export default Object.freeze(account_center);
+/* eslint-enable max-lines */

@@ -1,6 +1,6 @@
 import resources from '@logto/phrases';
 import { type SignInExperience } from '@logto/schemas';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import i18next from 'i18next';
 import { FormProvider, useForm } from 'react-hook-form';
 import { MemoryRouter } from 'react-router-dom';
@@ -34,6 +34,7 @@ function Editor() {
   const form = useForm({
     defaultValues: {
       ssoBrandingBeforeEmailMatch: true,
+      showLastSignInMethod: false,
       createAccountEnabled: true,
       unknownSessionRedirectUrl: '',
     },
@@ -46,17 +47,24 @@ function Editor() {
   );
 }
 
-describe('AdvancedOptions SSO branding visibility', () => {
+describe('AdvancedOptions', () => {
   beforeAll(() => {
     i18next.addResourceBundle('en', 'translation', resources.en.translation, true);
   });
 
-  it('renders the switch on by default', () => {
-    render(
-      <MemoryRouter>
-        <Editor />
-      </MemoryRouter>
-    );
+  it('lets administrators opt in to showing the last sign-in method', () => {
+    render(<Editor />, { wrapper: MemoryRouter });
+
+    const toggle = screen.getByRole<HTMLInputElement>('checkbox', {
+      name: 'Show last sign-in method',
+    });
+    expect(toggle.checked).toBe(false);
+    fireEvent.click(toggle);
+    expect(toggle.checked).toBe(true);
+  });
+
+  it('renders the SSO branding switch on by default', () => {
+    render(<Editor />, { wrapper: MemoryRouter });
 
     const toggle = screen.getByRole('checkbox', {
       name: 'Show SSO connector names and logos before email match',

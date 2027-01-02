@@ -3,6 +3,12 @@ import quota_table from './quota-table.js';
 import usage from './usage.js';
 
 const subscription = {
+  comparison: {
+    monthly_pricing: 'قیمت‌های ماهانه',
+    free: 'رایگان',
+    pro: 'حرفه‌ای',
+    enterprise: 'سازمانی',
+  },
   free_plan: 'پلن رایگان',
   free_plan_description: 'برای پروژه‌های جانبی و آزمایش اولیه Logto. بدون نیاز به کارت اعتباری.',
   pro_plan: 'پلن حرفه‌ای',
@@ -57,6 +63,8 @@ const subscription = {
     how_to_reconsider: 'چه کاری می‌توانیم انجام دهیم تا تجدیدنظر کنید؟',
   },
   downgrade_modal: {
+    messaging_credits:
+      'اعتبار پیام‌رسانی شما به مبلغ {{balance}} منقضی نمی‌شود. با ارتقای دوباره به Pro می‌توانید از آن استفاده کنید. بازپرداخت خودکار نیست. برای درخواست بازپرداخت با پشتیبانی تماس بگیرید.',
     title: 'آیا مطمئن هستید که می‌خواهید پلن را کاهش دهید؟',
     description:
       'اگر تصمیم دارید به <targetName/> تغییر دهید، توجه داشته باشید که دیگر به سهمیه و ویژگی‌هایی که قبلاً در <currentName/> داشتید دسترسی نخواهید داشت.',

@@ -4,7 +4,6 @@ import {
   ApplicationType,
   accountCenterApplicationId,
   adminConsoleApplicationId,
-  adminTenantId,
   demoAppApplicationId,
   deviceDemoAppApplicationId,
 } from '@logto/schemas';
@@ -16,6 +15,7 @@ import snakecaseKeys from 'snakecase-keys';
 
 import { EnvSet } from '#src/env-set/index.js';
 import { getTenantUrls } from '#src/env-set/utils.js';
+import { getDemoAppsConfig, isDemoAppAllowedForTenant } from '#src/libraries/demo-apps.js';
 import type Queries from '#src/tenants/Queries.js';
 
 import { appLevelAccessControlMetadataKey } from './application-access-control.js';
@@ -193,22 +193,23 @@ export default function postgresAdapter(
     return {
       upsert: reject,
       find: async (id) => {
-        if (id === demoAppApplicationId) {
-          if (envSet.tenantId === adminTenantId && !EnvSet.values.isMultiTenancy) {
+        if (id === demoAppApplicationId || id === deviceDemoAppApplicationId) {
+          if (!isDemoAppAllowedForTenant(envSet.tenantId, id)) {
             return;
           }
 
-          return buildDemoAppClientMetadata(envSet);
+          const { enabled } = await getDemoAppsConfig(envSet.tenantId, queries);
+          const metadata =
+            id === demoAppApplicationId
+              ? buildDemoAppClientMetadata(envSet)
+              : buildDeviceDemoAppClientMetadata(envSet);
+
+          // UserInfo and introspection still need the client for previously issued access tokens.
+          // Clear both lists to prevent the provider from defaulting to the authorization code flow.
+          return enabled ? metadata : { ...metadata, grant_types: [], response_types: [] };
         }
         if (id === accountCenterApplicationId) {
           return buildAccountCenterClientMetadata(envSet);
-        }
-        if (id === deviceDemoAppApplicationId) {
-          if (envSet.tenantId === adminTenantId) {
-            return;
-          }
-
-          return buildDeviceDemoAppClientMetadata(envSet);
         }
 
         /**
@@ -248,11 +249,17 @@ export default function postgresAdapter(
         payload,
         expiresAt: addSeconds(Date.now(), expiresIn).valueOf(),
       }),
-    find: async (id) => findPayloadById(modelName, id),
+    find: async (id) => {
+      const payload = await findPayloadById(modelName, id);
+      // The provider does not check `consumed` on grants, even during a refresh token exchange.
+      // Hide grants pending cleanup from every provider lookup, including `ignoreExpiration`.
+      return modelName === 'Grant' && payload?.consumed ? undefined : payload;
+    },
     findByUserCode: async (userCode) => findPayloadByUserCode(modelName, userCode),
     findByUid: async (uid) => findPayloadByUid(modelName, uid),
     consume: async (id) => {
-      if (await consumeInstanceById(modelName, id)) {
+      // Retries must still clean up tokens even if the grant was already marked or deleted.
+      if ((await consumeInstanceById(modelName, id)) || modelName === 'Grant') {
         return;
       }
 

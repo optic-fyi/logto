@@ -3,6 +3,12 @@ import quota_table from './quota-table.js';
 import usage from './usage.js';
 
 const subscription = {
+  comparison: {
+    monthly_pricing: 'Aylık fiyatlar',
+    free: 'Ücretsiz',
+    pro: 'Pro',
+    enterprise: 'Kurumsal',
+  },
   free_plan: 'Ücretsiz plan',
   free_plan_description:
     'Yan projeler ve başlangıç Logto denemeleri için. Kredi kartı gerektirmez.',
@@ -58,6 +64,8 @@ const subscription = {
     how_to_reconsider: 'Yeniden düşünmeniz için ne yapabiliriz?',
   },
   downgrade_modal: {
+    messaging_credits:
+      '{{balance}} tutarındaki mesajlaşma bakiyenizin süresi dolmaz. Pro planına tekrar geçtiğinizde bakiyenizi kullanabilirsiniz. Otomatik iade yapılmaz. İade talebi için destek ekibiyle iletişime geçin.',
     title: 'Emin misiniz, düşürmek istediğinize?',
     description:
       "Eğer <targetName/>'e geçmeyi seçerseniz, önceki <currentName/> içindeki kotalara ve özelliklere artık erişiminiz olmayacağını unutmayın.",

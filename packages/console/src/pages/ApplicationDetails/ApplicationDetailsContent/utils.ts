@@ -1,20 +1,105 @@
 import {
   ApplicationType,
   customClientMetadataDefault,
+  customClientMetadataGuard,
   type ApplicationResponse,
 } from '@logto/schemas';
 import { cond, conditional, type DeepPartial } from '@silverhand/essentials';
 
 import { isJsonObject } from '@/utils/json';
 
-// Management API retrieval of stored provider access tokens.
+const { minValue: minGrantTtlValue, maxValue: maxGrantTtlValue } =
+  customClientMetadataGuard.shape.grantTtlInDays._def.innerType;
+export const minGrantTtl = minGrantTtlValue ?? Number.NEGATIVE_INFINITY;
+export const maxGrantTtl = maxGrantTtlValue ?? Number.POSITIVE_INFINITY;
+
+const { minValue: minRefreshTokenTtlValue, maxValue: maxRefreshTokenTtlValue } =
+  customClientMetadataGuard.shape.refreshTokenTtlInDays._def.innerType;
+const minRefreshTokenTtl = minRefreshTokenTtlValue ?? Number.NEGATIVE_INFINITY;
+const maxRefreshTokenTtl = maxRefreshTokenTtlValue ?? Number.POSITIVE_INFINITY;
+
+export const isValidGrantTtl = (value: number | undefined): value is number =>
+  value !== undefined && Number.isInteger(value) && value >= minGrantTtl && value <= maxGrantTtl;
+
+const isValidRefreshTokenTtl = (value: number | undefined): value is number =>
+  value !== undefined &&
+  Number.isInteger(value) &&
+  value >= minRefreshTokenTtl &&
+  value <= maxRefreshTokenTtl;
+
+export const parseOptionalGrantTtlInput = (rawValue: unknown): number | undefined => {
+  if (rawValue === undefined || rawValue === null) {
+    return;
+  }
+
+  if (typeof rawValue === 'number') {
+    return rawValue;
+  }
+
+  if (typeof rawValue === 'string') {
+    const trimmed = rawValue.trim();
+
+    if (trimmed === '') {
+      return;
+    }
+
+    return /^-?\d+$/.test(trimmed) ? Number(trimmed) : Number.NaN;
+  }
+
+  return Number.NaN;
+};
+
+type GrantTtlNoticeKey =
+  | 'application_details.grant_ttl_greater_than_refresh_token_ttl_spa'
+  | 'application_details.grant_ttl_greater_than_refresh_token_ttl_no_rotation'
+  | 'application_details.grant_ttl_less_than_refresh_token_ttl';
+
+export const getGrantTtlNoticeKey = ({
+  applicationType,
+  grantTtlInDays,
+  refreshTokenTtlInDays,
+  rotateRefreshToken,
+}: {
+  applicationType: ApplicationType;
+  grantTtlInDays: unknown;
+  refreshTokenTtlInDays: unknown;
+  rotateRefreshToken: boolean | undefined;
+}): GrantTtlNoticeKey | undefined => {
+  const parsedGrantTtl = parseOptionalGrantTtlInput(grantTtlInDays);
+
+  if (!isValidGrantTtl(parsedGrantTtl)) {
+    return;
+  }
+
+  const effectiveRefreshTokenTtlInDays =
+    refreshTokenTtlInDays === undefined
+      ? customClientMetadataDefault.refreshTokenTtlInDays
+      : parseOptionalGrantTtlInput(refreshTokenTtlInDays);
+
+  if (!isValidRefreshTokenTtl(effectiveRefreshTokenTtlInDays)) {
+    return;
+  }
+
+  if (parsedGrantTtl < effectiveRefreshTokenTtlInDays) {
+    return 'application_details.grant_ttl_less_than_refresh_token_ttl';
+  }
+
+  if (parsedGrantTtl > effectiveRefreshTokenTtlInDays) {
+    const isRotationEnabled = rotateRefreshToken ?? customClientMetadataDefault.rotateRefreshToken;
+
+    if (!isRotationEnabled) {
+      return 'application_details.grant_ttl_greater_than_refresh_token_ttl_no_rotation';
+    }
+
+    if (applicationType === ApplicationType.SPA) {
+      return 'application_details.grant_ttl_greater_than_refresh_token_ttl_spa';
+    }
+  }
+};
+
 export const shouldShowProviderTokenAccessTab = (
-  application: Pick<ApplicationResponse, 'type' | 'isThirdParty'>,
-  isDevFeaturesEnabled: boolean
-) =>
-  isDevFeaturesEnabled &&
-  application.type === ApplicationType.MachineToMachine &&
-  !application.isThirdParty;
+  application: Pick<ApplicationResponse, 'type' | 'isThirdParty'>
+) => application.type === ApplicationType.MachineToMachine && !application.isThirdParty;
 
 type ProtectedAppMetadataType = ApplicationResponse['protectedAppMetadata'];
 

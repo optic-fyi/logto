@@ -188,39 +188,29 @@ const user_details = {
     description:
       'Use o Logto como provedor de identidade para autorizar aplicativos de terceiros. Visualize e gerencie os aplicativos aos quais este usuário concedeu acesso.',
     field_name: 'Aplicativos de terceiros autorizados',
-    multiple_authorized: 'Este usuário autorizou vários aplicativos e serviços de terceiros.',
     not_authorized: 'Este usuário ainda não autorizou nenhum aplicativo ou serviço de terceiros.',
-    name_column: 'Nome',
-    app_id_column: 'ID do aplicativo',
     access_created_at_column: 'Acesso criado em',
     no_active_device_authorizations: 'Nenhuma autorização de dispositivo ativa',
-    revoke_access_title: 'Revogar acesso?',
-    revoke_access_description:
-      'Isso revogará o acesso do aplicativo à conta deste usuário em todos os dispositivos. O usuário precisará autorizar novamente para restaurar o acesso. Os tokens de acesso emitidos anteriormente podem permanecer válidos até expirarem.',
     organizations: 'Organizações:',
     show_more: 'Mostrar mais {{count}}',
     show_less: 'Mostrar menos',
     revoke_organization_access: 'Revogar acesso',
     revoke_organization_access_title: 'Revogar o acesso de {{app}} a {{organization}}?',
     revoke_organization_access_description:
-      'Isso revoga apenas o consentimento de {{user}} para que {{app}} acesse {{organization}}. O vínculo com a organização e as outras autorizações não serão alterados.',
+      'Isso revoga apenas a permissão que este usuário concedeu a {{app}} para acessar {{organization}}. O vínculo do usuário com a organização e as outras autorizações não serão alterados.',
     revoke_all: 'Revogar todo o acesso',
     revoke_all_title: 'Revogar todo o acesso de {{app}}?',
     revoke_all_description:
-      'Isso revoga o acesso de {{app}} à conta de {{user}} em todos os dispositivos e remove todos os consentimentos de organizações para este aplicativo. {{user}} precisará autorizá-lo novamente.',
-    revoke_organizations_description:
-      'Isso remove todos os consentimentos de organizações salvos por {{user}} para {{app}}: {{organizations}}.',
+      'Isso revoga todas as permissões de acesso que este usuário concedeu a {{app}}. Para restaurar o acesso, o usuário precisará autorizar o aplicativo novamente.',
     token_warning: 'Os tokens de acesso já emitidos podem continuar válidos até expirarem.',
     revoke_organization_access_failed:
       'Não foi possível revogar o acesso de {{app}} a {{organization}}. Tente novamente mais tarde.',
-    clear_failed:
-      'Não foi possível remover os consentimentos de organizações. Nenhum acesso foi revogado nos dispositivos.',
+    revoke_all_failed:
+      'Não foi possível revogar todos os acessos de {{app}}. Tente novamente mais tarde.',
     grants_failed:
       'Não foi possível revogar {{count}} autorização de dispositivo para {{app}}. Tente novamente mais tarde.',
     grants_failed_other:
       'Não foi possível revogar {{count}} autorizações de dispositivos para {{app}}. Tente novamente mais tarde.',
-    cleanup_failed:
-      'Uma autorização de {{app}} foi revogada, mas a limpeza das sessões ficou incompleta.',
   },
   connections: {
     title: 'Conexão',

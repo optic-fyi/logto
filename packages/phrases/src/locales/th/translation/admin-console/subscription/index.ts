@@ -3,6 +3,12 @@ import quota_table from './quota-table.js';
 import usage from './usage.js';
 
 const subscription = {
+  comparison: {
+    monthly_pricing: 'ราคารายเดือน',
+    free: 'ฟรี',
+    pro: 'โปร',
+    enterprise: 'องค์กร',
+  },
   free_plan: 'แผนฟรี',
   free_plan_description: 'สำหรับโปรเจกต์ขนาดเล็กและทดลองใช้ Logto เบื้องต้น ไม่ต้องใช้บัตรเครดิต',
   pro_plan: 'แผน Pro',
@@ -56,6 +62,8 @@ const subscription = {
     how_to_reconsider: 'เราจะทำอะไรได้บ้างเพื่อให้คุณเปลี่ยนใจ?',
   },
   downgrade_modal: {
+    messaging_credits:
+      'เครดิตการส่งข้อความคงเหลือ {{balance}} ไม่มีวันหมดอายุ คุณจะใช้เครดิตได้อีกครั้งเมื่ออัปเกรดเป็น Pro ระบบจะไม่คืนเงินโดยอัตโนมัติ หากต้องการขอคืนเงิน โปรดติดต่อฝ่ายสนับสนุน',
     title: 'คุณแน่ใจหรือว่าต้องการลดระดับ?',
     description:
       'หากคุณเลือกเปลี่ยนไปใช้ <targetName/> โปรดทราบว่าคุณจะไม่สามารถเข้าถึงโควต้าและฟีเจอร์เดิมใน <currentName/> ได้อีกต่อไป',

@@ -15,6 +15,7 @@ import {
   getSignInExperience,
   updateSignInExperience,
 } from '#src/api/index.js';
+import { isDevFeaturesEnabled } from '#src/constants.js';
 import {
   clearConnectorsByTypes,
   setEmailConnector,
@@ -33,6 +34,33 @@ describe('admin console sign-in experience', () => {
     const signInExperience = await getSignInExperience();
 
     expect(signInExperience).toBeTruthy();
+  });
+
+  it.each([{}, { unknownSetting: true }])('rejects an empty effective update %j', async (json) => {
+    await expectRejects(authedAdminApi.patch('sign-in-exp', { json }), {
+      status: 422,
+      code: 'entity.invalid_input',
+    });
+  });
+
+  it('only allows updates to the localized terms setting when dev features are enabled', async () => {
+    expect(await getSignInExperience()).toHaveProperty('appendUiLocalesToTermsUrls', false);
+
+    if (isDevFeaturesEnabled) {
+      try {
+        await updateSignInExperience({ appendUiLocalesToTermsUrls: true });
+        expect(await getSignInExperience()).toHaveProperty('appendUiLocalesToTermsUrls', true);
+      } finally {
+        await updateSignInExperience({ appendUiLocalesToTermsUrls: false });
+      }
+    } else {
+      await expectRejects(updateSignInExperience({ appendUiLocalesToTermsUrls: true }), {
+        status: 422,
+        code: 'entity.invalid_input',
+      });
+    }
+
+    expect(await getSignInExperience()).toHaveProperty('appendUiLocalesToTermsUrls', false);
   });
 
   it('should update sign-in experience successfully', async () => {

@@ -1,15 +1,26 @@
-import { Navigate, type RouteObject } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
+import { createLazyComponent, lazyPanel } from '@/components/LazyComponent';
+import { TablePageSkeleton } from '@/components/PageSkeleton';
 import { UserDetailsTabs } from '@/consts/page-tabs';
+
+import type { ConsoleRoute } from '../types';
 
 const AuditLogDetails = safeLazy(async () => import('@/pages/AuditLogDetails'));
 const UserDetails = safeLazy(async () => import('@/pages/UserDetails'));
-const UserLogs = safeLazy(async () => import('@/pages/UserDetails/UserLogs'));
-const UserOrganizations = safeLazy(async () => import('@/pages/UserDetails/UserOrganizations'));
-const UserRoles = safeLazy(async () => import('@/pages/UserDetails/UserRoles'));
-const UserSettings = safeLazy(async () => import('@/pages/UserDetails/UserSettings'));
-const Users = safeLazy(async () => import('@/pages/Users'));
+const UserLogs = lazyPanel(async () => import('@/pages/UserDetails/UserLogs'));
+const UserOrganizations = lazyPanel(async () => import('@/pages/UserDetails/UserOrganizations'));
+const UserRoles = lazyPanel(async () => import('@/pages/UserDetails/UserRoles'));
+const UserSettings = lazyPanel(async () => import('@/pages/UserDetails/UserSettings'));
+const Users = createLazyComponent(
+  <TablePageSkeleton
+    hasFilter
+    title="users.title"
+    subtitle="users.subtitle"
+    columnSpans={[6, 5, 5]}
+  />
+)(async () => import('@/pages/Users'));
 const SocialIdentityDetails = safeLazy(
   async () => import('@/pages/UserIdentityDetails/SocialIdentityDetails')
 );
@@ -18,8 +29,9 @@ const SsoIdentityDetails = safeLazy(
 );
 const UserSessionDetails = safeLazy(async () => import('@/pages/UserSessionDetails'));
 
-export const users: RouteObject = {
+export const users: ConsoleRoute = {
   path: 'users',
+  preload: Users.preload,
   children: [
     { index: true, element: <Users /> },
     { path: 'create', element: <Users /> },

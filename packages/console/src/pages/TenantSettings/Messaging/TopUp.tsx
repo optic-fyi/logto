@@ -14,18 +14,19 @@ import ModalLayout from '@/ds-components/ModalLayout';
 import TextInput from '@/ds-components/TextInput';
 import { useBillingCustomerChoice } from '@/hooks/use-billing-customer-choice';
 import modalStyles from '@/scss/modal.module.scss';
+import { formatMicroUsd } from '@/utils/messaging';
 
 import styles from './index.module.scss';
-import { formatMicroUsd, getTopUpFeeCents, parseUsdCents } from './utils';
+import { parseUsdCents } from './utils';
 
 type Props = {
-  readonly fee: MessagingWallet['topUpFee'];
+  readonly limits: MessagingWallet['topUpLimits'];
   readonly hasOwnBillingCustomer: boolean;
   readonly onBeforeLeave: () => Promise<boolean>;
   readonly onClose: () => void;
 };
 
-function TopUp({ fee, hasOwnBillingCustomer, onBeforeLeave, onClose }: Props) {
+function TopUp({ limits, hasOwnBillingCustomer, onBeforeLeave, onClose }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const { currentTenantId } = useContext(TenantsContext);
   const api = useMessagingApi();
@@ -35,9 +36,8 @@ function TopUp({ fee, hasOwnBillingCustomer, onBeforeLeave, onClose }: Props) {
   const amountCents = parseUsdCents(amount);
   const isValid =
     amountCents !== undefined &&
-    amountCents >= fee.topUpMinAmountCents &&
-    amountCents <= fee.topUpMaxAmountCents;
-  const feeCents = amountCents === undefined ? undefined : getTopUpFeeCents(amountCents, fee);
+    amountCents >= limits.topUpMinAmountCents &&
+    amountCents <= limits.topUpMaxAmountCents;
 
   const checkout = async () => {
     if (!isValid || isLoading) {
@@ -119,8 +119,8 @@ function TopUp({ fee, hasOwnBillingCustomer, onBeforeLeave, onClose }: Props) {
               error={
                 !isValid &&
                 t('tenants.messaging.amount_error', {
-                  min: formatMicroUsd(fee.topUpMinAmountCents * 10_000),
-                  max: formatMicroUsd(fee.topUpMaxAmountCents * 10_000),
+                  min: formatMicroUsd(limits.topUpMinAmountCents * 10_000),
+                  max: formatMicroUsd(limits.topUpMaxAmountCents * 10_000),
                 })
               }
               onChange={({ currentTarget }) => {
@@ -128,18 +128,6 @@ function TopUp({ fee, hasOwnBillingCustomer, onBeforeLeave, onClose }: Props) {
               }}
             />
           </FormField>
-          <div className={styles.row}>
-            <span>{t('tenants.messaging.platform_fee')}</span>
-            <span>{feeCents === undefined ? '—' : formatMicroUsd(feeCents * 10_000)}</span>
-          </div>
-          <div className={styles.row}>
-            <span>{t('tenants.messaging.total')}</span>
-            <strong>
-              {amountCents === undefined || feeCents === undefined
-                ? '—'
-                : formatMicroUsd((amountCents + feeCents) * 10_000)}
-            </strong>
-          </div>
         </div>
       </ModalLayout>
     </Modal>
