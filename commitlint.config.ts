@@ -5,6 +5,8 @@ const isCi = process.env.CI === 'true';
 
 const config: UserConfig = {
   extends: ['@commitlint/config-conventional'],
+  // GitHub gives security advisory merges this fixed title, and upstream syncs bring them in.
+  ignores: [(message) => /^Merge commit from fork(\n|$)/.test(message)],
   rules: {
     'type-enum': [2, 'always', [...conventional.rules['type-enum'][2], 'api', 'release']],
     'scope-enum': [2, 'always', ['connector', 'console', 'core', 'demo-app', 'test', 'phrases', 'schemas', 'shared', 'experience', 'experience-legacy', 'deps', 'deps-dev', 'cli', 'toolkit', 'cloud', 'app-insights', 'elements', 'translate', 'tunnel', 'account-elements', 'account', 'api', 'job-queue']],

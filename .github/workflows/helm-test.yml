@@ -1,11 +1,8 @@
 name: Helm Test
 
 on:
+  # No path filter: these are required checks, and a filtered-out workflow never reports a status.
   pull_request:
-    paths:
-      - 'charts/**'
-      - '.scripts/helm/**'
-      - '.github/workflows/helm-test.yml'
   push:
     branches: [master]
     paths:
