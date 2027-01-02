@@ -134,7 +134,10 @@ describe('ActionsButton', () => {
     await waitFor(() => {
       expect(onRevoke).toHaveBeenCalledTimes(1);
     });
-    expect(screen.queryByRole('dialog')).toBeNull();
+    // The dialog closes in a later update, after the async action settles.
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
   });
 
   it('stops click propagation inside clickable table rows', async () => {
