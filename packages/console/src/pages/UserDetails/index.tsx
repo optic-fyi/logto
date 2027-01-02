@@ -1,5 +1,5 @@
 import type { UserProfileResponse, User } from '@logto/schemas';
-import { conditional, conditionalArray } from '@silverhand/essentials';
+import { conditionalArray } from '@silverhand/essentials';
 import classNames from 'classnames';
 import { HTTPError } from 'ky';
 import { usePostHog } from 'posthog-js/react';
@@ -10,7 +10,6 @@ import { Outlet, useLocation, useParams } from 'react-router-dom';
 import useSWR from 'swr';
 
 import Delete from '@/assets/icons/delete.svg?react';
-import ExternalLinkIcon from '@/assets/icons/external-link.svg?react';
 import Forbidden from '@/assets/icons/forbidden.svg?react';
 import Pin from '@/assets/icons/pin.svg?react';
 import Shield from '@/assets/icons/shield.svg?react';
@@ -29,7 +28,6 @@ import Tag from '@/ds-components/Tag';
 import type { RequestError } from '@/hooks/use-api';
 import useApi from '@/hooks/use-api';
 import { useConfirmModal } from '@/hooks/use-confirm-modal';
-import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import useTenantPathname from '@/hooks/use-tenant-pathname';
 import { buildUrl } from '@/utils/url';
 import { getUserTitle, getUserSubtitle } from '@/utils/user';
@@ -40,10 +38,10 @@ import useDevRetainedUsers, {
   retainedUsersPath,
 } from '../Users/use-dev-retained-users';
 
-import ImpersonateUserModal from './components/ImpersonateUserModal';
 import UnlockUserModal from './components/UnlockUserModal';
 import styles from './index.module.scss';
 import { type UserDetailsOutletContext } from './types';
+import useImpersonateAction from './use-impersonate-action';
 
 function UserDetails() {
   const { pathname } = useLocation();
@@ -56,10 +54,6 @@ function UserDetails() {
   const [isToggleSuspendFormOpen, setIsToggleSuspendFormOpen] = useState(false);
   const [isUpdatingSuspendState, setIsUpdatingSuspendState] = useState(false);
   const [isUnlockUserFormOpen, setIsUnlockUserFormOpen] = useState(false);
-  const [isImpersonateFormOpen, setIsImpersonateFormOpen] = useState(false);
-  const {
-    access: { isReadOnly },
-  } = useCurrentTenantScopes();
   const [isUpdatingRetention, setIsUpdatingRetention] = useState(false);
   const { show } = useConfirmModal();
   const postHog = usePostHog();
@@ -73,12 +67,12 @@ function UserDetails() {
   const isSuspendedUser = Boolean(data?.isSuspended);
   const api = useApi({ hideErrorToast: ['user.retention_limit_exceeded'] });
   const { navigate } = useTenantPathname();
+  const { impersonateButton, impersonateModal } = useImpersonateAction(data);
 
   useEffect(() => {
     setIsDeleteFormOpen(false);
     setIsToggleSuspendFormOpen(false);
     setIsUnlockUserFormOpen(false);
-    setIsImpersonateFormOpen(false);
   }, [pathname]);
 
   const onDelete = async () => {
@@ -209,16 +203,7 @@ function UserDetails() {
               )
             }
             identifier={{ name: 'User ID', value: data.id }}
-            additionalActionButton={conditional(
-              !isReadOnly &&
-                !isSuspendedUser && {
-                  title: 'user_details.impersonation.button',
-                  icon: <ExternalLinkIcon />,
-                  onClick: () => {
-                    setIsImpersonateFormOpen(true);
-                  },
-                }
-            )}
+            additionalActionButton={impersonateButton}
             actionMenuItems={conditionalArray<MenuItem>(
               retention.userIds && {
                 title: isRetained ? 'users.retention.stop' : 'users.retention.retain',
@@ -286,14 +271,7 @@ function UserDetails() {
               setIsUnlockUserFormOpen(false);
             }}
           />
-          {isImpersonateFormOpen && (
-            <ImpersonateUserModal
-              userId={data.id}
-              onClose={() => {
-                setIsImpersonateFormOpen(false);
-              }}
-            />
-          )}
+          {impersonateModal}
           <TabNav>
             <TabNavItem href={`/users/${data.id}/${UserDetailsTabs.Settings}`}>
               {t('user_details.tab_settings')}
