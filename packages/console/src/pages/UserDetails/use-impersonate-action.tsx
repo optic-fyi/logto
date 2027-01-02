@@ -14,7 +14,7 @@ import ImpersonateUserModal from './components/ImpersonateUserModal';
  * The button is `undefined` for read-only admins and suspended users. The modal is `undefined`
  * while closed or before the user is loaded, and closes when the page path changes.
  */
-const useImpersonateAction = (user?: Pick<User, 'id' | 'isSuspended'>) => {
+export const useImpersonateAction = (user?: Pick<User, 'id' | 'isSuspended'>) => {
   const { pathname } = useLocation();
   const [isOpen, setIsOpen] = useState(false);
   const {
@@ -50,5 +50,3 @@ const useImpersonateAction = (user?: Pick<User, 'id' | 'isSuspended'>) => {
 
   return { impersonateButton, impersonateModal };
 };
-
-export default useImpersonateAction;

@@ -41,7 +41,7 @@ import useDevRetainedUsers, {
 import UnlockUserModal from './components/UnlockUserModal';
 import styles from './index.module.scss';
 import { type UserDetailsOutletContext } from './types';
-import useImpersonateAction from './use-impersonate-action';
+import { useImpersonateAction } from './use-impersonate-action';
 
 function UserDetails() {
   const { pathname } = useLocation();
