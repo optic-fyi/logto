@@ -168,7 +168,7 @@
 
 @include skeleton.shimmer-keyframes;
 
-:global(body.mobile) {
+@mixin mobile-layout {
   .sectionTitle,
   .sectionDescription {
     padding-inline-start: 0;
@@ -237,5 +237,15 @@
   .skeletonValue {
     width: 180px;
     max-width: 100%;
+  }
+}
+
+:global(body.mobile) {
+  @include mobile-layout;
+}
+
+:global(body.desktop) {
+  @media only screen and (max-width: 800px) {
+    @include mobile-layout;
   }
 }

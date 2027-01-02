@@ -83,7 +83,7 @@
   min-height: 200px;
 }
 
-:global(body.mobile) {
+@mixin mobile-layout {
   .row {
     display: flex;
     min-height: 0;
@@ -119,5 +119,15 @@
     padding: 0;
     white-space: normal;
     text-align: start;
+  }
+}
+
+:global(body.mobile) {
+  @include mobile-layout;
+}
+
+:global(body.desktop) {
+  @media only screen and (max-width: 800px) {
+    @include mobile-layout;
   }
 }
