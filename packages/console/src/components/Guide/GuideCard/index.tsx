@@ -1,15 +1,16 @@
 import { type AdminConsoleKey } from '@logto/phrases';
 import { Theme } from '@logto/schemas';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import { type ReactNode, Suspense, useCallback } from 'react';
 
 import { type Guide, type GuideMetadata } from '@/assets/docs/guides/types';
 import { BetaTag } from '@/components/FeatureTag';
 import Button from '@/ds-components/Button';
+import Skeleton from '@/ds-components/Skeleton';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import useTheme from '@/hooks/use-theme';
 import { dynamicAppGuideId } from '@/types/applications';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import styles from './index.module.scss';
 
@@ -65,7 +66,7 @@ function GuideCard({ data, onClick, hasBorder, hasButton, paywallTag, isBeta }: 
       })}
     >
       <div className={styles.header}>
-        <Suspense fallback={<div className={styles.logoSkeleton} />}>
+        <Suspense fallback={<Skeleton className={styles.logoSkeleton} />}>
           <div className={styles.logo}>
             {theme === Theme.Dark && DarkLogo ? <DarkLogo /> : <Logo />}
           </div>

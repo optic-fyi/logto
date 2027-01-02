@@ -3,6 +3,12 @@ import quota_table from './quota-table.js';
 import usage from './usage.js';
 
 const subscription = {
+  comparison: {
+    monthly_pricing: 'Preços mensais',
+    free: 'Grátis',
+    pro: 'Pro',
+    enterprise: 'Enterprise',
+  },
   free_plan: 'Plano Gratuito',
   free_plan_description:
     'Para projetos pessoais e avaliações iniciais do Logto. Sem cartão de crédito.',
@@ -58,6 +64,8 @@ const subscription = {
     how_to_reconsider: 'O que poderíamos fazer para você reconsiderar?',
   },
   downgrade_modal: {
+    messaging_credits:
+      'Seu saldo de mensagens de {{balance}} não expira. Você poderá usá-lo novamente quando voltar ao Pro. O reembolso não é automático. Entre em contato com o suporte para solicitá-lo.',
     title: 'Tem certeza de que deseja fazer downgrade?',
     description:
       'Se você escolher mudar para o <targetName/>, observe que você não terá mais acesso à cota e aos recursos que estavam anteriormente no <currentName/>.',

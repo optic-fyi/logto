@@ -60,6 +60,8 @@ const description = {
   continue_with_more_information: 'برای امنیت بیشتر، لطفاً اطلاعات حساب زیر را تکمیل کنید.',
   create_your_account: 'حساب خود را ایجاد کنید',
   sign_in_to_your_account: 'وارد حساب خود شوید',
+  last_used: 'آخرین ورود',
+  last_sign_in_method: 'آخرین ورود با {{method}}',
   device_activation: 'فعال‌سازی دستگاه',
   device_activation_description:
     'کدی که روی دستگاهتان نمایش داده می‌شود را وارد کنید. مطمئن شوید که مطابقت دارد، سپس برای ورود به این دستگاه ادامه دهید.',
@@ -151,7 +153,6 @@ const description = {
   consented: 'موافقت شده',
   consent_required: 'نیاز به موافقت دارد',
   new_permissions_requested: 'مجوزهای جدید درخواست‌شده',
-  already_approved_permissions: 'مجوزهای قبلاً تأییدشده',
   search_organizations: 'جستجوی سازمان‌ها',
   select_an_organization: 'یک سازمان انتخاب کنید',
   no_organizations_found: 'هیچ سازمانی یافت نشد',

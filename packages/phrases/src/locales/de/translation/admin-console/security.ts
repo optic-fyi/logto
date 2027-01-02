@@ -51,6 +51,11 @@ const security = {
       description:
         'Datenschutzorientiertes, DSGVO-konformes Proof-of-Work-CAPTCHA ohne visuelle Rätsel.',
     },
+    fcaptcha: {
+      name: 'FCaptcha',
+      description:
+        'Selbst gehostetes CAPTCHA, das Bots im Hintergrund erkennt, ohne Nutzer zu unterbrechen.',
+    },
   },
   captcha_details: {
     back_to_security: 'Zurück zur Sicherheit',
@@ -76,6 +81,10 @@ const security = {
     friendly_captcha_api_endpoint: 'API-Endpunkt',
     friendly_captcha_api_endpoint_global: 'Global',
     friendly_captcha_api_endpoint_eu: 'EU',
+    fcaptcha_endpoint: 'FCaptcha-Endpunkt',
+    fcaptcha_endpoint_placeholder: 'https://fcaptcha.example.com',
+    fcaptcha_endpoint_error:
+      'Gib eine HTTP- oder HTTPS-Basis-URL ohne Anmeldedaten, Abfrageparameter, Fragmente oder Platzhalter ein.',
     deletion_description: 'Sind Sie sicher, dass Sie diesen CAPTCHA-Anbieter löschen möchten?',
     captcha_deleted: 'CAPTCHA-Anbieter erfolgreich gelöscht',
     setup_captcha: 'CAPTCHA einrichten',
@@ -137,6 +146,8 @@ const security = {
     card_title: 'Verifizierungscode',
     card_description:
       'Konfigurieren Sie die Ablaufdauer und die maximale Anzahl erneuter Versuche für Verifizierungscodes, die bei Anmeldung, Registrierung und Passwortzurücksetzung verwendet werden.',
+    managed_sms_notice:
+      'Für SMS-Codes gelten die Limits Ihres SMS-Connectors: {{duration}} Gültigkeit und maximal {{attempts}} Versuche. Diese Einstellungen gelten nur für E-Mail-Codes.',
     enable: {
       title: 'Verifizierungscode-Einstellungen anpassen',
       description:

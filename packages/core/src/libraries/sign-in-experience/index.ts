@@ -6,7 +6,6 @@ import type {
   ForgotPasswordMethods,
   FullSignInExperience,
   LanguageInfo,
-  PartialColor,
   SignInExperience,
   SsoConnectorMetadata,
   SupportedSsoConnector,
@@ -28,6 +27,12 @@ import assertThat from '#src/utils/assert-that.js';
 import { isKeyOfI18nPhrases } from '#src/utils/translation.js';
 
 import type { LogtoConnector } from '../../utils/connectors/types.js';
+
+import {
+  buildApplicationSignInExperienceOverride,
+  type SignInExperienceOverride,
+} from './application.js';
+import { type CaptchaRequestContext, resolveCaptchaProvider } from './captcha.js';
 
 export * from './sign-up.js';
 export * from './sign-in.js';
@@ -52,8 +57,6 @@ export const getForgotPasswordAvailability = (
     phone: methods.includes(ForgotPasswordMethod.PhoneVerificationCode) && hasSmsConnector,
   };
 };
-
-type SignInExperienceOverride = Partial<Omit<SignInExperience, 'color'> & { color: PartialColor }>;
 
 /**
  * Build the SSO connector data exposed to the experience client. Tenant branding is only included
@@ -187,7 +190,7 @@ export const createSignInExperienceLibrary = (
     };
   };
 
-  /** Get the branding and color from the app sign-in experience if it is not a third-party app. */
+  /** Get the app-level sign-in experience overrides if it is not a third-party app. */
   const findApplicationSignInExperience = async (
     appId?: string
   ): Promise<SignInExperienceOverride> => {
@@ -195,19 +198,9 @@ export const createSignInExperienceLibrary = (
       return {};
     }
 
-    const found = await safeFindSignInExperienceByApplicationId(appId);
-
-    const { isThirdParty, branding, color, customCss } = found ?? {};
-
-    if (isThirdParty) {
-      return {};
-    }
-
-    return {
-      ...(branding && { branding }),
-      ...(color && { color }),
-      ...(customCss && { customCss }),
-    };
+    return buildApplicationSignInExperienceOverride(
+      await safeFindSignInExperienceByApplicationId(appId)
+    );
   };
 
   /**
@@ -216,13 +209,14 @@ export const createSignInExperienceLibrary = (
    *
    * @returns The public config of the captcha provider.
    */
-  const findCaptchaPublicConfig = async () => {
-    const provider = await findCaptchaProvider();
+  const findCaptchaPublicConfig = async (ctx?: CaptchaRequestContext) => {
+    const storedProvider = await findCaptchaProvider();
 
-    if (!provider) {
+    if (!storedProvider) {
       return;
     }
 
+    const provider = await resolveCaptchaProvider(storedProvider, ctx);
     const { type, siteKey } = provider.config;
 
     return {
@@ -234,7 +228,7 @@ export const createSignInExperienceLibrary = (
       ...(type === 'RecaptchaEnterprise' &&
         'mode' in provider.config &&
         provider.config.mode && { mode: provider.config.mode }),
-      ...(type === 'Cap' && { endpoint: provider.config.endpoint }),
+      ...('endpoint' in provider.config && { endpoint: provider.config.endpoint }),
       ...(type === 'FriendlyCaptcha' &&
         provider.config.apiEndpoint && { apiEndpoint: provider.config.apiEndpoint }),
     };
@@ -249,10 +243,12 @@ export const createSignInExperienceLibrary = (
     locale,
     organizationId,
     appId,
+    ctx,
   }: {
     locale: string;
     organizationId?: string;
     appId?: string;
+    ctx?: CaptchaRequestContext;
   }): Promise<FullSignInExperience> => {
     const [
       signInExperience,
@@ -315,14 +311,6 @@ export const createSignInExperienceLibrary = (
       };
     };
 
-    const getCaptchaConfig = async () => {
-      if (!signInExperience.captchaPolicy.enabled) {
-        return;
-      }
-
-      return findCaptchaPublicConfig();
-    };
-
     /**
      * Generate forgot password object based on available connectors and configured methods.
      *
@@ -370,13 +358,18 @@ export const createSignInExperienceLibrary = (
 
     return {
       ...publicSignInExperience,
+      // Localized terms and privacy links use the tenant setting even for app-specific URLs.
+      appendUiLocalesToTermsUrls:
+        EnvSet.values.isDevFeaturesEnabled && signInExperience.appendUiLocalesToTermsUrls,
       hideLogtoBranding,
       socialConnectors,
       ssoConnectors,
       forgotPassword: getForgotPassword(),
       isDevelopmentTenant,
       googleOneTap: getGoogleOneTap(),
-      captchaConfig: await getCaptchaConfig(),
+      captchaConfig: signInExperience.captchaPolicy.enabled
+        ? await findCaptchaPublicConfig(ctx)
+        : undefined,
       customProfileFields: signUpCustomProfileFields,
       customProfileFieldCatalog: customProfileFields,
     };

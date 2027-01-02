@@ -51,6 +51,11 @@ const security = {
       description:
         'CAPTCHA axé sur la confidentialité et conforme au RGPD, basé sur la preuve de travail sans puzzles visuels.',
     },
+    fcaptcha: {
+      name: 'FCaptcha',
+      description:
+        'CAPTCHA auto-hébergé qui détecte les robots en arrière-plan sans interrompre les utilisateurs.',
+    },
   },
   captcha_details: {
     back_to_security: 'Retour à la sécurité',
@@ -76,6 +81,10 @@ const security = {
     friendly_captcha_api_endpoint: "Point de terminaison de l'API",
     friendly_captcha_api_endpoint_global: 'Mondial',
     friendly_captcha_api_endpoint_eu: 'UE',
+    fcaptcha_endpoint: 'Point de terminaison FCaptcha',
+    fcaptcha_endpoint_placeholder: 'https://fcaptcha.example.com',
+    fcaptcha_endpoint_error:
+      'Saisissez une URL de base HTTP ou HTTPS sans identifiants, paramètres de requête, fragments ni caractères génériques.',
     deletion_description: 'Êtes-vous sûr de vouloir supprimer ce fournisseur CAPTCHA ?',
     captcha_deleted: 'Fournisseur CAPTCHA supprimé avec succès',
     setup_captcha: 'Configurer CAPTCHA',
@@ -138,6 +147,8 @@ const security = {
     card_title: 'Code de vérification',
     card_description:
       "Configurez la durée d'expiration et le nombre maximal de nouvelles tentatives pour les codes de vérification utilisés dans les flux de connexion, d'inscription et de réinitialisation du mot de passe.",
+    managed_sms_notice:
+      'Les codes SMS suivent les limites de votre connecteur SMS : validité de {{duration}} et {{attempts}} tentatives au maximum. Ces paramètres ne s’appliquent qu’aux codes envoyés par e-mail.',
     enable: {
       title: 'Personnaliser les paramètres du code de vérification',
       description:

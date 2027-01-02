@@ -12,13 +12,22 @@ const tenants = {
     license: '라이선스',
   },
   messaging: {
-    title: '메시징',
+    title: '메시지 크레딧',
+    sms_today: '오늘의 SMS 비용',
+    last_top_up: '최근 충전',
+    edit_limit: '한도 수정',
+    ready: '준비됨',
+    paused: '일일 한도가 $0이므로 SMS 발송이 중지되었습니다.',
+    limit_reached: 'SMS 일일 한도에 도달했습니다.',
+    limit_too_low:
+      '일일 한도가 SMS 1건 요금({{price}})보다 낮습니다. {{minimum}} 이상으로 설정하세요.',
+    reset: '매일 {{time}}에 초기화',
+    available_today: '오늘 사용 가능한 금액: {{amount}}',
+    balance_only: '사용 가능한 잔액만큼만 지출할 수 있습니다.',
     balance: '지갑 잔액',
     balance_description: '내장 SMS 서비스용 선불 크레딧입니다. 구매한 크레딧은 만료되지 않습니다.',
     top_up: '충전',
     amount: '추가할 크레딧 (USD)',
-    platform_fee: '플랫폼 수수료',
-    total: '세전 합계',
     checkout: '결제 계속하기',
     amount_error: '{{min}}에서 {{max}} 사이의 금액을 소수점 이하 두 자리까지 입력하세요.',
     checkout_pending: '결제가 아직 처리 중일 수 있습니다. 결제가 확인되면 잔액이 업데이트됩니다.',
@@ -31,11 +40,20 @@ const tenants = {
     limit_error: '0 이상의 금액을 소수점 이하 두 자리까지 입력하세요.',
     countries: 'SMS 허용 국가',
     countries_description:
-      '선택한 국가로만 SMS를 보낼 수 있습니다. 접수된 메시지마다 요금이 부과되며, 전달되지 않은 메시지도 환불되지 않습니다.',
+      '선택한 국가로만 SMS를 보낼 수 있습니다. 발송이 접수된 SMS마다 Twilio Verify 이용료와 통신사 전송료를 실비로 청구합니다. 코드가 인증되지 않으면 Twilio Verify 이용료는 환불됩니다. 통신사 전송료는 환불되지 않습니다.',
     country: '국가 또는 지역',
     rate: '단가 (USD)',
     unsupported: '지원되지 않음',
-    search_countries: '국가 또는 지역 검색',
+    view_pricing: '지원 국가 및 요금 보기',
+    pricing: 'SMS 지원 지역 및 요금',
+    pricing_description:
+      'Pro 및 Enterprise에서 SMS를 사용할 수 있습니다. 발송이 접수된 SMS마다 Twilio Verify 이용료와 통신사 전송료를 실비로 청구합니다. 코드가 인증되지 않으면 Twilio Verify 이용료는 환불됩니다. 설정 후 수신 지역을 활성화하세요.',
+    minimum_top_up: '최소 충전 금액은 {{minimum}}입니다.',
+    search_countries: '국가, 지역 또는 국가번호로 검색',
+    enabled_count: '{{total}}개 활성화됨',
+    enabled_count_unsaved: '{{total}}개 활성화됨(저장되지 않음)',
+    no_matching_country: '일치하는 국가 또는 지역이 없습니다',
+    no_longer_supported: '{{country}}은(는) 더 이상 지원되지 않습니다. 저장하기 전에 삭제하세요.',
     no_countries: 'SMS를 보내기 전에 하나 이상의 국가를 활성화하세요.',
     empty_balance: '지갑 잔액이 없습니다. SMS를 보내려면 충전하세요.',
     low_balance: '잔액이 $5 미만입니다. SMS 전송이 중단되지 않도록 충전하세요.',
@@ -159,6 +177,31 @@ const tenants = {
       '이 테넌트에 대한 보기 전용 액세스 권한이 있습니다. 변경이 필요하면 테넌트 관리자에게 요청하세요.',
     hidden: '뷰어에게 숨겨짐',
   },
+  linked_tenant: {
+    development: '연결된 개발 테넌트',
+    production: '연결된 프로덕션 테넌트',
+    not_linked: '연결되지 않음',
+    unlinked_dev_description:
+      'Pro 또는 Enterprise 테넌트 설정에서 이 테넌트를 개발 테넌트로 연결하세요. 연결한 후에는 90일이 지나도 유지할 테스트 사용자를 최대 10명까지 선택할 수 있습니다.',
+    placeholder: '개발 테넌트 선택',
+    description:
+      '연결된 개발 테넌트에서는 테스트 사용자를 최대 10명까지 90일이 지나도 유지할 수 있습니다.',
+    dev_description:
+      '이 테넌트는 프로덕션 테넌트에 연결되어 있어 테스트 사용자 최대 10명을 90일이 지나도 유지할 수 있습니다.',
+    free_description: '개발 테넌트를 연결하려면 Pro 또는 Enterprise 요금제가 필요합니다.',
+    link: '테넌트 연결',
+    unlink: '연결 해제',
+    no_tenants:
+      '선택할 수 있는 테넌트가 없습니다. 관리자 권한이 있고 아직 연결되지 않은 개발 테넌트만 연결할 수 있습니다.',
+    unlink_title: '{{devTenant}} 및 {{tenant}} 간의 연결을 해제하시겠습니까?',
+    unlink_warning:
+      'Logto Cloud는 다음 정기 정리 시 {{tenant}}에서 생성된 지 90일이 넘은 모든 사용자 계정을 삭제합니다.',
+    convert:
+      '{{devTenant}} 테넌트는 {{tenant}}에 연결된 개발 테넌트입니다. 전환에 성공하면 연결이 자동으로 해제되고 {{devTenant}}의 모든 사용자는 그대로 유지됩니다.',
+    cancel: '무료 요금제로 다운그레이드하면 개발 테넌트와의 연결이 즉시 해제됩니다.',
+    delete_dev: '이 테넌트를 삭제하면 {{tenant}}와의 연결이 자동으로 해제됩니다.',
+    delete_production: '이 테넌트를 삭제하면 개발 테넌트와의 연결이 자동으로 해제됩니다.',
+  },
   deletion_card: {
     title: '삭제',
     tenant_deletion: '테넌트 삭제',
@@ -210,6 +253,8 @@ const tenants = {
     title: '테넌트 삭제',
     description_line1:
       '테넌트 "<span>{{name}}</span>" 을(를) 환경 접미사 태그 "<span>{{tag}}</span>" 와 함께 삭제하시겠습니까? 이 작업은 되돌릴 수 없으며 모든 데이터 및 테넌트 정보가 영구적으로 삭제됩니다.',
+    messaging_credits:
+      '메시지 크레딧이 {{balance}} USD 남아 있습니다. 삭제 후에는 이 크레딧을 사용하거나 콘솔에서 청구서를 볼 수 없습니다. 자동으로 환불되지 않으므로 환불을 원하시면 테넌트를 삭제하기 전에 <supportLink>지원팀에 문의하세요</supportLink>. 먼저 <invoiceLink>청구서를 저장하세요</invoiceLink>.',
     description_line2:
       '테넌트 삭제 전에 도움을 받을 수도 있습니다. <span><a>이메일을 통해 문의하십시오</a></span>',
     description_line3: '확인하려는 테넌트 이름 "<span>{{name}}</span>" 을(를) 입력하십시오.',

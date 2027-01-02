@@ -35,6 +35,31 @@ describe('sign-in with password verification happy path', () => {
     await Promise.all([setEmailConnector(), setSmsConnector()]);
   });
 
+  it('returns the sign-in method only when the tenant opts in', async () => {
+    const { user, userProfile } = await generateNewUser({ username: true, password: true });
+
+    try {
+      const signIn = async () => {
+        const client = await initExperienceClient();
+        await identifyUserWithUsernamePassword(client, userProfile.username, userProfile.password);
+        const response = await client.submitInteraction();
+        await processSession(client, response.redirectTo);
+        await logoutClient(client);
+        return response;
+      };
+
+      expect(await signIn()).not.toHaveProperty('signInMethod');
+      await updateSignInExperience({ showLastSignInMethod: true });
+      expect(await signIn()).toHaveProperty('signInMethod', {
+        type: 'identifier',
+        identifier: SignInIdentifier.Username,
+      });
+    } finally {
+      await updateSignInExperience({ showLastSignInMethod: false });
+      await deleteUser(user.id);
+    }
+  });
+
   it.each([SignInIdentifier.Username, SignInIdentifier.Email, SignInIdentifier.Phone])(
     'should sign-in with password using %p',
     async (identifier) => {

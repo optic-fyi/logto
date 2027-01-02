@@ -90,7 +90,7 @@ function Roles() {
             size="large"
             title="roles.create"
             onClick={() => {
-              navigate({ pathname: createRolePathname, search });
+              void navigate({ pathname: createRolePathname, search });
             }}
           />
         )}
@@ -147,21 +147,23 @@ function Roles() {
           },
         ]}
         rowClickHandler={({ id }) => {
-          navigate(buildDetailsPathname(id));
+          void navigate(buildDetailsPathname(id));
         }}
-        filter={
-          <Search
-            placeholder={t('roles.search')}
-            defaultValue={keyword}
-            isClearable={Boolean(keyword)}
-            onSearch={(keyword) => {
-              updateSearchParameters({ keyword, page: 1 });
-            }}
-            onClearSearch={() => {
-              updateSearchParameters({ keyword: '', page: 1 });
-            }}
-          />
-        }
+        toolbar={{
+          start: (
+            <Search
+              placeholder={t('roles.search')}
+              defaultValue={keyword}
+              isClearable={Boolean(keyword)}
+              onSearch={(keyword) => {
+                updateSearchParameters({ keyword, page: 1 });
+              }}
+              onClearSearch={() => {
+                updateSearchParameters({ keyword: '', page: 1 });
+              }}
+            />
+          ),
+        }}
         pagination={{
           page,
           totalCount,
@@ -193,7 +195,7 @@ function Roles() {
                     size="large"
                     icon={<Plus />}
                     onClick={() => {
-                      navigate({ pathname: createRolePathname, search });
+                      void navigate({ pathname: createRolePathname, search });
                     }}
                   />
                 )
@@ -206,7 +208,7 @@ function Roles() {
       {isCreating && !isReadOnly && (
         <CreateRoleModal
           onClose={() => {
-            navigate({ pathname: rolesPathname, search });
+            void navigate({ pathname: rolesPathname, search });
           }}
         />
       )}

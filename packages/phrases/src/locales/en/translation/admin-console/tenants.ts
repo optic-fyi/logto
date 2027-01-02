@@ -13,14 +13,23 @@ const tenants = {
     license: 'License',
   },
   messaging: {
-    title: 'Messaging',
+    title: 'Messaging credits',
+    sms_today: 'SMS today',
+    last_top_up: 'Last top-up',
+    edit_limit: 'Edit limit',
+    ready: 'Ready',
+    paused: 'SMS sending is paused. Your daily limit is $0.',
+    limit_reached: 'Daily SMS limit reached.',
+    limit_too_low:
+      'Your daily limit cannot cover one SMS at {{price}}. Set it to at least {{minimum}}.',
+    reset: 'Resets at {{time}}',
+    available_today: '{{amount}} available today',
+    balance_only: 'You can only spend your available balance.',
     balance: 'Wallet balance',
     balance_description:
       'Prepaid credits for the built-in SMS service. Paid credits do not expire.',
     top_up: 'Top up',
     amount: 'Credits to add (USD)',
-    platform_fee: 'Platform fee',
-    total: 'Total before tax',
     checkout: 'Continue to payment',
     amount_error: 'Enter an amount between {{min}} and {{max}}, with up to two decimal places.',
     checkout_pending:
@@ -34,11 +43,20 @@ const tenants = {
     limit_error: 'Enter a non-negative amount with up to two decimal places.',
     countries: 'SMS allowed countries',
     countries_description:
-      'SMS can only be sent to selected countries. Rates are charged per accepted message; undelivered messages are not refundable.',
+      'You can send SMS only to selected countries. We charge the full rate without markup when the provider accepts an SMS. If the code is never verified, we refund the Twilio Verify fee. The carrier fee is nonrefundable.',
     country: 'Country or region',
     rate: 'Rate (USD)',
     unsupported: 'Not supported',
-    search_countries: 'Search countries or regions',
+    view_pricing: 'View supported countries and pricing',
+    pricing: 'SMS coverage and pricing',
+    pricing_description:
+      'Pro and Enterprise unlock SMS. Each rate includes the carrier fee and the Twilio Verify fee with no markup. We refund the Twilio Verify fee if the code is never verified. Enable destinations after setup.',
+    minimum_top_up: 'Minimum top-up: {{minimum}}.',
+    search_countries: 'Search by country, region, or calling code',
+    enabled_count: '{{total}} enabled',
+    enabled_count_unsaved: '{{total}} enabled (unsaved)',
+    no_matching_country: 'No matching country or region',
+    no_longer_supported: '{{country}} is no longer supported. Remove it before saving.',
     no_countries: 'Enable at least one country before sending SMS.',
     empty_balance: 'Your wallet is empty. Top up to send SMS.',
     low_balance: 'Your balance is below $5. Top up to avoid interrupted SMS delivery.',
@@ -162,6 +180,29 @@ const tenants = {
       'You have view-only access to this tenant. Ask a tenant admin if you need to make changes.',
     hidden: 'Hidden for viewers',
   },
+  linked_tenant: {
+    development: 'Companion development tenant',
+    production: 'Linked production tenant',
+    not_linked: 'Not linked',
+    unlinked_dev_description:
+      'In your Pro or Enterprise tenant’s settings, link this tenant as its companion development tenant. You can then choose up to 10 test users to keep beyond 90 days.',
+    placeholder: 'Select a development tenant',
+    description: 'A companion development tenant can keep up to 10 test users beyond 90 days.',
+    dev_description: 'This tenant is linked and can keep up to 10 test users beyond 90 days.',
+    free_description: 'Linking a development tenant requires a Pro or Enterprise plan.',
+    link: 'Link tenant',
+    unlink: 'Unlink',
+    no_tenants: 'No tenants available. You must be an admin of an unlinked development tenant.',
+    unlink_title: 'Unlink {{devTenant}} from {{tenant}}?',
+    unlink_warning:
+      'During its next scheduled cleanup, Logto Cloud will delete all user accounts in {{tenant}} that are more than 90 days old.',
+    convert:
+      '{{devTenant}} is the companion development tenant for {{tenant}}. Once the conversion succeeds, the link ends automatically and all users stay in {{devTenant}}.',
+    cancel: 'Downgrading to Free immediately unlinks your companion development tenant.',
+    delete_dev: 'Deleting this tenant will automatically unlink it from {{tenant}}.',
+    delete_production:
+      'Deleting this tenant will automatically unlink the companion development tenant.',
+  },
   deletion_card: {
     title: 'DELETE',
     tenant_deletion: 'Delete tenant',
@@ -214,6 +255,8 @@ const tenants = {
     title: 'Delete tenant',
     description_line1:
       'Are you sure you want to delete your tenant "<span>{{name}}</span>" with environment suffix tag "<span>{{tag}}</span>"? This action cannot be undone, and will result in the permanent deletion of all your data and tenant information.',
+    messaging_credits:
+      'You still have {{balance}} USD in messaging credits. After deletion, you can’t use these credits or view invoices in Console. Refunds aren’t automatic. To request one, <supportLink>contact support</supportLink> before deleting the tenant. <invoiceLink>Save your invoices</invoiceLink> first.',
     description_line2:
       'Before deleting tenant, maybe we can help you. <span><a>Contact us via Email</a></span>',
     description_line3:

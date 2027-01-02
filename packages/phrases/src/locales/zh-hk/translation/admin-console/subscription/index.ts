@@ -3,6 +3,12 @@ import quota_table from './quota-table.js';
 import usage from './usage.js';
 
 const subscription = {
+  comparison: {
+    monthly_pricing: '每月收費',
+    free: '免費版',
+    pro: '專業版',
+    enterprise: '企業版',
+  },
   free_plan: '免費計劃',
   free_plan_description: '用於側建項目和 Logto 初試。無需信用卡。',
   pro_plan: '專業計劃',
@@ -55,6 +61,8 @@ const subscription = {
     how_to_reconsider: '我們做些什麼能讓你重新考慮？',
   },
   downgrade_modal: {
+    messaging_credits:
+      '你的訊息服務餘額為 {{balance}}，不會到期。重新升級至 Pro 後即可繼續使用。餘額不會自動退還，如需退款，請聯絡支援團隊。',
     title: '確定要降級嗎？',
     description:
       '如果你選擇切換到 <targetName/>，請注意你將不再能夠訪問以前在 <currentName/> 中的配額和功能。',

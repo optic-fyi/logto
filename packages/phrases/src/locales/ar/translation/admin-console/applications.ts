@@ -62,12 +62,12 @@ const applications = {
     title: 'تدفق التفويض',
     tooltip: 'حدد تدفق التفويض لتطبيقك. بمجرد التعيين، لا يمكن تغييره.',
     authorization_code: {
-      title: 'Authorization code',
+      title: 'رمز التفويض',
       description:
         'نوع التفويض الافتراضي والأكثر شيوعًا. يتم إعادة توجيه المستخدمين إلى صفحة تسجيل الدخول لتفويض الوصول مباشرة.',
     },
     device_flow: {
-      title: 'Device flow',
+      title: 'تدفق الجهاز (Device flow)',
       description:
         'للأجهزة ذات الإدخال المحدود أو التطبيقات بدون واجهة (مثل أجهزة التلفزيون، CLI). يُكمل المستخدمون تسجيل الدخول على جهاز منفصل عن طريق إدخال رمز الجهاز أو مسح رمز QR.',
     },
@@ -120,6 +120,9 @@ const applications = {
       add_consent_prompt_for_offline_access: 'إضافة طلب الموافقة للوصول دون اتصال',
       add_consent_prompt_for_offline_access_description:
         'عندما يطلب عميل OAuth `offline_access` بدون `prompt=consent`، يضيف Logto طلب الموافقة ليتمكن العميل من الحصول على رمز التحديث. يُنصح بتفعيله لعملاء مثل ChatGPT وCodex.',
+      ignore_unavailable_user_scopes: 'تجاهل نطاقات المستخدم (scope) غير المتاحة',
+      ignore_unavailable_user_scopes_description:
+        'عندما يطلب عميل OAuth نطاقات مستخدم (scope) غير مفعّلة في أذونات التطبيق الديناميكي، يتجاهلها Logto بدلاً من إفشال التفويض. يُنصح بتفعيله لعملاء مثل ChatGPT وCodex.',
     },
   },
   guide: {

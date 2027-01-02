@@ -64,6 +64,8 @@ const description = {
     'Для дополнительной безопасности, пожалуйста, заполните приведенные ниже данные учетной записи.',
   create_your_account: 'Создайте свой аккаунт',
   sign_in_to_your_account: 'Войди в свой аккаунт',
+  last_used: 'Последний вход',
+  last_sign_in_method: 'Последний вход · {{method}}',
   device_activation: 'Активация устройства',
   device_activation_description:
     'Введите код, отображённый на вашем устройстве. Убедитесь, что он совпадает, затем продолжите вход на этом устройстве.',
@@ -155,7 +157,6 @@ const description = {
   consented: 'Согласие дано',
   consent_required: 'Требуется согласие',
   new_permissions_requested: 'Запрошены новые разрешения',
-  already_approved_permissions: 'Уже одобренные разрешения',
   search_organizations: 'Поиск организаций',
   select_an_organization: 'Выберите организацию',
   no_organizations_found: 'Организации не найдены',

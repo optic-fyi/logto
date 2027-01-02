@@ -197,6 +197,15 @@ export default class GlobalValues {
   public readonly isCloud = yes(getEnv('IS_CLOUD'));
 
   /**
+   * Optional JSON object for Turnstile smoke tests. `repositoryId` is a numeric string and
+   * `workflow` is the trusted workflow filename. `allowedCallers` optionally lists workflow
+   * filenames that can call it from the same repository and branch.
+   *
+   * @example `{"repositoryId":"12345","workflow":"smoke.yml","allowedCallers":["ci.yml"]}`
+   */
+  public readonly smokeTestGithubTrust = getEnv('SMOKE_TEST_GITHUB_TRUST');
+
+  /**
    * Whether a self-hosted deployment stops sending its usage counts with the license refresh. The
    * refresh itself still runs, and usage is still evaluated locally.
    *
@@ -352,6 +361,12 @@ export default class GlobalValues {
   public readonly privateKeyRotationGracePeriod = parseNonNegativeIntegerEnv(
     getEnv('PRIVATE_KEY_ROTATION_GRACE_PERIOD', '0')
   );
+
+  /**
+   * Seconds to wait before accepting requests. During a rolling deployment, this gives traffic time
+   * to settle while the previous instance keeps serving.
+   */
+  public readonly startupDelaySeconds = parseNonNegativeIntegerEnv(getEnv('STARTUP_DELAY_SECONDS'));
 
   public get dbUrl(): string {
     return this.databaseUrl;

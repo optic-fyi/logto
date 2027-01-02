@@ -17,6 +17,32 @@ const connectors = {
   placeholder_description:
     'Logto は、標準プロトコルを使用して独自のソーシャルサインインコネクタを作成できるとともに、多くの一般的に使用されているソーシャルサインインコネクタを提供しています。',
   save_and_done: '保存して完了',
+  sms: {
+    setup:
+      'Logto の組み込みサービスまたは外部プロバイダーを使用して、SMS で確認コードを送信します。<a>詳しく見る</a>',
+    external_setup: 'SMS プロバイダーに接続して確認コードを送信します。<a>詳しく見る</a>',
+    charge:
+      'このテストでは実際に SMS を送信します。プロバイダーが送信リクエストを受け付けた時点でプリペイド残高から料金が引かれます。その後、配信に失敗した場合も料金は発生します。テストのコードは認証されないため、Twilio Verify の利用料は後で返金されます。',
+    rate: '{{country}} · SMS 1 通あたり {{price}}',
+    accepted: 'プロバイダーが受け付けました',
+    test_success: '携帯電話でテスト SMS を確認してください。',
+    test_rejected:
+      'テスト SMS の送信が拒否されました。電話番号を確認するか、しばらくしてからもう一度お試しください。',
+    paused: '1 日の上限が $0 のため、SMS の送信を一時停止しています。',
+    limit:
+      '本日の残り予算ではこの SMS の料金を支払えません。1 日の利用額は毎日 00:00 UTC にリセットされます。',
+    balance: 'この SMS の料金を支払うにはプリペイド残高が不足しています。',
+    disabled: '{{country}} への SMS 送信は有効になっていません。',
+    unsaved: 'テスト SMS を送信する前に、{{country}} の変更を保存または破棄してください。',
+    unsupported: '{{country}} への SMS 送信には対応していません。',
+    plan: '組み込みの SMS サービスを利用するには Pro または Enterprise プランが必要です。',
+    admin: 'この設定の変更はテナント管理者に依頼してください。',
+    edit_limit: '上限を編集',
+    enable: 'この国を有効にする',
+    coverage: '対応国を表示',
+    verification_limits:
+      '認証コードの有効期間は {{duration}}、最大試行回数は {{attempts}} 回です。',
+  },
   type: {
     email: 'メールコネクタ',
     sms: 'SMS コネクタ',

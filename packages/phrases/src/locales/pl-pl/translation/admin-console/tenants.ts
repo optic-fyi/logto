@@ -13,14 +13,23 @@ const tenants = {
     license: 'Licencja',
   },
   messaging: {
-    title: 'Wiadomości',
+    title: 'Środki na wiadomości',
+    sms_today: 'SMS-y dzisiaj',
+    last_top_up: 'Ostatnie doładowanie',
+    edit_limit: 'Edytuj limit',
+    ready: 'Gotowe',
+    paused: 'Wysyłanie SMS-ów wstrzymane. Dzienny limit wynosi 0 USD.',
+    limit_reached: 'Osiągnięto dzienny limit SMS-ów.',
+    limit_too_low:
+      'Dzienny limit nie wystarcza na jeden SMS w cenie {{price}}. Ustaw go na co najmniej {{minimum}}.',
+    reset: 'Reset o {{time}}',
+    available_today: 'Dostępne dzisiaj: {{amount}}',
+    balance_only: 'Możesz wydać tylko środki dostępne na koncie.',
     balance: 'Saldo portfela',
     balance_description:
       'Przedpłacone środki na wbudowaną usługę SMS. Opłacone środki nie wygasają.',
     top_up: 'Doładuj',
     amount: 'Środki do dodania (USD)',
-    platform_fee: 'Opłata za platformę',
-    total: 'Suma przed opodatkowaniem',
     checkout: 'Przejdź do płatności',
     amount_error: 'Wpisz kwotę od {{min}} do {{max}}, z maksymalnie dwoma miejscami po przecinku.',
     checkout_pending:
@@ -35,11 +44,20 @@ const tenants = {
     limit_error: 'Wpisz nieujemną kwotę z maksymalnie dwoma miejscami po przecinku.',
     countries: 'Dozwolone kraje dla SMS',
     countries_description:
-      'SMS-y można wysyłać tylko do wybranych krajów. Opłata jest naliczana za każdą przyjętą wiadomość; opłaty za niedostarczone wiadomości nie podlegają zwrotowi.',
+      'SMS-y można wysyłać tylko do wybranych krajów. Za każdy SMS przyjęty do wysyłki płacisz bez marży za usługę Twilio Verify i dostarczenie wiadomości przez operatora. Jeśli kod nie zostanie zweryfikowany, opłata za Twilio Verify zostanie zwrócona. Koszt dostarczenia wiadomości przez operatora nie podlega zwrotowi.',
     country: 'Kraj lub region',
     rate: 'Stawka (USD)',
     unsupported: 'Nieobsługiwane',
-    search_countries: 'Szukaj krajów lub regionów',
+    view_pricing: 'Zobacz obsługiwane kraje i ceny',
+    pricing: 'Zasięg i ceny SMS',
+    pricing_description:
+      'Plany Pro i Enterprise umożliwiają wysyłanie SMS-ów. Za każdy SMS przyjęty do wysyłki płacisz bez marży za usługę Twilio Verify i dostarczenie wiadomości przez operatora. Jeśli kod nie zostanie zweryfikowany, opłata za Twilio Verify zostanie zwrócona. Po konfiguracji włącz wybrane kraje.',
+    minimum_top_up: 'Minimalne doładowanie: {{minimum}}.',
+    search_countries: 'Szukaj według kraju, regionu lub numeru kierunkowego',
+    enabled_count: 'Włączone: {{total}}',
+    enabled_count_unsaved: 'Włączone: {{total}} (niezapisane)',
+    no_matching_country: 'Brak pasującego kraju lub regionu',
+    no_longer_supported: '{{country}} nie jest już obsługiwany. Usuń ten wpis przed zapisaniem.',
     no_countries: 'Włącz co najmniej jeden kraj przed wysłaniem SMS-a.',
     empty_balance: 'Twój portfel jest pusty. Doładuj go, aby wysyłać SMS-y.',
     low_balance:
@@ -169,6 +187,32 @@ const tenants = {
       'Masz dostęp tylko do odczytu do tego najemcy. Poproś administratora najemcy, jeśli musisz wprowadzić zmiany.',
     hidden: 'Ukryte dla przeglądających',
   },
+  linked_tenant: {
+    development: 'Powiązany najemca deweloperski',
+    production: 'Powiązany najemca produkcyjny',
+    not_linked: 'Brak powiązania',
+    unlinked_dev_description:
+      'W ustawieniach najemcy Pro lub Enterprise wybierz tego najemcę jako powiązanego najemcę deweloperskiego. Następnie możesz wybrać do 10 użytkowników testowych, których chcesz zachować na dłużej niż 90 dni.',
+    placeholder: 'Wybierz najemcę deweloperskiego',
+    description:
+      'U powiązanego najemcy deweloperskiego możesz zachować do 10 użytkowników testowych na dłużej niż 90 dni.',
+    dev_description:
+      'Ten najemca jest powiązany z najemcą produkcyjnym i może zachować do 10 użytkowników testowych na dłużej niż 90 dni.',
+    free_description: 'Powiązanie najemcy deweloperskiego wymaga planu Pro lub Enterprise.',
+    link: 'Powiąż najemcę',
+    unlink: 'Usuń powiązanie',
+    no_tenants:
+      'Brak dostępnych najemców. Musisz być administratorem niepowiązanego najemcy deweloperskiego.',
+    unlink_title: 'Usunąć powiązanie między {{devTenant}} a {{tenant}}?',
+    unlink_warning:
+      'Podczas następnego zaplanowanego czyszczenia Logto Cloud usunie z {{tenant}} wszystkie konta użytkowników utworzone ponad 90 dni temu.',
+    convert:
+      '{{devTenant}} to najemca deweloperski powiązany z {{tenant}}. Po udanej konwersji powiązanie zostanie automatycznie usunięte, a wszyscy użytkownicy pozostaną w {{devTenant}}.',
+    cancel: 'Przejście na plan darmowy natychmiast usuwa powiązanie z najemcą deweloperskim.',
+    delete_dev: 'Usunięcie tego najemcy automatycznie usunie powiązanie z {{tenant}}.',
+    delete_production:
+      'Usunięcie tego najemcy automatycznie usunie powiązanie z najemcą deweloperskim.',
+  },
   deletion_card: {
     title: 'USUWANIE',
     tenant_deletion: 'Usuń najemcę',
@@ -225,6 +269,8 @@ const tenants = {
     title: 'Usuń najemcę',
     description_line1:
       'Czy na pewno chcesz usunąć swojego najemcę "<span>{{name}}</span>" z sufiksem tagu środowiska "<span>{{tag}}</span>"? Tego działania nie można cofnąć i spowoduje ono trwałe usunięcie wszystkich Twoich danych i informacji o najemcy.',
+    messaging_credits:
+      'Masz jeszcze {{balance}} USD środków na wiadomości. Po usunięciu nie będzie można korzystać z tych środków ani wyświetlać faktur w konsoli. Zwrot nie jest automatyczny. Aby go uzyskać, <supportLink>skontaktuj się z pomocą techniczną</supportLink> przed usunięciem najemcy. <invoiceLink>Najpierw zapisz faktury</invoiceLink>.',
     description_line2:
       'Przed usunięciem najemcy, może możemy Ci pomóc. <span><a>Skontaktuj się z nami przez e-mail</a></span>',
     description_line3:

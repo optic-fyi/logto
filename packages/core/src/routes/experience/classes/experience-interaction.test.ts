@@ -33,7 +33,7 @@ import {
 import { createMockUtils, pickDefault } from '@logto/shared/esm';
 import { conditional } from '@silverhand/essentials';
 
-import { mockSocialConnectors } from '#src/__mocks__/connector.js';
+import { mockGithubConnector, mockSocialConnectors } from '#src/__mocks__/connector.js';
 import { mockSignInExperience } from '#src/__mocks__/sign-in-experience.js';
 import { wellConfiguredSsoConnector } from '#src/__mocks__/sso.js';
 import {
@@ -57,10 +57,12 @@ import { createContextWithRouteParameters } from '#src/utils/test-utils.js';
 
 import { type Interaction, type WithHooksAndLogsContext } from '../types.js';
 
+import { MfaVerificationReason } from './libraries/mfa-verification-decision.js';
 import { BackupCodeVerification } from './verifications/backup-code-verification.js';
 import {
   EmailCodeVerification,
   MfaEmailCodeVerification,
+  PhoneCodeVerification,
 } from './verifications/code-verification.js';
 import { PasswordVerification } from './verifications/password-verification.js';
 import { SocialVerification } from './verifications/social-verification.js';
@@ -105,6 +107,13 @@ const federatedProof = (role: AuthenticationProofRole): AuthenticationProof => (
   amr: [AuthenticationMethodReference.Federated],
   role,
 });
+const ssoRecord = {
+  id: 'sso-verification-id',
+  type: VerificationType.EnterpriseSso,
+  connectorId: 'sso-connector-id',
+  enterpriseSsoUserInfo: { id: 'sso-user-id' },
+  issuer: 'issuer',
+};
 const userQueries = {
   hasActiveUsers: jest.fn().mockResolvedValue(false),
   hasUserWithEmail: jest.fn().mockResolvedValue(false),
@@ -248,11 +257,19 @@ const createSignInInteraction = ({
       signInExperiences: signInExperiencesWithAdaptiveMfa,
       userGeoLocations,
       userSignInCountries,
+      userSsoIdentities: {
+        findUserSsoIdentityBySsoIdentityId: jest.fn().mockResolvedValue(null),
+        findUserSsoIdentitiesByUserId: jest.fn().mockResolvedValue([]),
+        insert: jest.fn(),
+      },
     },
     { getLogtoConnectors: jest.fn().mockResolvedValue(connectors) },
     {
       users: userLibraries,
-      ssoConnectors,
+      ssoConnectors: {
+        ...ssoConnectors,
+        getSsoConnectorById: jest.fn().mockResolvedValue(wellConfiguredSsoConnector),
+      },
       actions: { runAction: runActionWithValidation },
       jwtCustomizers: { getUserContext },
     }
@@ -336,6 +353,13 @@ const createRegisterInteraction = () => {
 
   return { ...interaction, record };
 };
+
+const createInteractionWithoutSignUpIdentifiers = (interactionResult: Record<string, unknown>) =>
+  createSignInInteraction({
+    interactionEvent: InteractionEvent.Register,
+    interactionResult: { userId: undefined, ...interactionResult },
+    signInExperienceOverrides: { signUp: { identifiers: [], password: false, verify: false } },
+  }).experienceInteraction;
 
 describe('ExperienceInteraction class', () => {
   const tenant = new MockTenant(
@@ -421,9 +445,317 @@ describe('ExperienceInteraction class', () => {
         []
       );
     });
+
+    describe('without sign-up identifiers', () => {
+      const usernameProfile = {
+        username: 'foo',
+        passwordEncrypted: 'password',
+        passwordEncryptionMethod: UsersPasswordEncryptionMethod.Argon2i,
+      };
+      const oneTimeToken = {
+        id: 'one-time-token',
+        type: VerificationType.OneTimeToken,
+        identifier: { type: SignInIdentifier.Email, value: 'invited@logto.io' },
+        verified: true,
+      };
+
+      beforeEach(() => {
+        userLibraries.insertUser.mockClear();
+      });
+
+      it.each([
+        { name: 'an empty profile', interactionResult: {} },
+        { name: 'a username and password', interactionResult: { profile: usernameProfile } },
+        {
+          name: 'an email verification code',
+          interactionResult: { verificationRecords: [emailVerificationRecord.toJson()] },
+          verificationId: emailVerificationRecord.id,
+        },
+        {
+          name: 'a username and password alongside a one-time token',
+          interactionResult: { verificationRecords: [oneTimeToken], profile: usernameProfile },
+        },
+        {
+          name: 'an email other than the one of the one-time token',
+          interactionResult: {
+            verificationRecords: [oneTimeToken, emailVerificationRecord.toJson()],
+          },
+          verificationId: emailVerificationRecord.id,
+        },
+      ])('refuses to create a user from $name', async ({ interactionResult, verificationId }) => {
+        const experienceInteraction = createInteractionWithoutSignUpIdentifiers(interactionResult);
+
+        await expect(experienceInteraction.createUser(verificationId)).rejects.toMatchError(
+          new RequestError({ code: 'user.sign_in_method_not_enabled', status: 422 })
+        );
+        expect(userLibraries.insertUser).not.toHaveBeenCalled();
+      });
+
+      it.each([
+        {
+          name: 'a social identity',
+          interactionResult: {
+            profile: { socialIdentity: { target: 'github', userInfo: { id: 'social-user-id' } } },
+          },
+        },
+        {
+          name: 'an enterprise SSO identity',
+          interactionResult: {
+            profile: {
+              enterpriseSsoIdentity: {
+                identityId: 'sso-user-id',
+                ssoConnectorId: 'sso-connector-id',
+                issuer: 'issuer',
+                detail: {},
+              },
+            },
+          },
+        },
+        {
+          name: 'a one-time token',
+          interactionResult: { verificationRecords: [oneTimeToken] },
+          verificationId: oneTimeToken.id,
+        },
+        {
+          name: 'a one-time token on a retry without its id',
+          interactionResult: {
+            verificationRecords: [oneTimeToken],
+            profile: { primaryEmail: oneTimeToken.identifier.value },
+          },
+        },
+      ])('creates a user from $name', async ({ interactionResult, verificationId }) => {
+        const experienceInteraction = createInteractionWithoutSignUpIdentifiers(interactionResult);
+
+        await experienceInteraction.createUser(verificationId);
+
+        expect(experienceInteraction.identifiedUserId).toBe('uid');
+      });
+    });
   });
 
   describe('sign-in submission', () => {
+    it('returns only the original social connector when a second proof was required', async () => {
+      const { experienceInteraction, signInContext, signInTenant } = createSignInInteraction({
+        signInExperienceOverrides: { showLastSignInMethod: true },
+        interactionResult: {
+          authenticationProofs: [
+            federatedProof(AuthenticationProofRole.Identify),
+            passwordProof(AuthenticationProofRole.Identify),
+          ],
+          verificationRecords: [
+            {
+              id: 'password',
+              type: VerificationType.Password,
+              identifier: { type: SignInIdentifier.Email, value: mockEmail },
+              verified: true,
+            },
+            {
+              id: 'social',
+              type: VerificationType.Social,
+              connectorId: 'github',
+              socialUserInfo: { id: 'social-user-id' },
+            },
+          ],
+        },
+      });
+      jest
+        .spyOn(signInTenant.libraries.socials, 'getConnector')
+        .mockResolvedValue(mockGithubConnector);
+
+      await experienceInteraction.submit();
+
+      expect(signInContext.body).toEqual({
+        redirectTo: 'redirectTo',
+        signInMethod: { type: 'social', connectorId: 'github' },
+      });
+    });
+
+    it.each([true, false])(
+      'returns the sign-in method only when the setting is on (%s)',
+      async (enabled) => {
+        const { experienceInteraction, signInContext } = createSignInInteraction({
+          signInExperienceOverrides: { showLastSignInMethod: enabled },
+          interactionResult: {
+            authenticationProofs: [passwordProof(AuthenticationProofRole.Identify)],
+            verificationRecords: [
+              {
+                id: 'password',
+                type: VerificationType.Password,
+                identifier: { type: SignInIdentifier.Email, value: mockEmail },
+                verified: true,
+              },
+            ],
+          },
+        });
+
+        await experienceInteraction.submit();
+
+        expect(signInContext.body).toStrictEqual({
+          redirectTo: 'redirectTo',
+          ...(enabled && {
+            signInMethod: { type: 'identifier', identifier: SignInIdentifier.Email },
+          }),
+        });
+      }
+    );
+
+    it.each([
+      {
+        name: 'social registration',
+        proof: federatedProof(AuthenticationProofRole.Create),
+        record: {
+          type: VerificationType.Social,
+          connectorId: 'github',
+          socialUserInfo: { id: 'user' },
+        },
+        expected: { type: 'social', connectorId: 'github' },
+      },
+      {
+        name: 'SSO',
+        proof: federatedProof(AuthenticationProofRole.Identify),
+        record: {
+          type: VerificationType.EnterpriseSso,
+          connectorId: 'sso',
+          issuer: 'issuer',
+          enterpriseSsoUserInfo: { id: 'user' },
+        },
+        expected: { type: 'sso' },
+      },
+      {
+        name: 'passkey',
+        proof: passkeyProof(AuthenticationProofRole.Identify),
+        record: { type: VerificationType.SignInPasskey, userId: mockUser.id, verified: true },
+        expected: { type: 'passkey' },
+      },
+    ])('returns the hint for $name', async ({ proof, record, expected }) => {
+      const { experienceInteraction, signInContext, signInTenant } = createSignInInteraction({
+        interactionEvent:
+          proof.role === AuthenticationProofRole.Create
+            ? InteractionEvent.Register
+            : InteractionEvent.SignIn,
+        signInExperienceOverrides: { showLastSignInMethod: true },
+        interactionResult: {
+          authenticationProofs: [proof],
+          verificationRecords: [{ ...record, id: proof.id }],
+        },
+      });
+      jest
+        .spyOn(signInTenant.libraries.socials, 'getConnector')
+        .mockResolvedValue(mockGithubConnector);
+
+      await experienceInteraction.submit();
+      expect(signInContext.body).toEqual({ redirectTo: 'redirectTo', signInMethod: expected });
+    });
+
+    it.each(['original', 'replacement'])(
+      'clears the hint with the %s one-time token record',
+      async (id) => {
+        const { experienceInteraction, signInContext } = createSignInInteraction({
+          signInExperienceOverrides: { showLastSignInMethod: true },
+          interactionResult: {
+            authenticationProofs: [
+              {
+                id: 'original',
+                factor: AuthenticationFactor.Email,
+                role: AuthenticationProofRole.Identify,
+                amr: ['otp'],
+              },
+            ],
+            verificationRecords: [
+              {
+                id,
+                type: VerificationType.OneTimeToken,
+                verified: true,
+                identifier: { type: SignInIdentifier.Email, value: mockEmail },
+              },
+            ],
+          },
+        });
+
+        await experienceInteraction.submit();
+        expect(signInContext.body).toEqual({ redirectTo: 'redirectTo', signInMethod: null });
+      }
+    );
+
+    describe.each([
+      [SignInIdentifier.Email, AuthenticationFactor.Email, VerificationType.EmailVerificationCode],
+      [SignInIdentifier.Phone, AuthenticationFactor.Phone, VerificationType.PhoneVerificationCode],
+    ] as const)('%s code sign-in', (identifier, factor, type) => {
+      const record = {
+        type,
+        identifier: {
+          type: identifier,
+          value: identifier === SignInIdentifier.Email ? mockEmail : '1234567890',
+        },
+        templateType: TemplateType.SignIn,
+        verified: true,
+      };
+      const proof = {
+        id: 'original',
+        factor,
+        class: AuthenticationFactorClass.FirstFactor,
+        amr: ['otp'],
+        role: AuthenticationProofRole.Identify,
+      };
+      it.each(['original', 'replacement'])(
+        'keeps the hint with the %s verification record',
+        async (id) => {
+          const { experienceInteraction, signInContext } = createSignInInteraction({
+            signInExperienceOverrides: { showLastSignInMethod: true },
+            interactionResult: {
+              authenticationProofs: [proof],
+              verificationRecords: [{ ...record, id }],
+            },
+          });
+
+          await experienceInteraction.submit();
+          expect(signInContext.body).toEqual({
+            redirectTo: 'redirectTo',
+            signInMethod: { type: 'identifier', identifier },
+          });
+        }
+      );
+    });
+
+    it.each([
+      {
+        name: 'remembers username when registering via the profile',
+        identifier: SignInIdentifier.Username,
+        user: { ...mockUser, username: 'new-user' },
+        expected: { type: 'identifier', identifier: SignInIdentifier.Username },
+      },
+      {
+        name: 'clears an old hint when the registered user has no password',
+        identifier: SignInIdentifier.Username,
+        user: {
+          ...mockUser,
+          username: 'new-user',
+          passwordEncrypted: null,
+          passwordEncryptionMethod: null,
+        },
+        expected: null,
+      },
+      {
+        name: 'clears an old hint when the registered user has no username',
+        identifier: SignInIdentifier.Email,
+        user: { ...mockUser, username: null },
+        expected: null,
+      },
+    ])('$name without an identify or create proof', async ({ identifier, user, expected }) => {
+      const { experienceInteraction, signInContext } = createSignInInteraction({
+        interactionEvent: InteractionEvent.Register,
+        signInExperienceOverrides: {
+          showLastSignInMethod: true,
+          signUp: { identifiers: [identifier], password: false, verify: false },
+        },
+        interactionResult: { authenticationProofs: [passwordProof(AuthenticationProofRole.Bind)] },
+        user,
+      });
+
+      await experienceInteraction.submit();
+      expect(signInContext.body).toEqual({ redirectTo: 'redirectTo', signInMethod: expected });
+    });
+
     it('runs PostSignIn action before provider interaction result', async () => {
       const { experienceInteraction, provider, runAction, runActionHandler, getUserContext } =
         createSignInInteraction();
@@ -498,8 +830,9 @@ describe('ExperienceInteraction class', () => {
     it('seeds the context a registration established into the login result', async () => {
       // An email + password registration: `createUser()` consumed the email code and the profile
       // established the password.
-      const { experienceInteraction, provider } = createSignInInteraction({
+      const { experienceInteraction, provider, signInContext } = createSignInInteraction({
         interactionEvent: InteractionEvent.Register,
+        signInExperienceOverrides: { showLastSignInMethod: true },
         interactionResult: {
           authenticationProofs: [
             {
@@ -516,6 +849,10 @@ describe('ExperienceInteraction class', () => {
 
       await experienceInteraction.submit();
 
+      expect(signInContext.body).toHaveProperty('signInMethod', {
+        type: 'identifier',
+        identifier: SignInIdentifier.Email,
+      });
       expect(provider.interactionResult).toHaveBeenCalledWith(
         expect.anything(),
         expect.anything(),
@@ -676,7 +1013,8 @@ describe('ExperienceInteraction class', () => {
       expect(provider.interactionResult).toHaveBeenCalledWith(
         expect.anything(),
         expect.anything(),
-        {}
+        {},
+        { mergeWithLastSubmission: false }
       );
       expect(experienceInteraction.toJson().authenticationProofs).toEqual([]);
     });
@@ -776,6 +1114,48 @@ describe('ExperienceInteraction class', () => {
         );
         expect(createUser).not.toHaveBeenCalled();
       });
+
+      it('creates the user on a retry after the action denied the first attempt', async () => {
+        const { experienceInteraction, record, runActionHandler } = createRegisterInteraction();
+        runActionHandler.mockResolvedValueOnce({ action: 'deny' });
+
+        await expect(experienceInteraction.createUser(record.id)).rejects.toMatchObject({
+          code: 'action.registration_denied',
+        });
+        await experienceInteraction.createUser(record.id);
+
+        expect(experienceInteraction.identifiedUserId).toBe('uid');
+      });
+    });
+
+    it.each([
+      { source: 'another verification record', verificationId: 'second_verification_id' },
+      { source: 'the staged profile', verificationId: undefined },
+    ])('refuses to create a second account from $source', async ({ verificationId }) => {
+      const { experienceInteraction, record, runActionHandler, signInTenant } =
+        createRegisterInteraction();
+      const createUser = jest.spyOn(experienceInteraction.provisionLibrary, 'createUser');
+      await experienceInteraction.createUser(record.id);
+
+      experienceInteraction.setVerificationRecord(
+        new PhoneCodeVerification(signInTenant.libraries, signInTenant.queries, {
+          id: 'second_verification_id',
+          type: VerificationType.PhoneVerificationCode,
+          identifier: { type: SignInIdentifier.Phone, value: '12025550123' },
+          templateType: TemplateType.Register,
+          verified: true,
+        })
+      );
+      await experienceInteraction.profile.setProfileWithValidation({ name: 'foo' });
+      const interactionData = experienceInteraction.toJson();
+
+      await expect(experienceInteraction.createUser(verificationId)).rejects.toMatchError(
+        new RequestError({ code: 'session.identity_conflict', status: 409 })
+      );
+
+      expect(runActionHandler).toHaveBeenCalledTimes(1);
+      expect(createUser).toHaveBeenCalledTimes(1);
+      expect(experienceInteraction.toJson()).toEqual(interactionData);
     });
 
     it('updates user when PostSignIn action returns updateUser', async () => {
@@ -3636,15 +4016,261 @@ describe('ExperienceInteraction class', () => {
     );
   });
 
-  describe('completion guards with unconsumed verification records', () => {
-    const ssoRecord = {
-      id: 'sso-verification-id',
-      type: VerificationType.EnterpriseSso,
-      connectorId: 'sso-connector-id',
-      enterpriseSsoUserInfo: { id: 'sso-user-id' },
-      issuer: 'issuer',
+  describe('enterprise SSO connector MFA bypass', () => {
+    const { SignIn, Register } = InteractionEvent;
+    const usedConnectorId = ssoRecord.connectorId;
+    const otherConnectorId = 'other-connector';
+
+    const stagedIdentity = {
+      identityId: ssoRecord.enterpriseSsoUserInfo.id,
+      issuer: ssoRecord.issuer,
+      ssoConnectorId: otherConnectorId,
+      detail: {},
     };
 
+    const createSsoInteraction = ({
+      interactionEvent = SignIn,
+      user = mockUserWithMfaVerifications,
+      policy = MfaPolicy.Mandatory,
+      factors = [MfaFactor.TOTP],
+      bypassMfaByConnectorId = { [usedConnectorId]: true },
+      linkedConnectorId = usedConnectorId,
+      organizationRequiresMfa = false,
+      signInExperienceOverrides,
+      interactionResult,
+    }: {
+      interactionEvent?: InteractionEvent;
+      user?: User;
+      policy?: MfaPolicy;
+      factors?: MfaFactor[];
+      bypassMfaByConnectorId?: Record<string, boolean>;
+      /** The connector the SSO identity of the user is linked through, empty when not linked. */
+      linkedConnectorId?: string;
+      organizationRequiresMfa?: boolean;
+      signInExperienceOverrides?: Partial<SignInExperience>;
+      interactionResult?: Record<string, unknown>;
+    } = {}) => {
+      const interaction = createSignInInteraction({
+        interactionEvent,
+        user,
+        signInExperienceOverrides: {
+          mfa: {
+            policy,
+            factors,
+            organizationRequiredMfaPolicy: OrganizationRequiredMfaPolicy.Mandatory,
+          },
+          ...signInExperienceOverrides,
+        },
+        interactionResult: {
+          authenticationProofs: [
+            {
+              ...federatedProof(
+                interactionEvent === Register
+                  ? AuthenticationProofRole.Create
+                  : AuthenticationProofRole.Identify
+              ),
+              id: ssoRecord.id,
+            },
+          ],
+          verificationRecords: [ssoRecord],
+          ...interactionResult,
+        },
+      });
+      const { libraries, queries } = interaction.signInTenant;
+      jest.spyOn(libraries.ssoConnectors, 'getSsoConnectorById').mockImplementation(async (id) => {
+        const bypassMfa = bypassMfaByConnectorId[id];
+
+        if (bypassMfa === undefined) {
+          throw new RequestError({ code: 'connector.not_found', status: 404 });
+        }
+
+        return { ...wellConfiguredSsoConnector, id, bypassMfa };
+      });
+      jest.spyOn(queries.userSsoIdentities, 'findUserSsoIdentityBySsoIdentityId').mockResolvedValue(
+        linkedConnectorId
+          ? {
+              ...stagedIdentity,
+              id: 'user-sso-identity-id',
+              tenantId: 'default',
+              userId: user.id,
+              ssoConnectorId: linkedConnectorId,
+              createdAt: 0,
+              updatedAt: 0,
+            }
+          : null
+      );
+      jest
+        .spyOn(queries.organizations.relations.users, 'getOrganizationsByUserId')
+        .mockResolvedValue([{ isMfaRequired: organizationRequiresMfa }] as OrganizationWithRoles[]);
+
+      return interaction;
+    };
+
+    describe.each(Object.values(MfaPolicy))('bypass on, %s policy', (policy) => {
+      it.each([
+        { event: SignIn, name: 'with', user: mockUserWithMfaVerifications },
+        { event: SignIn, name: 'without', user: mockUser },
+        { event: Register, name: 'without', user: mockUser },
+      ])('completes $event $name a factor and without an MFA step', async ({ event, user }) => {
+        const { experienceInteraction, provider } = createSsoInteraction({
+          interactionEvent: event,
+          user,
+          policy,
+          organizationRequiresMfa: true,
+        });
+
+        await expect(experienceInteraction.canBindMfa()).resolves.toBe(true);
+        await experienceInteraction.submit();
+        expect(provider.interactionResult).toHaveBeenCalledWith(
+          expect.anything(),
+          expect.anything(),
+          expect.objectContaining({ login: { accountId: user.id, amr: ['fed'] } })
+        );
+      });
+    });
+
+    it.each([
+      {
+        event: SignIn,
+        acr: LogtoAcr.FirstFactor,
+        user: mockUserWithMfaVerifications,
+        code: 'session.step_up.require_verification',
+      },
+      {
+        event: SignIn,
+        acr: LogtoAcr.Mfa,
+        user: mockUserWithMfaVerifications,
+        code: 'session.step_up.require_verification',
+      },
+      { event: Register, acr: LogtoAcr.FirstFactor, user: mockUser, code: 'user.missing_mfa' },
+    ])(
+      'bypass on: answers a requested $acr on $event with $code',
+      async ({ event, acr, user, code }) => {
+        const { experienceInteraction } = createSsoInteraction({
+          interactionEvent: event,
+          user,
+          interactionResult: { authenticationContext: { requestedAcrValues: [acr] } },
+        });
+
+        await expect(experienceInteraction.submit()).rejects.toMatchObject({ code });
+      }
+    );
+
+    it('bypass on: challenges for a requested mfa after a password proved the first factor', async () => {
+      const { experienceInteraction } = createSsoInteraction({
+        interactionResult: {
+          authenticationContext: { requestedAcrValues: [LogtoAcr.Mfa] },
+          authenticationProofs: [
+            { ...federatedProof(AuthenticationProofRole.Identify), id: ssoRecord.id },
+            passwordProof(AuthenticationProofRole.Identify),
+          ],
+        },
+      });
+
+      await expect(experienceInteraction.submit()).rejects.toMatchObject({
+        code: 'session.mfa.require_mfa_verification',
+      });
+    });
+
+    describe.each([SignIn, Register])('bypass off, %s', (interactionEvent) => {
+      const bypassMfaByConnectorId = { [usedConnectorId]: false };
+
+      it.each([
+        { name: 'a mandatory policy', policy: MfaPolicy.Mandatory, code: 'user.missing_mfa' },
+        {
+          name: 'an organization requirement',
+          policy: MfaPolicy.NoPrompt,
+          organizationRequiresMfa: true,
+          code: 'user.missing_mfa',
+        },
+        {
+          name: 'an optional policy',
+          policy: MfaPolicy.PromptAtSignInAndSignUp,
+          code: 'user.suggest_mfa',
+        },
+      ])('answers $name with $code', async ({ policy, organizationRequiresMfa = false, code }) => {
+        const { experienceInteraction, provider, signInUserQueries } = createSsoInteraction({
+          interactionEvent,
+          user: mockUser,
+          policy,
+          organizationRequiresMfa,
+          bypassMfaByConnectorId,
+        });
+
+        await expect(experienceInteraction.submit()).rejects.toMatchObject({ code });
+        expect(signInUserQueries.updateUserById).not.toHaveBeenCalled();
+        expect(provider.interactionResult).not.toHaveBeenCalled();
+      });
+
+      it('completes without MFA factors, a mandatory profile or a passkey prompt', async () => {
+        const { experienceInteraction, provider } = createSsoInteraction({
+          interactionEvent,
+          user: { ...mockUser, username: null },
+          factors: [],
+          bypassMfaByConnectorId,
+          signInExperienceOverrides: {
+            signUp: { identifiers: [SignInIdentifier.Username], password: false, verify: false },
+            passkeySignIn: { enabled: true, showPasskeyButton: true, allowAutofill: true },
+          },
+        });
+
+        await experienceInteraction.submit();
+        expect(provider.interactionResult).toHaveBeenCalled();
+      });
+    });
+
+    it.each([
+      { name: 'linked', linkedConnectorId: otherConnectorId },
+      {
+        name: 'being linked',
+        linkedConnectorId: '',
+        interactionResult: { profile: { enterpriseSsoIdentity: stagedIdentity } },
+      },
+    ])(
+      'applies the bypass of the connector the identity is $name through',
+      async ({ name: _, ...options }) => {
+        const createInteraction = (user: User, bypassMfa: boolean) =>
+          createSsoInteraction({
+            ...options,
+            user,
+            bypassMfaByConnectorId: { [usedConnectorId]: true, [otherConnectorId]: bypassMfa },
+          }).experienceInteraction;
+
+        const enrolled = createInteraction(mockUserWithMfaVerifications, false);
+        await expect(enrolled.submit()).rejects.toMatchObject({
+          code: 'session.mfa.require_mfa_verification',
+        });
+        await expect(enrolled.canBindMfa()).resolves.toBe(false);
+
+        await expect(createInteraction(mockUser, false).submit()).rejects.toMatchObject({
+          code: 'user.missing_mfa',
+        });
+
+        const exempt = createInteraction(mockUserWithMfaVerifications, true);
+        await expect(exempt.guardMfaVerificationStatus()).resolves.toBe(
+          MfaVerificationReason.SsoExempt
+        );
+      }
+    );
+
+    it.each([SignIn, Register])(
+      'writes nothing on %s when a connector cannot be loaded',
+      async (interactionEvent) => {
+        const { experienceInteraction, provider, signInUserQueries } = createSsoInteraction({
+          interactionEvent,
+          bypassMfaByConnectorId: {},
+        });
+
+        await expect(experienceInteraction.submit()).rejects.toMatchObject({
+          code: 'connector.not_found',
+        });
+        expect(signInUserQueries.updateUserById).not.toHaveBeenCalled();
+        expect(provider.interactionResult).not.toHaveBeenCalled();
+      }
+    );
+  });
+
+  describe('completion guards with unconsumed verification records', () => {
     it('does not let an unconsumed verified social record skip the mandatory profile', async () => {
       const { experienceInteraction, signInTenant, provider } = createSignInInteraction({
         user: { ...mockUser, username: null },

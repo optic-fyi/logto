@@ -63,6 +63,8 @@ const description = {
     '以下にアカウントの詳細を入力して、セキュリティを高めてください。',
   create_your_account: 'アカウントを作成する',
   sign_in_to_your_account: 'アカウントにサインインする',
+  last_used: '前回のログイン',
+  last_sign_in_method: '前回は{{method}}でサインインしました',
   device_activation: 'デバイスの有効化',
   device_activation_description:
     'デバイスに表示されているコードを入力してください。コードが一致していることを確認し、このデバイスへのサインインを続けてください。',
@@ -150,7 +152,6 @@ const description = {
   consented: '同意済み',
   consent_required: '同意が必要です',
   new_permissions_requested: '新しく要求された権限',
-  already_approved_permissions: '承認済みの権限',
   search_organizations: '組織を検索',
   select_an_organization: '組織を選択',
   no_organizations_found: '組織が見つかりません',

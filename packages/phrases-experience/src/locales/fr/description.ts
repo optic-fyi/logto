@@ -64,6 +64,8 @@ const description = {
     'Pour une sécurité accrue, veuillez compléter les détails du compte ci-dessous.',
   create_your_account: 'Créer votre compte',
   sign_in_to_your_account: 'Connectez-vous à votre compte',
+  last_used: 'Dernière connexion',
+  last_sign_in_method: 'Dernier accès · {{method}}',
   device_activation: "Activation de l'appareil",
   device_activation_description:
     "Entrez le code affiché sur votre appareil. Assurez-vous qu'il correspond, puis continuez pour vous connecter à cet appareil.",
@@ -158,7 +160,6 @@ const description = {
   consented: 'Consentement donné',
   consent_required: 'Consentement requis',
   new_permissions_requested: 'Nouvelles autorisations demandées',
-  already_approved_permissions: 'Autorisations déjà approuvées',
   search_organizations: 'Rechercher des organisations',
   select_an_organization: 'Sélectionner une organisation',
   no_organizations_found: 'Aucune organisation trouvée',

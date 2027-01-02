@@ -8,12 +8,12 @@ import {
 import { deduplicate } from '@silverhand/essentials';
 import type { Provider, Session } from 'oidc-provider';
 
-import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
+import { type ApplicationGrantInstance } from '#src/queries/oidc-model-instance.js';
 import { type SessionInstanceWithExtension } from '#src/queries/oidc-session-extensions.js';
 import type Queries from '#src/tenants/Queries.js';
 
-import { revokeGrantChain, revokeUserGrantById, revokeUserGrantsByIds } from './grant.js';
+import { createRevokeUserApplication, revokeGrantChain, revokeUserGrantsByIds } from './grant.js';
 import { runNamedTasksWithSummary, serializeErrorCause } from './utils.js';
 
 export { consent, getMissingScopes } from './consent.js';
@@ -45,11 +45,7 @@ const formatSessionWithExtension = (session: SessionInstanceWithExtension) => {
   };
 };
 
-const formatApplicationGrant = (
-  grant: Awaited<
-    ReturnType<Queries['oidcModelInstances']['findUserActiveApplicationGrants']>
-  >[number]
-) => {
+const formatApplicationGrant = (grant: ApplicationGrantInstance) => {
   const payloadResult = userApplicationGrantPayloadGuard.safeParse(grant.payload);
 
   if (!payloadResult.success) {
@@ -137,27 +133,60 @@ export const createSessionLibrary = (queries: Queries) => {
     return formatSessionWithExtension(result);
   };
 
+  const findUserApplicationConsents = async (userId: string) => {
+    const { userConsentOrganizations, userConsentUsers } = queries.applications;
+    const [organizationConsents, applications] = await Promise.all([
+      userConsentOrganizations.findApplicationConsentsByUserId(userId),
+      userConsentUsers.findApplicationsByUserId(userId),
+    ]);
+
+    const idsWithOrganizations = new Set(
+      organizationConsents.map(({ application }) => application.id)
+    );
+    const userOnlyConsents = applications
+      .filter(({ id }) => !idsWithOrganizations.has(id))
+      .map((application) => ({ application, organizations: [] }));
+
+    return organizationConsents
+      .concat(userOnlyConsents)
+      .toSorted(({ application: left }, { application: right }) => {
+        const byName = left.name.localeCompare(right.name);
+
+        return byName === 0 ? left.id.localeCompare(right.id) : byName;
+      });
+  };
+
   const findUserApplicationGrants = async (
     userId: string,
     applicationType?: 'thirdParty' | 'firstParty'
   ) => {
     const [applicationGrants, cimdGrants, applicationConsents] = await Promise.all([
-      queries.oidcModelInstances.findUserActiveApplicationGrants(userId, applicationType),
+      queries.oidcModelInstances.findUserRegisteredApplicationGrants(userId, applicationType),
       // CIMD clients are third-party by definition, so the `firstParty` filter skips their
       // query entirely.
-      applicationType === 'firstParty'
-        ? []
-        : queries.oidcModelInstances.findUserActiveCimdGrants(userId),
-      // DEV: Incremental organization consent
-      EnvSet.values.isDevFeaturesEnabled && applicationType !== 'firstParty'
-        ? queries.applications.userConsentOrganizations.findApplicationConsentsByUserId(userId)
-        : undefined,
+      applicationType === 'firstParty' ? [] : queries.oidcModelInstances.findUserCimdGrants(userId),
+      applicationType === 'firstParty' ? undefined : findUserApplicationConsents(userId),
     ]);
 
     return {
       grants: [...applicationGrants, ...cimdGrants].map((grant) => formatApplicationGrant(grant)),
       ...(applicationConsents && { applicationConsents }),
     };
+  };
+
+  const revokeUserGrantById = async (provider: Provider, userId: string, grantId: string) => {
+    // Grant.find hides grants pending cleanup. Read the stored payload to check ownership on retry.
+    const grant = await queries.oidcModelInstances.findPayloadById('Grant', grantId);
+
+    if (grant?.accountId !== userId) {
+      throw new RequestError({ code: 'oidc.invalid_grant', status: 404 });
+    }
+
+    if (typeof grant.exp === 'number' && grant.exp <= Date.now() / 1000) {
+      return;
+    }
+
+    await revokeGrantChain(provider, grantId);
   };
 
   const revokeSessionAssociatedGrants = async ({
@@ -319,6 +348,7 @@ export const createSessionLibrary = (queries: Queries) => {
     findUserActiveSessionWithExtension,
     findUserApplicationGrants,
     revokeSessionAssociatedGrants,
+    revokeUserApplication: createRevokeUserApplication(queries),
     revokeUserGrantById,
     revokeUserGrantsByIds,
     removeUserSessionAuthorizationByGrantId,

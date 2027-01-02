@@ -1,3 +1,4 @@
+import { getTermsUrl } from '@experience/shared/utils/terms-url';
 import { useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -6,10 +7,16 @@ import PageContext from '@ac/Providers/PageContextProvider/PageContext';
 import styles from './index.module.scss';
 
 const PageFooter = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { experienceSettings } = useContext(PageContext);
-  const { termsOfUseUrl, privacyPolicyUrl, supportEmail, supportWebsiteUrl } =
-    experienceSettings ?? {};
+  const {
+    appendUiLocalesToTermsUrls,
+    termsOfUseUrl,
+    privacyPolicyUrl,
+    supportEmail,
+    supportWebsiteUrl,
+  } = experienceSettings ?? {};
+  const language = appendUiLocalesToTermsUrls ? i18n.language : undefined;
   // Use `||` to treat empty string as missing so the mailto fallback works
   // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
   const supportLink = supportWebsiteUrl || (supportEmail ? `mailto:${supportEmail}` : undefined);
@@ -20,12 +27,16 @@ const PageFooter = () => {
     <footer className={hasLinks ? styles.footer : styles.footerNoLinks}>
       <div className={styles.links}>
         {termsOfUseUrl && (
-          <a href={termsOfUseUrl} target="_blank" rel="noopener noreferrer">
+          <a href={getTermsUrl(termsOfUseUrl, language)} target="_blank" rel="noopener noreferrer">
             {t('description.terms_of_use')}
           </a>
         )}
         {privacyPolicyUrl && (
-          <a href={privacyPolicyUrl} target="_blank" rel="noopener noreferrer">
+          <a
+            href={getTermsUrl(privacyPolicyUrl, language)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             {t('description.privacy_policy')}
           </a>
         )}

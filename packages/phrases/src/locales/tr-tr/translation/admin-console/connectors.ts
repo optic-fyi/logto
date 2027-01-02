@@ -18,6 +18,34 @@ const connectors = {
   placeholder_description:
     'Logto, çok sayıda kullanılan sosyal oturum açma bağlayıcısı sağlamıştır. Bu arada, standart protokollerle kendi bağlayıcınızı oluşturabilirsiniz.',
   save_and_done: 'Kaydet ve bitir',
+  sms: {
+    setup:
+      'Logto’nun yerleşik hizmetini veya üçüncü taraf bir sağlayıcıyı kullanarak doğrulama kodlarını SMS ile gönderin. <a>Daha fazla bilgi edinin</a>',
+    external_setup:
+      'Doğrulama kodları göndermek için bir SMS sağlayıcısı bağlayın. <a>Daha fazla bilgi edinin</a>',
+    charge:
+      'Bu test gerçek bir SMS gönderir. Sağlayıcı SMS’i kabul ettiğinde ücreti ön ödemeli bakiyenizden düşeriz. Mesaj daha sonra teslim edilemese bile ücret alınır. Test kodları hiçbir zaman doğrulanmadığından Twilio Verify ücreti daha sonra iade edilir.',
+    rate: '{{country}} · SMS başına {{price}}',
+    accepted: 'Sağlayıcı kabul etti',
+    test_success: 'Test SMS’inin telefonunuza gelip gelmediğini kontrol edin.',
+    test_rejected:
+      'Test SMS’i reddedildi. Telefon numarasını kontrol edin veya daha sonra tekrar deneyin.',
+    paused: 'Günlük limitiniz $0 olduğu için SMS gönderimi duraklatıldı.',
+    limit:
+      'Bugün kalan bütçeniz bu SMS’in ücretini karşılamıyor. Günlük harcama tutarı her gün 00:00 UTC’de sıfırlanır.',
+    balance: 'Ön ödemeli bakiyeniz bu SMS’in ücretini karşılamıyor.',
+    disabled: 'Bu ülkeye SMS gönderimi etkin değil: {{country}}.',
+    unsaved:
+      'Test SMS’i göndermeden önce bu ülkeyle ilgili değişiklikleri kaydedin veya iptal edin: {{country}}.',
+    unsupported: 'Bu ülkeye SMS gönderimi desteklenmiyor: {{country}}.',
+    plan: 'Yerleşik SMS hizmeti için Pro veya Enterprise planı gerekir.',
+    admin: 'Bir kiracı yöneticisinden bu ayarı değiştirmesini isteyin.',
+    edit_limit: 'Limiti düzenle',
+    enable: 'Ülkeyi etkinleştir',
+    coverage: 'Desteklenen ülkeleri görüntüle',
+    verification_limits:
+      'Doğrulama kodlarının geçerlilik süresi {{duration}} olup en fazla {{attempts}} deneme yapılabilir.',
+  },
   type: {
     email: 'E-posta bağlayıcısı',
     sms: 'SMS bağlayıcısı',

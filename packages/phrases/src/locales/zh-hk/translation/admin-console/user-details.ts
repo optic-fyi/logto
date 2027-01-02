@@ -173,35 +173,26 @@ const user_details = {
     description:
       '使用 Logto 作為身分提供者來授權第三方應用程式。檢視並管理此使用者已授權存取的應用程式。',
     field_name: '已授權第三方應用程式',
-    multiple_authorized: '此使用者已授權多個第三方應用程式與服務。',
     not_authorized: '此使用者尚未授權任何第三方應用程式或服務。',
-    name_column: '名稱',
-    app_id_column: '應用程式 ID',
     access_created_at_column: '授權建立時間',
     no_active_device_authorizations: '已無有效的裝置授權',
-    revoke_access_title: '要撤銷存取權嗎？',
-    revoke_access_description:
-      '此操作會撤銷該應用程式在所有裝置上存取此使用者帳戶的權限。使用者必須重新授權才能恢復存取。先前已簽發的存取權杖可能在過期前仍然有效。',
     organizations: '已授權組織：',
     show_more: '另有 {{count}} 個組織',
     show_less: '收起組織',
     revoke_organization_access: '撤銷授權',
     revoke_organization_access_title: '撤銷 {{app}} 對 {{organization}} 的存取權？',
     revoke_organization_access_description:
-      '只撤銷 {{user}} 授予 {{app}} 存取 {{organization}} 的權限。{{user}} 的組織成員資格和其他授權維持不變。',
+      '只撤銷此用戶授予 {{app}} 存取 {{organization}} 的權限。此用戶的組織成員資格和其他授權維持不變。',
     revoke_all: '撤銷全部授權',
     revoke_all_title: '撤銷 {{app}} 的全部授權？',
     revoke_all_description:
-      '將撤銷 {{app}} 在所有裝置上存取 {{user}} 帳戶的權限，並清除這個應用程式的所有組織授權。{{user}} 必須重新授權才能恢復存取。',
-    revoke_organizations_description:
-      '將清除 {{user}} 為 {{app}} 保留的所有組織授權：{{organizations}}。',
+      '將撤銷此用戶授予 {{app}} 的所有存取權。如需恢復存取，用戶必須重新授權。',
     token_warning: '已發出的存取權杖在到期前可能仍然有效。',
     revoke_organization_access_failed:
       '無法撤銷 {{app}} 對 {{organization}} 的存取權，請稍後再試。',
-    clear_failed: '無法清除組織授權，未嘗試撤銷裝置授權。',
+    revoke_all_failed: '無法撤銷 {{app}} 的全部授權，請稍後再試。',
     grants_failed: '未能撤銷 {{app}} 的 {{count}} 項裝置授權，請稍後再試。',
     grants_failed_other: '未能撤銷 {{app}} 的 {{count}} 項裝置授權，請稍後再試。',
-    cleanup_failed: '已撤銷 {{app}} 的裝置授權，但未完全清除工作階段資料。',
   },
   connections: {
     title: '連接',

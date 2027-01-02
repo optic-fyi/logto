@@ -13,14 +13,23 @@ const tenants = {
     license: 'ライセンス',
   },
   messaging: {
-    title: 'メッセージング',
+    title: 'メッセージ残高',
+    sms_today: '本日の SMS 利用料',
+    last_top_up: '前回のチャージ',
+    edit_limit: '上限を編集',
+    ready: '準備完了',
+    paused: '1 日の上限が $0 のため、SMS 送信を停止しています。',
+    limit_reached: 'SMS の 1 日の上限に達しました。',
+    limit_too_low:
+      '1 日の上限が SMS 1 通の料金 ({{price}}) を下回っています。{{minimum}} 以上に設定してください。',
+    reset: '毎日 {{time}} にリセット',
+    available_today: '本日の利用可能額：{{amount}}',
+    balance_only: '利用可能な残高を超えて支払うことはできません。',
     balance: 'ウォレット残高',
     balance_description:
       '組み込み SMS サービス用のプリペイドクレジットです。購入したクレジットに有効期限はありません。',
     top_up: 'チャージ',
     amount: '追加するクレジット（USD）',
-    platform_fee: 'プラットフォーム手数料',
-    total: '税抜合計',
     checkout: '支払いへ進む',
     amount_error: '{{min}} から {{max}} までの金額を、小数点以下 2 桁以内で入力してください。',
     checkout_pending:
@@ -35,11 +44,20 @@ const tenants = {
     limit_error: '0 以上の金額を、小数点以下 2 桁以内で入力してください。',
     countries: 'SMS 送信を許可する国',
     countries_description:
-      'SMS は選択した国にのみ送信できます。受け付けられたメッセージごとに料金が発生し、未配信のメッセージも返金対象外です。',
+      'SMS は選択した国にのみ送信できます。送信が受け付けられた SMS 1 通ごとに、Twilio Verify の利用料と通信事業者の配信料を実費で請求します。コードが認証されなかった場合、Twilio Verify の利用料は返金されます。通信事業者の配信料は返金されません。',
     country: '国または地域',
     rate: '単価（USD）',
     unsupported: '非対応',
-    search_countries: '国または地域を検索',
+    view_pricing: '対応国・地域と料金を表示',
+    pricing: 'SMS の対応地域と料金',
+    pricing_description:
+      'Pro と Enterprise で SMS を利用できます。送信が受け付けられた SMS 1 通ごとに、Twilio Verify の利用料と通信事業者の配信料を実費で請求します。コードが認証されなかった場合、Twilio Verify の利用料は返金されます。設定後に送信先を有効にしてください。',
+    minimum_top_up: '最低チャージ額は {{minimum}} です。',
+    search_countries: '国、地域、国際電話番号の国コードで検索',
+    enabled_count: '{{total}} 件が有効',
+    enabled_count_unsaved: '{{total}} 件が有効（未保存）',
+    no_matching_country: '一致する国または地域がありません',
+    no_longer_supported: '{{country}} はサポート対象外になりました。保存する前に削除してください。',
     no_countries: 'SMS を送信する前に、少なくとも 1 つの国を有効にしてください。',
     empty_balance: 'ウォレットの残高がありません。SMS を送信するにはチャージしてください。',
     low_balance: '残高が $5 未満です。SMS 配信の中断を防ぐため、チャージしてください。',
@@ -165,6 +183,31 @@ const tenants = {
       'このテナントへのアクセスは閲覧のみです。変更が必要な場合は、テナント管理者に依頼してください。',
     hidden: '閲覧者には非表示',
   },
+  linked_tenant: {
+    development: '連携する開発テナント',
+    production: 'リンクされた本番テナント',
+    not_linked: '未リンク',
+    unlinked_dev_description:
+      'Pro または Enterprise テナントの設定で、このテナントを「連携する開発テナント」としてリンクしてください。リンク後は、90 日を超えて保持するテストユーザーを最大 10 人まで選択できます。',
+    placeholder: '開発テナントを選択',
+    description:
+      '連携した開発テナントでは、最大 10 人のテストユーザーを 90 日を超えて保持できます。',
+    dev_description:
+      'このテナントは本番テナントにリンクされているため、最大 10 人のテストユーザーを 90 日を超えて保持できます。',
+    free_description: '開発テナントをリンクするには、Pro または Enterprise プランが必要です。',
+    link: 'テナントをリンク',
+    unlink: 'リンクを解除',
+    no_tenants:
+      '選択できるテナントがありません。リンクできるのは、あなたが管理者で、まだリンクされていない開発テナントのみです。',
+    unlink_title: '{{devTenant}} と {{tenant}} のリンクを解除しますか？',
+    unlink_warning:
+      'Logto Cloud は次回の定期クリーンアップで、{{tenant}} 内の作成から 90 日を超えたすべてのユーザーアカウントを削除します。',
+    convert:
+      '{{devTenant}} は {{tenant}} と連携している開発テナントです。変換が成功するとリンクは自動的に解除され、{{devTenant}} のすべてのユーザーは保持されます。',
+    cancel: 'フリープランにダウングレードすると、開発テナントとのリンクが直ちに解除されます。',
+    delete_dev: 'このテナントを削除すると、{{tenant}} とのリンクは自動的に解除されます。',
+    delete_production: 'このテナントを削除すると、開発テナントとのリンクは自動的に解除されます。',
+  },
   deletion_card: {
     title: '削除',
     tenant_deletion: 'テナントの削除',
@@ -218,6 +261,8 @@ const tenants = {
     title: 'テナントを削除します',
     description_line1:
       'あなたはテナント "<span>{{name}}</span>" を環境接尾辞タグ "<span>{{tag}}</span>" と共に削除してもよろしいでしょうか？ この操作は取り消すことができず、すべてのデータとテナント情報が永久に削除されます。',
+    messaging_credits:
+      'メッセージ残高が {{balance}} USD 残っています。削除後は、この残高の利用やコンソールでの請求書の表示ができなくなります。自動返金は行われません。返金をご希望の場合は、テナントを削除する前に<supportLink>サポートにお問い合わせください</supportLink>。先に<invoiceLink>請求書を保存</invoiceLink>してください。',
     description_line2:
       'テナントを削除する前に、お手伝いできることがあるかもしれません。 <span><a>電子メールでお問い合わせ</a></span>',
     description_line3:

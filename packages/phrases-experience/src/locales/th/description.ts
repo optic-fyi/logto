@@ -60,6 +60,8 @@ const description = {
   continue_with_more_information: 'เพื่อความปลอดภัย กรุณากรอกรายละเอียดบัญชีด้านล่างให้ครบถ้วน',
   create_your_account: 'สร้างบัญชีของคุณ',
   sign_in_to_your_account: 'เข้าสู่บัญชีของคุณ',
+  last_used: 'ใช้ล่าสุด',
+  last_sign_in_method: 'เข้าสู่ระบบครั้งล่าสุดด้วย {{method}}',
   device_activation: 'เปิดใช้งานอุปกรณ์',
   device_activation_description:
     'ป้อนรหัสที่แสดงบนอุปกรณ์ของคุณ ตรวจสอบให้แน่ใจว่าตรงกัน จากนั้นดำเนินการเข้าสู่ระบบบนอุปกรณ์นี้',
@@ -151,7 +153,6 @@ const description = {
   consented: 'ให้ความยินยอมแล้ว',
   consent_required: 'ต้องให้ความยินยอม',
   new_permissions_requested: 'สิทธิ์ใหม่ที่ร้องขอ',
-  already_approved_permissions: 'สิทธิ์ที่อนุมัติแล้ว',
   search_organizations: 'ค้นหาองค์กร',
   select_an_organization: 'เลือกองค์กร',
   no_organizations_found: 'ไม่พบองค์กร',

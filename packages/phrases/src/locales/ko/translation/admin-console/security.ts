@@ -51,6 +51,10 @@ const security = {
       description:
         '시각적 퍼즐 없이 개인정보 보호를 우선하고 GDPR을 준수하는 작업 증명 방식 CAPTCHA입니다.',
     },
+    fcaptcha: {
+      name: 'FCaptcha',
+      description: '사용자를 방해하지 않고 백그라운드에서 봇을 감지하는 자체 호스팅 CAPTCHA입니다.',
+    },
   },
   captcha_details: {
     back_to_security: '보안으로 돌아가기',
@@ -76,6 +80,10 @@ const security = {
     friendly_captcha_api_endpoint: 'API 엔드포인트',
     friendly_captcha_api_endpoint_global: '글로벌',
     friendly_captcha_api_endpoint_eu: 'EU',
+    fcaptcha_endpoint: 'FCaptcha 엔드포인트',
+    fcaptcha_endpoint_placeholder: 'https://fcaptcha.example.com',
+    fcaptcha_endpoint_error:
+      '인증 정보, 쿼리 매개변수, 프래그먼트, 와일드카드가 없는 HTTP 또는 HTTPS 기본 URL을 입력하세요.',
     deletion_description: '이 CAPTCHA 제공자를 삭제하시겠습니까?',
     captcha_deleted: 'CAPTCHA 제공자가 성공적으로 삭제되었습니다',
     setup_captcha: 'CAPTCHA 설정',
@@ -132,6 +140,8 @@ const security = {
     card_title: '인증 코드',
     card_description:
       '로그인, 가입, 비밀번호 재설정 흐름에서 사용되는 인증 코드의 만료 시간과 최대 재시도 횟수를 설정하세요.',
+    managed_sms_notice:
+      'SMS 인증 코드에는 SMS 연동의 제한(유효 시간 {{duration}}, 최대 시도 횟수 {{attempts}}회)이 적용돼요. 이 설정은 이메일 인증 코드에만 적용돼요.',
     enable: {
       title: '인증 코드 설정 사용자 지정',
       description: '인증 코드 만료 시간과 최대 재시도 횟수를 사용자 지정할 수 있도록 허용해요.',

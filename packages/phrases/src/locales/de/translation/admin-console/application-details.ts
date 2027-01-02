@@ -81,7 +81,16 @@ const application_details = {
     'Durch Aktivierung dieser Konfiguration kann Logto immer Auffrischungstoken ausgeben, unabhängig davon, ob "prompt=consent" in der Authentifizierungsanforderung angegeben ist. Diese Praxis wird jedoch nur empfohlen, wenn es notwendig ist, da sie nicht mit OpenID Connect kompatibel ist und möglicherweise Probleme verursachen kann.',
   refresh_token_ttl: 'Ablaufzeit des Auffrischungstokens in Tagen',
   refresh_token_ttl_tip:
-    'Die Zeitdauer, für die ein Auffrischungstoken verwendet werden kann, um neue Zugriffstoken anzufordern, bevor es abläuft und ungültig wird. Tokenanfragen verlängern die Ablaufzeit des Auffrischungstokens auf diesen Wert.',
+    'Die Zeitdauer, für die ein Auffrischungstoken verwendet werden kann, um neue Zugriffstoken anzufordern, bevor es abläuft und ungültig wird.',
+  grant_ttl: 'Grant-Gültigkeitsdauer (TTL) in Tagen',
+  grant_ttl_tip:
+    'Die maximale Dauer, für die ein Benutzerautorisierungs-Grant für diese Anwendung gültig bleibt, selbst bei aktivierter Rotation von Auffrischungstoken. Gilt nur für neue Grants; leer lassen, um den Standardwert von 180 Tagen zu verwenden. <a>Erfahren Sie mehr</a>',
+  grant_ttl_greater_than_refresh_token_ttl_spa:
+    'Bei Single-Page-Anwendungen verlängert die Rotation von Auffrischungstoken die Ablaufzeit nicht, sodass Auffrischungstoken weiterhin nach der Auffrischungstoken-TTL ablaufen.',
+  grant_ttl_greater_than_refresh_token_ttl_no_rotation:
+    'Bei deaktivierter Rotation von Auffrischungstoken werden Auffrischungstoken nicht erneuert und laufen weiterhin nach der Auffrischungstoken-TTL ab.',
+  grant_ttl_less_than_refresh_token_ttl:
+    'Auffrischungstoken können nach Ablauf des Grants nicht mehr verwendet werden, sodass die effektive Lebensdauer durch die Grant-TTL begrenzt wird.',
   rotate_refresh_token: 'Auffrischungstoken drehen',
   rotate_refresh_token_label:
     'Wenn diese Option aktiviert ist, wird Logto ein neues Auffrischungstoken für Tokenanfragen ausgeben, wenn 70% der ursprünglichen Zeit bis zum Ablauf (TTL) verstrichen sind oder bestimmte Bedingungen erfüllt sind. <a>Erfahren Sie mehr</a>',
@@ -178,13 +187,15 @@ const application_details = {
   branding: {
     name: 'Branding',
     description:
-      'Passen Sie den Anzeigenamen und das Logo Ihrer Anwendung auf dem Einwilligungsbildschirm an.',
+      'Passen Sie das App-Logo und die Markenfarbe für die Anmeldeerfahrung auf App-Ebene an.',
     description_third_party:
       'Passen Sie den Anzeigenamen und das Logo Ihrer Anwendung auf dem Einwilligungsbildschirm an.',
     app_logo: 'App-Logo',
     app_level_sie: 'Anmeldeerfahrung auf App-Ebene',
-    app_level_sie_switch:
-      'Aktivieren Sie die Anmeldeerfahrung auf App-Ebene und richten Sie app-spezifisches Branding ein. Wenn deaktiviert, wird die Omni-Anmeldeerfahrung verwendet.',
+    app_level_sie_switch_with_terms:
+      'Aktivieren Sie die Anmeldeerfahrung auf App-Ebene, um Branding und Bedingungen für diese App anzupassen. Wenn deaktiviert, wird die Omni-Anmeldeerfahrung verwendet.',
+    app_level_sie_no_overrides:
+      'Passen Sie unten mindestens eine Einstellung an, um zu speichern. Um die Omni-Anmeldeerfahrung zu verwenden, deaktivieren Sie diesen Schalter.',
     more_info: 'Mehr Infos',
     more_info_description:
       'Bieten Sie den Benutzern auf dem Einwilligungsbildschirm weitere Informationen über Ihre Anwendung.',
@@ -195,6 +206,12 @@ const application_details = {
     brand_color_dark: 'Markenfarbe (dunkel)',
     terms_of_use_url: 'URL der Anwendungsbedingungen',
     privacy_policy_url: 'URL der Anwendungsdatenschutzbestimmungen',
+    terms_and_privacy: 'Bedingungen & Datenschutz',
+    terms_and_privacy_description:
+      'Passen Sie die Links zu den Nutzungsbedingungen und der Datenschutzrichtlinie für diese App an. Wenn Sie die Felder leer lassen, werden die Einstellungen der Omni-Anmeldeerfahrung verwendet.',
+    use_omni_agree_to_terms_policy: 'Einstellung der Omni-Anmeldeerfahrung verwenden',
+    agree_to_terms_policy_description:
+      'Diese Richtlinie gilt nur, wenn die Anmelde- oder Registrierungsseite dieser App angezeigt wird. Benutzer mit einer bestehenden Sitzung werden möglicherweise ohne erneute Aufforderung zur Zustimmung angemeldet.',
   },
   permissions: {
     name: 'Berechtigungen',

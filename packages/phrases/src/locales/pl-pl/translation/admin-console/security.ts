@@ -51,6 +51,11 @@ const security = {
       description:
         'Oparta na proof-of-work CAPTCHA zorientowana na prywatność i zgodna z RODO, bez wizualnych łamigłówek.',
     },
+    fcaptcha: {
+      name: 'FCaptcha',
+      description:
+        'CAPTCHA na własnym serwerze wykrywa boty w tle, nie przeszkadzając użytkownikom.',
+    },
   },
   captcha_details: {
     back_to_security: 'Powrót do bezpieczeństwa',
@@ -76,6 +81,10 @@ const security = {
     friendly_captcha_api_endpoint: 'Punkt końcowy API',
     friendly_captcha_api_endpoint_global: 'Globalny',
     friendly_captcha_api_endpoint_eu: 'UE',
+    fcaptcha_endpoint: 'Punkt końcowy FCaptcha',
+    fcaptcha_endpoint_placeholder: 'https://fcaptcha.example.com',
+    fcaptcha_endpoint_error:
+      'Wprowadź bazowy adres URL HTTP lub HTTPS bez danych logowania, parametrów zapytania, fragmentów ani symboli wieloznacznych.',
     deletion_description: 'Czy na pewno chcesz usunąć tego dostawcę CAPTCHA?',
     captcha_deleted: 'Pomyślnie usunięto dostawcę CAPTCHA',
     setup_captcha: 'Skonfiguruj CAPTCHA',
@@ -135,6 +144,8 @@ const security = {
     card_title: 'Kod weryfikacyjny',
     card_description:
       'Skonfiguruj czas wygaśnięcia i maksymalną liczbę ponownych prób dla kodów weryfikacyjnych używanych podczas logowania, rejestracji i resetowania hasła.',
+    managed_sms_notice:
+      'Kody SMS podlegają limitom łącznika SMS: czas ważności {{duration}}, maksymalna liczba prób: {{attempts}}. Te ustawienia dotyczą tylko kodów wysyłanych e-mailem.',
     enable: {
       title: 'Dostosuj ustawienia kodu weryfikacyjnego',
       description:

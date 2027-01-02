@@ -3,6 +3,12 @@ import quota_table from './quota-table.js';
 import usage from './usage.js';
 
 const subscription = {
+  comparison: {
+    monthly_pricing: 'الأسعار الشهرية',
+    free: 'مجاني',
+    pro: 'الاحترافي',
+    enterprise: 'المؤسسات',
+  },
   free_plan: 'خطة مجانية',
   free_plan_description: 'للمشاريع الجانبية وتجارب Logto الأولية. بدون بطاقة ائتمان.',
   pro_plan: 'خطة Pro',
@@ -54,6 +60,8 @@ const subscription = {
     how_to_reconsider: 'ما الذي يمكننا فعله لتعيد النظر؟',
   },
   downgrade_modal: {
+    messaging_credits:
+      'لا تنتهي صلاحية رصيد الرسائل البالغ {{balance}}. يمكنك استخدامه مجددًا عند الترقية إلى Pro. لا يُردّ المبلغ تلقائيًا. تواصل مع الدعم لطلب استرداده.',
     title: 'هل أنت متأكد أنك تريد التخفيض؟',
     description:
       'إذا قررت التبديل إلى <targetName/>, يرجى ملاحظة أنه لن يكون لديك بعد الآن الوصول إلى الحصة والميزات التي كانت موجودة في <currentName/>.',

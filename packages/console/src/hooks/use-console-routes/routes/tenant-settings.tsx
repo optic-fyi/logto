@@ -1,34 +1,41 @@
 import { condArray } from '@silverhand/essentials';
 import { useContext, useMemo } from 'react';
-import { Navigate, type RouteObject } from 'react-router-dom';
-import { safeLazy } from 'react-safe-lazy';
+import { Navigate } from 'react-router-dom';
 
+import { lazyPanel, PanelSkeleton } from '@/components/LazyComponent';
 import { TenantSettingsTabs } from '@/consts';
 import { isCloud, isDevFeaturesEnabled } from '@/consts/env';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import NotFound from '@/pages/NotFound';
+import OssTenantSettings from '@/pages/OssTenantSettings';
+import TenantSettings from '@/pages/TenantSettings';
 
-const TenantSettings = safeLazy(async () => import('@/pages/TenantSettings'));
-const OssTenantSettings = safeLazy(async () => import('@/pages/OssTenantSettings'));
-const OssTenantLicense = safeLazy(async () => import('@/pages/OssTenantSettings/License'));
-const OssTenantBasicSettings = safeLazy(async () => import('@/pages/OssTenantSettings/Settings'));
-const TenantBasicSettings = safeLazy(
+import type { ConsoleRoute } from '../types';
+
+const OssTenantLicense = lazyPanel(async () => import('@/pages/OssTenantSettings/License'));
+const OssTenantBasicSettings = lazyPanel(async () => import('@/pages/OssTenantSettings/Settings'));
+const TenantBasicSettings = lazyPanel(
   async () => import('@/pages/TenantSettings/TenantBasicSettings')
 );
-const TenantDomainSettings = safeLazy(
+const TenantDomainSettings = lazyPanel(
   async () => import('@/pages/TenantSettings/TenantDomainSettings')
 );
-const TenantMembers = safeLazy(async () => import('@/pages/TenantSettings/TenantMembers'));
-const Invitations = safeLazy(
+const TenantMembers = lazyPanel(async () => import('@/pages/TenantSettings/TenantMembers'));
+const Invitations = lazyPanel(
   async () => import('@/pages/TenantSettings/TenantMembers/Invitations')
 );
-const Members = safeLazy(async () => import('@/pages/TenantSettings/TenantMembers/Members'));
-const BillingHistory = safeLazy(async () => import('@/pages/TenantSettings/BillingHistory'));
-const Subscription = safeLazy(async () => import('@/pages/TenantSettings/Subscription'));
-const Messaging = safeLazy(async () => import('@/pages/TenantSettings/Messaging'));
-const OidcConfigs = safeLazy(async () => import('@/components/OidcConfigs'));
+const Members = lazyPanel(async () => import('@/pages/TenantSettings/TenantMembers/Members'));
+const BillingHistory = lazyPanel(async () => import('@/pages/TenantSettings/BillingHistory'));
+const Subscription = lazyPanel(async () => import('@/pages/TenantSettings/Subscription'));
+const Messaging = lazyPanel(async () => import('@/pages/TenantSettings/Messaging'));
+const OidcConfigs = lazyPanel(async () => import('@/components/OidcConfigs'));
+
+const preloadTenantMembers = () => {
+  TenantMembers.preload();
+  Members.preload();
+};
 
 const useCloudTenantSettings = () => {
   const { isDevTenant } = useContext(TenantsContext);
@@ -36,17 +43,24 @@ const useCloudTenantSettings = () => {
     currentSubscription: { quotaScope },
   } = useContext(SubscriptionDataContext);
   const {
+    scopes,
+    isLoading,
     access: { canInviteMember, canManageTenant },
   } = useCurrentTenantScopes();
 
-  const tenantSettings: RouteObject = useMemo(
+  const preload = scopes && (canManageTenant ? TenantBasicSettings.preload : preloadTenantMembers);
+
+  const tenantSettings: ConsoleRoute = useMemo(
     () => ({
       path: 'tenant-settings',
       element: <TenantSettings />,
+      preload,
       children: condArray(
         {
           index: true,
-          element: (
+          element: isLoading ? (
+            <PanelSkeleton />
+          ) : (
             <Navigate
               replace
               to={canManageTenant ? TenantSettingsTabs.Settings : TenantSettingsTabs.Members}
@@ -79,13 +93,13 @@ const useCloudTenantSettings = () => {
           ]
       ),
     }),
-    [canInviteMember, canManageTenant, isDevTenant, quotaScope]
+    [canInviteMember, canManageTenant, isDevTenant, isLoading, preload, quotaScope]
   );
 
   return tenantSettings;
 };
 
-const useOssTenantSettings = (): RouteObject => {
+const useOssTenantSettings = (): ConsoleRoute => {
   const {
     access: { canRemoveMember },
   } = useCurrentTenantScopes();
@@ -94,6 +108,7 @@ const useOssTenantSettings = (): RouteObject => {
     return {
       path: 'tenant-settings',
       element: <OssTenantSettings />,
+      preload: OidcConfigs.preload,
       children: [
         {
           index: true,

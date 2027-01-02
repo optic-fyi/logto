@@ -196,6 +196,9 @@ export const signingKeyRotationStateGuard = z.object({
 });
 export type SigningKeyRotationState = z.infer<typeof signingKeyRotationStateGuard>;
 
+export const demoAppsConfigGuard = z.object({ enabled: z.boolean() });
+export type DemoAppsConfig = z.infer<typeof demoAppsConfigGuard>;
+
 /* --- CIMD Config --- */
 /**
  * Config for the OAuth Client ID Metadata Document (CIMD) feature. The row is only written once
@@ -204,6 +207,7 @@ export type SigningKeyRotationState = z.infer<typeof signingKeyRotationStateGuar
 export const cimdConfigGuard = z.object({
   enabled: z.boolean(),
   addConsentPromptForOfflineAccess: z.boolean().optional(),
+  ignoreUnavailableUserScopes: z.boolean().optional(),
   /** Fixed refresh token lifetime for CIMD clients, with the same bounds as registered apps. */
   refreshTokenTtlInDays: customClientMetadataGuard.shape.refreshTokenTtlInDays,
 });
@@ -227,6 +231,8 @@ export enum LogtoTenantConfigKey {
   MessageRateLimitOverride = 'messageRateLimitOverride',
   /** Tenant-level switch for the OAuth Client ID Metadata Document feature. */
   Cimd = 'cimd',
+  /** Built-in live preview and device flow demo. */
+  DemoApps = 'demoApps',
 }
 export type LogtoTenantConfigType = {
   [LogtoTenantConfigKey.AdminConsole]: AdminConsoleData;
@@ -236,6 +242,7 @@ export type LogtoTenantConfigType = {
   [LogtoTenantConfigKey.OidcConformance]: OidcConformanceConfig;
   [LogtoTenantConfigKey.SigningKeyRotationState]: SigningKeyRotationState;
   [LogtoTenantConfigKey.MessageRateLimitOverride]: MessageRateLimitOverride;
+  [LogtoTenantConfigKey.DemoApps]: DemoAppsConfig;
   [LogtoTenantConfigKey.Cimd]: CimdConfig;
 };
 
@@ -249,6 +256,7 @@ export const logtoTenantConfigGuard: Readonly<{
   [LogtoTenantConfigKey.OidcConformance]: oidcConformanceConfigGuard,
   [LogtoTenantConfigKey.SigningKeyRotationState]: signingKeyRotationStateGuard,
   [LogtoTenantConfigKey.MessageRateLimitOverride]: messageRateLimitOverrideGuard,
+  [LogtoTenantConfigKey.DemoApps]: demoAppsConfigGuard,
   [LogtoTenantConfigKey.Cimd]: cimdConfigGuard,
 });
 

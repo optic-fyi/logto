@@ -297,12 +297,22 @@ const account_center = {
     third_party_apps_load_failed:
       'Impossible de charger les applications tierces. Veuillez réessayer.',
     granted_at: 'Autorisé le {{date}}',
+    no_active_device_authorizations: 'Aucune autorisation active sur les appareils',
+    organizations: 'Organisations :',
+    show_more: 'Afficher {{count}} de plus',
+    show_less: 'Afficher moins',
+    revoke_access: 'Révoquer l’accès',
+    revoke_access_title: 'Révoquer l’accès ?',
+    revoke_access_label: 'Révoquer l’accès de {{app}} à {{organization}}',
+    revoke_access_description:
+      '{{app}} perdra l’accès à {{organization}} sur tous les appareils. Votre adhésion et les accès accordés à votre compte personnel ou à d’autres organisations ne changeront pas.',
+    revoke_all: 'Révoquer tous les accès',
+    revoke_all_title: 'Révoquer tous les accès ?',
+    revoke_all_description:
+      'Vous allez révoquer tous les droits d’accès que vous avez accordés à {{app}}. Pour rétablir l’accès, vous devrez à nouveau autoriser l’application.',
+    token_warning: 'Les jetons d’accès déjà émis peuvent rester valides jusqu’à leur expiration.',
     dynamic_app: 'Application dynamique',
     client_id: 'ID client : {{clientId}}',
-    revoke_grant: 'Supprimer',
-    revoke_grant_title: "Supprimer l'accès de l'application tierce",
-    revoke_grant_description:
-      "Cela révoquera l'accès accordé à cette application. Les jetons d'accès déjà émis peuvent rester valides jusqu'à leur expiration. Êtes-vous sûr de vouloir continuer ?",
     revoke_grant_failed: 'Échec de la révocation de certaines autorisations. Veuillez réessayer.',
   },
 };

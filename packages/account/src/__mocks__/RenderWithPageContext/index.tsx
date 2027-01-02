@@ -60,6 +60,8 @@ export const mockSignInExperienceSettings = {
     logoUrl: 'https://example.com/logo.png',
   },
   hideLogtoBranding: false,
+  appendUiLocalesToTermsUrls: false,
+  showLastSignInMethod: false,
   languageInfo: {
     autoDetect: true,
     fallbackLanguage: 'en',

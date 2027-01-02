@@ -13,14 +13,23 @@ const tenants = {
     license: 'Lisans',
   },
   messaging: {
-    title: 'Mesajlaşma',
+    title: 'Mesaj kredileri',
+    sms_today: 'Bugünkü SMS harcaması',
+    last_top_up: 'Son yükleme',
+    edit_limit: 'Limiti düzenle',
+    ready: 'Hazır',
+    paused: 'SMS gönderimi duraklatıldı. Günlük limitiniz $0.',
+    limit_reached: 'Günlük SMS limitine ulaşıldı.',
+    limit_too_low:
+      'Günlük limitiniz {{price}} tutarındaki bir SMS’i karşılamıyor. Limiti en az {{minimum}} olarak ayarlayın.',
+    reset: 'Sıfırlanma saati: {{time}}',
+    available_today: 'Bugün kullanılabilir: {{amount}}',
+    balance_only: 'Yalnızca mevcut bakiyeniz kadar harcama yapabilirsiniz.',
     balance: 'Cüzdan bakiyesi',
     balance_description:
       'Yerleşik SMS hizmeti için ön ödemeli krediler. Satın alınan kredilerin süresi dolmaz.',
     top_up: 'Bakiye yükle',
     amount: 'Eklenecek kredi (USD)',
-    platform_fee: 'Platform ücreti',
-    total: 'Vergi öncesi toplam',
     checkout: 'Ödemeye devam et',
     amount_error: '{{min}} ile {{max}} arasında, en fazla iki ondalık basamaklı bir tutar girin.',
     checkout_pending: 'Ödeme hâlâ işleniyor olabilir. Ödeme onaylandığında bakiyeniz güncellenir.',
@@ -34,11 +43,20 @@ const tenants = {
     limit_error: 'En fazla iki ondalık basamaklı, negatif olmayan bir tutar girin.',
     countries: 'SMS gönderimine izin verilen ülkeler',
     countries_description:
-      'SMS yalnızca seçili ülkelere gönderilebilir. Kabul edilen her mesaj için ücret alınır; teslim edilmeyen mesajların ücreti iade edilmez.',
+      'Yalnızca seçili ülkelere SMS gönderebilirsiniz. Gönderim için kabul edilen her SMS için Twilio Verify ücretini ve operatörün iletim maliyetini ek ücret olmadan ödersiniz. Bir kod doğrulanmazsa Twilio Verify ücreti iade edilir. Operatörün iletim maliyeti iade edilmez.',
     country: 'Ülke veya bölge',
     rate: 'Birim ücret (USD)',
     unsupported: 'Desteklenmiyor',
-    search_countries: 'Ülke veya bölge ara',
+    view_pricing: 'Desteklenen ülkeleri ve fiyatları görüntüle',
+    pricing: 'SMS kapsamı ve fiyatları',
+    pricing_description:
+      'Pro ve Enterprise planlarında SMS gönderilebilir. Gönderim için kabul edilen her SMS için Twilio Verify ücretini ve operatörün iletim maliyetini ek ücret olmadan ödersiniz. Bir kod doğrulanmazsa Twilio Verify ücreti iade edilir. Kurulumdan sonra hedef ülkeleri etkinleştirin.',
+    minimum_top_up: 'Minimum yükleme: {{minimum}}.',
+    search_countries: 'Ülke, bölge veya telefon koduna göre ara',
+    enabled_count: 'Etkin: {{total}}',
+    enabled_count_unsaved: 'Etkin: {{total}} (kaydedilmedi)',
+    no_matching_country: 'Eşleşen ülke veya bölge yok',
+    no_longer_supported: '{{country}} artık desteklenmiyor. Kaydetmeden önce kaldırın.',
     no_countries: 'SMS göndermeden önce en az bir ülkeyi etkinleştirin.',
     empty_balance: 'Cüzdanınız boş. SMS göndermek için bakiye yükleyin.',
     low_balance:
@@ -167,6 +185,32 @@ const tenants = {
       'Bu kiracıya yalnızca görüntüleme erişiminiz var. Değişiklik yapmanız gerekiyorsa bir kiracı yöneticisine başvurun.',
     hidden: 'Görüntüleyicilerden gizli',
   },
+  linked_tenant: {
+    development: 'Bağlı geliştirme kiracısı',
+    production: 'Bağlı üretim kiracısı',
+    not_linked: 'Bağlı değil',
+    unlinked_dev_description:
+      'Pro veya Enterprise kiracınızın ayarlarında bu kiracıyı geliştirme kiracısı olarak bağlayın. Ardından 90 günden uzun süre saklamak istediğiniz en fazla 10 test kullanıcısını seçebilirsiniz.',
+    placeholder: 'Bir geliştirme kiracısı seçin',
+    description:
+      'Bağlı geliştirme kiracısında en fazla 10 test kullanıcısını 90 günden uzun süre saklayabilirsiniz.',
+    dev_description:
+      'Bu kiracı bir üretim kiracısına bağlıdır ve en fazla 10 test kullanıcısını 90 günden uzun süre saklayabilir.',
+    free_description: 'Bir geliştirme kiracısını bağlamak için Pro veya Enterprise planı gerekir.',
+    link: 'Kiracıyı bağla',
+    unlink: 'Bağlantıyı kaldır',
+    no_tenants:
+      'Kullanılabilir kiracı yok. Henüz bağlanmamış bir geliştirme kiracısının yöneticisi olmanız gerekir.',
+    unlink_title: '{{devTenant}} ile {{tenant}} arasındaki bağlantı kaldırılsın mı?',
+    unlink_warning:
+      'Logto Cloud bir sonraki planlı temizlikte {{tenant}} içindeki 90 günden eski tüm kullanıcı hesaplarını silecek.',
+    convert:
+      '{{devTenant}}, {{tenant}} ile bağlantılı geliştirme kiracısıdır. Dönüştürme başarıyla tamamlandığında bağlantı otomatik olarak kaldırılır ve tüm kullanıcılar {{devTenant}} içinde kalır.',
+    cancel: 'Ücretsiz plana geçtiğinizde geliştirme kiracınızla bağlantı hemen kaldırılır.',
+    delete_dev: 'Bu kiracıyı sildiğinizde {{tenant}} ile bağlantısı otomatik olarak kaldırılır.',
+    delete_production:
+      'Bu kiracıyı sildiğinizde geliştirme kiracısıyla bağlantısı otomatik olarak kaldırılır.',
+  },
   deletion_card: {
     title: 'SİL',
     tenant_deletion: 'Kiracıyı Sil',
@@ -223,6 +267,8 @@ const tenants = {
     title: 'Kiracıyı Sil',
     description_line1:
       'Kiracınız "<span>{{name}}</span>" ve ortam ek etiketi "<span>{{tag}}</span>" ile kalıcı olarak silmek istediğinize emin misiniz? Bu işlem geri alınamaz ve tüm veri ve kiracı bilgilerinizin kalıcı olarak silinmesine neden olacaktır.',
+    messaging_credits:
+      'Hâlâ {{balance}} USD mesaj krediniz var. Silme işleminden sonra bu kredileri kullanamaz ve faturaları konsolda görüntüleyemezsiniz. Otomatik iade yapılmaz. İade talebi için kiracıyı silmeden önce <supportLink>destek ekibiyle iletişime geçin</supportLink>. Önce <invoiceLink>faturalarınızı kaydedin</invoiceLink>.',
     description_line2:
       'Kiracıyı silmeden önce size yardımcı olabiliriz. <span><a>E-posta yoluyla bizimle iletişime geçin</a></span>',
     description_line3: '"{{name}}" kiracı adını doğrulamak için devam edin',

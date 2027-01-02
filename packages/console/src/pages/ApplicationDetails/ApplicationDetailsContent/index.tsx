@@ -18,7 +18,6 @@ import DetailsPageHeader from '@/components/DetailsPage/DetailsPageHeader';
 import Drawer from '@/components/Drawer';
 import UnsavedChangesAlertModal from '@/components/UnsavedChangesAlertModal';
 import { ApplicationDetailsTabs, logtoThirdPartyGuideLink, protectedApp } from '@/consts';
-import { isDevFeaturesEnabled } from '@/consts/env';
 import DeleteConfirmModal from '@/ds-components/DeleteConfirmModal';
 import TabNav, { TabNavItem } from '@/ds-components/TabNav';
 import TabWrapper from '@/ds-components/TabWrapper';
@@ -82,7 +81,7 @@ function ApplicationDetailsContent({ data, secrets, oidcConfig, onApplicationUpd
     ApplicationType.Traditional,
     ApplicationType.Protected,
   ].includes(data.type);
-  const hasProviderTokenAccess = shouldShowProviderTokenAccessTab(data, isDevFeaturesEnabled);
+  const hasProviderTokenAccess = shouldShowProviderTokenAccessTab(data);
   const hasRules = data.type !== ApplicationType.MachineToMachine;
 
   const onSubmit = handleSubmit(
@@ -125,7 +124,7 @@ function ApplicationDetailsContent({ data, secrets, oidcConfig, onApplicationUpd
       setIsDeleted(true);
       setIsDeleteFormOpen(false);
       toast.success(t('application_details.application_deleted', { name: data.name }));
-      navigate(`/applications${data.isThirdParty ? '/third-party-applications' : ''}`);
+      void navigate(`/applications${data.isThirdParty ? '/third-party-applications' : ''}`);
     } finally {
       setIsDeleting(false);
     }
@@ -234,7 +233,7 @@ function ApplicationDetailsContent({ data, secrets, oidcConfig, onApplicationUpd
         )}
         {hasBranding && (
           <TabNavItem href={`/applications/${data.id}/${ApplicationDetailsTabs.Branding}`}>
-            {t('application_details.branding.name')}
+            {t(data.isThirdParty ? 'application_details.branding.name' : 'sign_in_exp.page_title')}
           </TabNavItem>
         )}
         {hasRules && (

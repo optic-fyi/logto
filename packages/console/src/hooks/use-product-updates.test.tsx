@@ -1,7 +1,7 @@
 /* eslint-disable max-lines -- Keep product updates hook regression tests together with their shared mocks. */
 import { useLogto } from '@logto/react';
 import { consoleUserPreferenceKey, Theme, type JsonObject } from '@logto/schemas';
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 
 import { mockEnv, resetMockEnv, type EnvTestUtils } from '@/test-utils/env';
 
@@ -43,6 +43,15 @@ const withUrl = (
   ...item,
   url: getProductUpdatesUrl(language, ['updates', encodeURIComponent(item.id)], baseUrl) ?? '',
 });
+
+/**
+ * Settles the mocked requests and the React updates they cause. Prefer this to `waitFor`, whose
+ * 1-second timeout can expire before React commits when a busy CI runner stalls the process.
+ */
+const flushUpdates = async () =>
+  act(async () => {
+    // Call right after the trigger; `act` does not flush React work already scheduled outside it
+  });
 
 describe('useProductUpdates', () => {
   const originalFetch = global.fetch;
@@ -120,9 +129,8 @@ describe('useProductUpdates', () => {
     mockAuthenticatedUser({ isAuthenticated: true, isLoaded: true });
     rerender();
 
-    await waitFor(() => {
-      expect(result.current.items).toEqual([withUrl(feedItem)]);
-    });
+    await flushUpdates();
+    expect(result.current.items).toEqual([withUrl(feedItem)]);
     expect(mockFetch).toHaveBeenCalledTimes(1);
     expect(mockFetch.mock.calls[0]?.[0]).toBe('https://logto.io/updates.json');
     expect((mockFetch.mock.calls[0]?.[1] as RequestInit | undefined)?.signal).toBeInstanceOf(
@@ -156,9 +164,8 @@ describe('useProductUpdates', () => {
 
     const { result, rerender, unmount } = renderHook(() => useProductUpdates());
 
-    await waitFor(() => {
-      expect(result.current.items).toEqual([withUrl(enItem, 'en')]);
-    });
+    await flushUpdates();
+    expect(result.current.items).toEqual([withUrl(enItem, 'en')]);
 
     mockAuthenticatedUser({
       customData: {
@@ -175,9 +182,7 @@ describe('useProductUpdates', () => {
       pendingZh.resolve({ ok: true, json: async () => [zhItem] });
     });
 
-    await waitFor(() => {
-      expect(result.current.items).toEqual([withUrl(zhItem, 'zh-CN')]);
-    });
+    expect(result.current.items).toEqual([withUrl(zhItem, 'zh-CN')]);
     expect(mockFetch.mock.calls[1]?.[0]).toBe('https://logto.io/zh-CN/updates.json');
     expect((mockFetch.mock.calls[1]?.[1] as RequestInit | undefined)?.signal).toBeInstanceOf(
       AbortSignal
@@ -208,9 +213,8 @@ describe('useProductUpdates', () => {
     setupMock();
 
     const firstMount = renderHook(() => useProductUpdates());
-    await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledTimes(1);
-    });
+    await flushUpdates();
+    expect(mockFetch).toHaveBeenCalledTimes(1);
     expect(firstMount.result.current.items).toEqual([]);
     expect(mockUpdateCustomData).not.toHaveBeenCalled();
     firstMount.unmount();
@@ -219,12 +223,11 @@ describe('useProductUpdates', () => {
     mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [recovered] });
 
     const secondMount = renderHook(() => useProductUpdates());
-    await waitFor(() => {
-      expect(secondMount.result.current.items).toEqual([withUrl(recovered)]);
-    });
+    await flushUpdates();
+    expect(secondMount.result.current.items).toEqual([withUrl(recovered)]);
   });
 
-  it('persists intermediate dismissals in localStorage and writes lastReadUpdateAt only when the last card is dismissed', async () => {
+  it('persists out-of-order reads locally and writes lastReadUpdateAt only after the last read', async () => {
     const existingPreferences = {
       language: 'en',
       appearanceMode: Theme.Dark,
@@ -239,46 +242,36 @@ describe('useProductUpdates', () => {
 
     const firstMount = renderHook(() => useProductUpdates());
 
-    await waitFor(() => {
-      expect(firstMount.result.current.items.map(({ id }) => id)).toEqual([
-        'update-3',
-        'update-2',
-        'update-1',
-      ]);
-    });
+    await flushUpdates();
+    expect(firstMount.result.current.items.map(({ id }) => id)).toEqual([
+      'update-3',
+      'update-2',
+      'update-1',
+    ]);
 
-    // Dismiss card #1: stored in localStorage, server watermark NOT written yet
     act(() => {
-      firstMount.result.current.dismissItem('update-3');
+      firstMount.result.current.markRead([middle.id]);
     });
-    expect(firstMount.result.current.items.map(({ id }) => id)).toEqual(['update-2', 'update-1']);
+    expect(firstMount.result.current.items.map(({ id }) => id)).toEqual([newest.id, oldest.id]);
     expect(mockUpdateCustomData).not.toHaveBeenCalled();
 
-    // Unmount and remount (tenant switch or full page reload): remaining cards survive
     firstMount.unmount();
     const secondMount = renderHook(() => useProductUpdates());
-    await waitFor(() => {
-      expect(secondMount.result.current.items.map(({ id }) => id)).toEqual([
-        'update-2',
-        'update-1',
-      ]);
-    });
+    await flushUpdates();
+    expect(secondMount.result.current.items.map(({ id }) => id)).toEqual([newest.id, oldest.id]);
 
-    // Dismiss card #2: still one card left, watermark still NOT written
     act(() => {
-      secondMount.result.current.dismissItem('update-2');
+      secondMount.result.current.markRead([newest.id]);
     });
     expect(secondMount.result.current.items.map(({ id }) => id)).toEqual(['update-1']);
     expect(mockUpdateCustomData).not.toHaveBeenCalled();
 
-    // Dismiss final card #3: reconciles watermark = newest (eligibleItems[0]) once, preserving other prefs
     act(() => {
-      secondMount.result.current.dismissItem('update-1');
+      secondMount.result.current.markRead([oldest.id]);
     });
     expect(secondMount.result.current.items).toEqual([]);
-    await waitFor(() => {
-      expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
-    });
+    await flushUpdates();
+    expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
     expect(mockUpdateCustomData).toHaveBeenCalledWith({
       [consoleUserPreferenceKey]: {
         ...existingPreferences,
@@ -287,7 +280,7 @@ describe('useProductUpdates', () => {
     });
   });
 
-  it('retries failed watermark reconciliation on remount while keeping cleared cards hidden locally', async () => {
+  it('retries failed watermark reconciliation on remount while keeping read updates hidden locally', async () => {
     const itemA = makeFeedItem('update-a', '2026-11-19T00:00:00.000Z');
     const itemB = makeFeedItem('update-b', '2026-11-21T00:00:00.000Z');
 
@@ -295,29 +288,26 @@ describe('useProductUpdates', () => {
     mockUpdateCustomData.mockRejectedValueOnce(new Error('Account API error'));
 
     const firstMount = renderHook(() => useProductUpdates());
-    await waitFor(() => {
-      expect(firstMount.result.current.items.map(({ id }) => id)).toEqual(['update-b', 'update-a']);
-    });
+    await flushUpdates();
+    expect(firstMount.result.current.items.map(({ id }) => id)).toEqual(['update-b', 'update-a']);
 
     act(() => {
-      firstMount.result.current.dismissAll();
+      firstMount.result.current.markRead([itemA.id, itemB.id]);
     });
     expect(firstMount.result.current.items).toEqual([]);
-    await waitFor(() => {
-      expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
-    });
+    await flushUpdates();
+    expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
 
     // Re-rendering within the same mount does not spam retries after failure
     firstMount.rerender();
     expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
     firstMount.unmount();
 
-    // After API recovers, remounting retries reconciliation automatically while cards stay hidden
+    // After the API recovers, remounting retries reconciliation while updates stay hidden.
     mockUpdateCustomData.mockResolvedValue(undefined);
     const secondMount = renderHook(() => useProductUpdates());
-    await waitFor(() => {
-      expect(mockUpdateCustomData).toHaveBeenCalledTimes(2);
-    });
+    await flushUpdates();
+    expect(mockUpdateCustomData).toHaveBeenCalledTimes(2);
     expect(secondMount.result.current.items).toEqual([]);
     expect(mockUpdateCustomData.mock.calls[1]?.[0]).toMatchObject({
       [consoleUserPreferenceKey]: { lastReadUpdateAt: itemB.publishedDate },
@@ -331,14 +321,13 @@ describe('useProductUpdates', () => {
       },
     });
     const thirdMount = renderHook(() => useProductUpdates());
-    await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledTimes(3);
-    });
+    await flushUpdates();
+    expect(mockFetch).toHaveBeenCalledTimes(3);
     expect(thirdMount.result.current.items).toEqual([]);
     expect(mockUpdateCustomData).toHaveBeenCalledTimes(2);
   });
 
-  it('preserves newer dismissals and shown impressions when a stale tab writes from an older feed snapshot', async () => {
+  it('preserves newer reads when a stale tab writes from an older feed snapshot', async () => {
     const itemA = makeFeedItem('update-a', '2026-11-16T00:00:00.000Z');
     const itemB = makeFeedItem('update-b', '2026-11-19T00:00:00.000Z');
     const itemC = makeFeedItem('update-c', '2026-11-22T00:00:00.000Z');
@@ -346,42 +335,37 @@ describe('useProductUpdates', () => {
     // Older tab loads [A, B]
     mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [itemA, itemB] });
     const olderTab = renderHook(() => useProductUpdates());
-    await waitFor(() => {
-      expect(olderTab.result.current.items.map(({ id }) => id)).toEqual(['update-b', 'update-a']);
-    });
+    await flushUpdates();
+    expect(olderTab.result.current.items.map(({ id }) => id)).toEqual(['update-b', 'update-a']);
 
     // Newer tab loads [A, B, C], shows and dismisses C
     mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [itemA, itemB, itemC] });
     const newerTab = renderHook(() => useProductUpdates());
-    await waitFor(() => {
-      expect(newerTab.result.current.items.map(({ id }) => id)).toEqual([
-        'update-c',
-        'update-b',
-        'update-a',
-      ]);
-    });
-    expect(newerTab.result.current.markItemShown('update-c')).toBe(true);
+    await flushUpdates();
+    expect(newerTab.result.current.items.map(({ id }) => id)).toEqual([
+      'update-c',
+      'update-b',
+      'update-a',
+    ]);
     act(() => {
-      newerTab.result.current.dismissItem('update-c');
+      newerTab.result.current.markRead([itemC.id]);
     });
 
     // Older tab (without C in its feed snapshot) dismisses B
     act(() => {
-      olderTab.result.current.dismissItem('update-b');
+      olderTab.result.current.markRead([itemB.id]);
     });
     olderTab.unmount();
     newerTab.unmount();
 
-    // Reloading with [A, B, C] keeps C dismissed and shown-deduplicated; only A remains unread
+    // Reloading with [A, B, C] keeps C read; only A remains unread.
     mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [itemA, itemB, itemC] });
     const reloadedTab = renderHook(() => useProductUpdates());
-    await waitFor(() => {
-      expect(reloadedTab.result.current.items.map(({ id }) => id)).toEqual(['update-a']);
-    });
-    expect(reloadedTab.result.current.markItemShown('update-c')).toBe(false);
+    await flushUpdates();
+    expect(reloadedTab.result.current.items.map(({ id }) => id)).toEqual(['update-a']);
   });
 
-  it('does not regress lastReadUpdateAt when a stale tab remounts after a newer tab cleared the stack', async () => {
+  it('does not regress lastReadUpdateAt when a stale tab remounts after a newer tab read all updates', async () => {
     const t0 = '2026-11-10T00:00:00.000Z';
     const t1 = '2026-11-16T00:00:00.000Z';
     const t2 = '2026-11-22T00:00:00.000Z';
@@ -398,21 +382,19 @@ describe('useProductUpdates', () => {
     // Newer tab fetches [A(T1), B(T1), C(T2)] and clears all, syncing T2 and clearing pendingWatermark
     mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [itemA, itemB, itemC] });
     const newerTab = renderHook(() => useProductUpdates());
-    await waitFor(() => {
-      expect(newerTab.result.current.items.map(({ id }) => id)).toEqual([
-        'update-c',
-        'update-a',
-        'update-b',
-      ]);
-    });
+    await flushUpdates();
+    expect(newerTab.result.current.items.map(({ id }) => id)).toEqual([
+      'update-c',
+      'update-a',
+      'update-b',
+    ]);
 
     act(() => {
-      newerTab.result.current.dismissAll();
+      newerTab.result.current.markRead([itemA.id, itemB.id, itemC.id]);
     });
-    await waitFor(() => {
-      expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
-      expect(readInteractionState('user-1').pendingWatermark).toBeUndefined();
-    });
+    await flushUpdates();
+    expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
+    expect(readInteractionState('user-1').pendingWatermark).toBeUndefined();
     expect(mockUpdateCustomData.mock.calls[0]?.[0]).toMatchObject({
       [consoleUserPreferenceKey]: { lastReadUpdateAt: t2 },
     });
@@ -421,9 +403,8 @@ describe('useProductUpdates', () => {
     // Older tab remounts with stale feed [A(T1), B(T1)] and stale userPreferences (T0)
     mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [itemA, itemB] });
     const olderTab = renderHook(() => useProductUpdates());
-    await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledTimes(2);
-    });
+    await flushUpdates();
+    expect(mockFetch).toHaveBeenCalledTimes(2);
 
     expect(olderTab.result.current.items).toEqual([]);
     expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
@@ -447,16 +428,14 @@ describe('useProductUpdates', () => {
     // Newer tab clears [A(T1), B(T1), C(T2)] but PATCH(T2) fails, leaving pendingWatermark = T2
     mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [itemA, itemB, itemC] });
     const newerTab = renderHook(() => useProductUpdates());
-    await waitFor(() => {
-      expect(newerTab.result.current.items).toHaveLength(3);
-    });
+    await flushUpdates();
+    expect(newerTab.result.current.items).toHaveLength(3);
 
     act(() => {
-      newerTab.result.current.dismissAll();
+      newerTab.result.current.markRead([itemA.id, itemB.id, itemC.id]);
     });
-    await waitFor(() => {
-      expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
-    });
+    await flushUpdates();
+    expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
     expect(readInteractionState('user-1').pendingWatermark).toBe(t2);
     newerTab.unmount();
 
@@ -465,10 +444,9 @@ describe('useProductUpdates', () => {
     mockUpdateCustomData.mockResolvedValue(undefined);
     mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [itemA, itemB] });
     const olderTab = renderHook(() => useProductUpdates());
-    await waitFor(() => {
-      expect(mockUpdateCustomData).toHaveBeenCalledTimes(2);
-      expect(readInteractionState('user-1').pendingWatermark).toBeUndefined();
-    });
+    await flushUpdates();
+    expect(mockUpdateCustomData).toHaveBeenCalledTimes(2);
+    expect(readInteractionState('user-1').pendingWatermark).toBeUndefined();
     expect(olderTab.result.current.items).toEqual([]);
     expect(mockUpdateCustomData.mock.calls[1]?.[0]).toMatchObject({
       [consoleUserPreferenceKey]: { lastReadUpdateAt: t2 },
@@ -478,9 +456,8 @@ describe('useProductUpdates', () => {
     // Subsequent stale remount makes zero writes once pendingWatermark is cleared
     mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [itemA, itemB] });
     const thirdMount = renderHook(() => useProductUpdates());
-    await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledTimes(3);
-    });
+    await flushUpdates();
+    expect(mockFetch).toHaveBeenCalledTimes(3);
     expect(thirdMount.result.current.items).toEqual([]);
     expect(mockUpdateCustomData).toHaveBeenCalledTimes(2);
   });
@@ -493,7 +470,7 @@ describe('useProductUpdates', () => {
     // Server already at T2 >= pendingWatermark T1: clears pendingWatermark with zero PATCH calls
     localStorage.setItem(
       getProductUpdatesStorageKey('user-1'),
-      JSON.stringify({ dismissedIds: [itemA.id], shownIds: [], pendingWatermark: t1 })
+      JSON.stringify({ dismissedIds: [itemA.id], pendingWatermark: t1 })
     );
     mockAuthenticatedUser({
       customData: {
@@ -503,9 +480,8 @@ describe('useProductUpdates', () => {
     mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [itemA] });
 
     const caughtUpMount = renderHook(() => useProductUpdates());
-    await waitFor(() => {
-      expect(readInteractionState('user-1').pendingWatermark).toBeUndefined();
-    });
+    await flushUpdates();
+    expect(readInteractionState('user-1').pendingWatermark).toBeUndefined();
     expect(mockUpdateCustomData).not.toHaveBeenCalled();
     caughtUpMount.unmount();
 
@@ -533,21 +509,19 @@ describe('useProductUpdates', () => {
     );
 
     const mount = renderHook(() => useProductUpdates());
-    await waitFor(() => {
-      expect(mount.result.current.items.map(({ id }) => id)).toEqual([itemA.id]);
-    });
+    await flushUpdates();
+    expect(mount.result.current.items.map(({ id }) => id)).toEqual([itemA.id]);
 
     act(() => {
-      mount.result.current.dismissAll();
+      mount.result.current.markRead([itemA.id]);
     });
-    await waitFor(() => {
-      expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
-    });
+    await flushUpdates();
+    expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
 
     // Simulate a newer tab writing pendingWatermark = T2 while PATCH(T1) is in flight
     localStorage.setItem(
       getProductUpdatesStorageKey('user-1'),
-      JSON.stringify({ dismissedIds: [itemA.id, 'update-b'], shownIds: [], pendingWatermark: t2 })
+      JSON.stringify({ dismissedIds: [itemA.id, 'update-b'], pendingWatermark: t2 })
     );
 
     await act(async () => {
@@ -585,38 +559,26 @@ describe('useProductUpdates', () => {
       getProductUpdatesStorageKey('user-1'),
       JSON.stringify({
         dismissedIds: [expiredItem.id, coveredItem.id],
-        shownIds: [expiredItem.id, coveredItem.id],
       })
     );
 
     const { result, rerender } = renderHook(() => useProductUpdates());
-    await waitFor(() => {
-      expect(result.current.items).toHaveLength(55);
-    });
+    await flushUpdates();
+    expect(result.current.items).toHaveLength(55);
 
-    // Showing the top card sweeps expired & watermark-covered IDs out of localStorage
-    expect(result.current.markItemShown(newestItem.id)).toBe(true);
-    expect(result.current.markItemShown(newestItem.id)).toBe(false);
-    expect(JSON.parse(localStorage.getItem(getProductUpdatesStorageKey('user-1')) ?? '{}')).toEqual(
-      {
-        dismissedIds: [],
-        shownIds: [newestItem.id],
-      }
-    );
-
-    // Clear all dismisses all 55 cards with no truncation and writes the watermark once
+    // A single batch writes all 55 IDs without expired or watermark-covered IDs.
     act(() => {
-      result.current.dismissAll();
+      result.current.markRead(activeItems.map(({ id }) => id));
     });
+    expect(readInteractionState('user-1').dismissedIds).toEqual(activeItems.map(({ id }) => id));
     expect(result.current.items).toEqual([]);
-    await waitFor(() => {
-      expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
-    });
+    await flushUpdates();
+    expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
     expect(mockUpdateCustomData.mock.calls[0]?.[0]).toMatchObject({
       [consoleUserPreferenceKey]: { lastReadUpdateAt: newestItem.publishedDate },
     });
 
-    // Switching to user-2 isolates dismissed and shown state cleanly
+    // Switching to user-2 isolates read state.
     mockAuthenticatedUser({
       id: 'user-2',
       customData: {
@@ -625,8 +587,6 @@ describe('useProductUpdates', () => {
     });
     rerender();
     expect(result.current.items).toHaveLength(55);
-    expect(result.current.markItemShown(newestItem.id)).toBe(true);
-    expect(result.current.markItemShown(newestItem.id)).toBe(false);
   });
 
   it('degrades gracefully when localStorage contains corrupt JSON or throws', async () => {
@@ -637,9 +597,8 @@ describe('useProductUpdates', () => {
     localStorage.setItem(getProductUpdatesStorageKey('user-1'), '{corrupt-json');
 
     const { result } = renderHook(() => useProductUpdates());
-    await waitFor(() => {
-      expect(result.current.items.map(({ id }) => id)).toEqual(['update-2', 'update-1']);
-    });
+    await flushUpdates();
+    expect(result.current.items.map(({ id }) => id)).toEqual(['update-2', 'update-1']);
 
     jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new Error('Storage blocked');
@@ -648,11 +607,8 @@ describe('useProductUpdates', () => {
       throw new Error('Quota exceeded');
     });
 
-    expect(result.current.markItemShown('update-2')).toBe(true);
-    expect(result.current.markItemShown('update-2')).toBe(false);
-
     act(() => {
-      result.current.dismissItem('update-2');
+      result.current.markRead([item2.id]);
     });
     expect(result.current.items.map(({ id }) => id)).toEqual(['update-1']);
   });

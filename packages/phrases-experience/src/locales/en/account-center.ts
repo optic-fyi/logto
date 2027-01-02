@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Locale catalog mirrors the complete Account Center phrase schema. */
 const account_center = {
   home: {
     title: 'Page not found',
@@ -289,14 +290,25 @@ const account_center = {
     no_third_party_apps: 'No authorized third-party applications.',
     third_party_apps_load_failed: 'Failed to load third-party apps. Please try again.',
     granted_at: 'Authorized {{date}}',
+    no_active_device_authorizations: 'No active device authorizations',
+    organizations: 'Organizations:',
+    show_more: 'Show {{count}} more',
+    show_less: 'Show less',
+    revoke_access: 'Revoke access',
+    revoke_access_title: 'Revoke access?',
+    revoke_access_label: 'Revoke {{app}}’s access to {{organization}}',
+    revoke_access_description:
+      'This revokes {{app}}’s access to {{organization}} on all devices. Your membership and any access you’ve granted to your personal account or other organizations won’t change.',
+    revoke_all: 'Revoke all access',
+    revoke_all_title: 'Revoke all access?',
+    revoke_all_description:
+      'This revokes all access you’ve granted to {{app}}. You’ll need to authorize the app again to restore access.',
+    token_warning: 'Previously issued access tokens may remain valid until they expire.',
     dynamic_app: 'Dynamic app',
     client_id: 'Client ID: {{clientId}}',
-    revoke_grant: 'Remove',
-    revoke_grant_title: 'Remove third-party app access',
-    revoke_grant_description:
-      'This will revoke the access granted to this application. Previously issued access tokens may remain valid until they expire. Are you sure you want to continue?',
     revoke_grant_failed: 'Failed to revoke some grants. Please try again.',
   },
 };
 
 export default Object.freeze(account_center);
+/* eslint-enable max-lines */

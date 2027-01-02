@@ -47,6 +47,10 @@ const security = {
       name: 'Friendly Captcha',
       description: '注重隱私且符合 GDPR 的工作量證明 CAPTCHA，不需要視覺拼圖。',
     },
+    fcaptcha: {
+      name: 'FCaptcha',
+      description: '自行託管的隱形 CAPTCHA，在背景偵測機器人，不會中斷使用者操作。',
+    },
   },
   captcha_details: {
     back_to_security: '返回安全',
@@ -72,6 +76,10 @@ const security = {
     friendly_captcha_api_endpoint: 'API 端點',
     friendly_captcha_api_endpoint_global: '全球',
     friendly_captcha_api_endpoint_eu: '歐盟',
+    fcaptcha_endpoint: 'FCaptcha 端點',
+    fcaptcha_endpoint_placeholder: 'https://fcaptcha.example.com',
+    fcaptcha_endpoint_error:
+      '請輸入 HTTP 或 HTTPS 基底 URL，不得包含認證資訊、查詢參數、片段或萬用字元。',
     deletion_description: '你確定要刪除此 CAPTCHA 提供商嗎？',
     captcha_deleted: 'CAPTCHA 提供商刪除成功',
     setup_captcha: '設定 CAPTCHA',
@@ -110,7 +118,7 @@ const security = {
     custom_words_placeholder: '你的服務名稱，公司名稱等。',
     password_expiration: '密碼過期',
     password_expiration_description:
-      '要求用戶在設定的天數後重置密碼。通過 SSO 或通行金鑰登錄的用戶不受影響。',
+      '要求用戶在設定的天數後重置密碼。通過 SSO 或通行金鑰登入的用戶不受影響。',
     enable_password_expiration: '啟用密碼過期',
     enable_password_expiration_description:
       '要求用戶定期重置密碼。對於沒有記錄密碼更改日期的現有用戶，將從此政策啟用之日起進行評估。',
@@ -125,6 +133,8 @@ const security = {
   verification_code_policy: {
     card_title: '驗證碼',
     card_description: '設定登入、註冊和密碼重設流程中驗證碼的過期時長與最大重試次數。',
+    managed_sms_notice:
+      '簡訊驗證碼的限制由簡訊連接器設定：有效期 {{duration}}，最多嘗試 {{attempts}} 次。以下設定僅適用於郵件驗證碼。',
     enable: {
       title: '自訂驗證碼設定',
       description: '允許自訂驗證碼的過期時長與最大重試次數。',
@@ -144,7 +154,7 @@ const security = {
   sentinel_policy: {
     card_title: '識別符鎖定',
     card_description:
-      '鎖定對所有用戶都可用並帶有預設設置，但你可以自訂以獲得更多控制。\n\n在多次認證失敗（例如，連續密碼或驗證碼錯誤）後暫時鎖定識別符，以防止暴力破解。',
+      '鎖定對所有用戶都可用並帶有預設設定，但你可以自訂以獲得更多控制。\n\n在多次認證失敗（例如，連續密碼或驗證碼錯誤）後暫時鎖定識別符，以防止暴力破解。',
     enable_sentinel_policy: {
       title: '自訂鎖定體驗',
       description: '允許自訂在鎖定之前的最大失敗登入嘗試次數、鎖定持續時間和立即手動解鎖。',
@@ -169,7 +179,7 @@ const security = {
       placeholder: '輸入識別符或用戶 ID（電子郵件地址 / 電話號碼 / 用戶名 / 用戶 ID）',
       confirm_button_text: '立即解鎖',
       success_toast: '解鎖成功',
-      duplicate_identifier_error: '識別符或用戶 ID 已添加',
+      duplicate_identifier_error: '識別符或用戶 ID 已新增',
       empty_identifier_error: '請輸入至少一個識別符或用戶 ID',
     },
   },
@@ -206,7 +216,7 @@ const security = {
       description:
         '新增規則，封鎖特定的電子郵件網域、電子郵件地址或萬用字元模式透過 UI 註冊或連結。例如：bar@example.com、@example.com、foo*@example.com、*@example.com。gmail.com 和 googlemail.com 網域會被視為等同，且本地部分中的點號會被忽略，因此 foo.bar@gmail.com 與 foobar@googlemail.com 相符。',
       placeholder: '輸入電子郵件地址、網域或萬用字元模式',
-      duplicate_error: '電子郵件地址、域或萬用字元電子郵件地址模式已添加',
+      duplicate_error: '電子郵件地址、域或萬用字元電子郵件地址模式已新增',
       invalid_format_error:
         '必須是有效的電子郵件地址（bar@example.com）、域（@example.com）或萬用字元電子郵件地址模式（foo*@example.com, *@example.com）',
     },

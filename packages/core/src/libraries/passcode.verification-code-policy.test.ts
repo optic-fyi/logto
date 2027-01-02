@@ -20,6 +20,8 @@ const passcode = {
   consumed: false,
   tryCount: 0,
   createdAt: Date.now(),
+  connectorId: null,
+  verificationReference: null,
 } satisfies Passcode;
 
 const findUnconsumedPasscodeByJtiAndType = jest.fn();
@@ -42,7 +44,7 @@ const { verifyPasscode } = createPasscodeLibrary(
     },
   }),
   // @ts-expect-error
-  { getMessageConnector: jest.fn() }
+  { getLogtoConnectors: async () => [] }
 );
 
 afterEach(() => {

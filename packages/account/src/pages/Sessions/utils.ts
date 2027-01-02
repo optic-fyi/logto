@@ -10,6 +10,7 @@ import { trySafe } from '@silverhand/essentials';
 import { format } from 'date-fns';
 
 import { getDateFnsLocale } from '@ac/utils/date';
+import type { PendingStepUpAction } from '@ac/utils/step-up';
 
 export type AccountSession = GetAccountUserSessionsResponse['sessions'][number];
 export type AccountGrant = GetUserApplicationGrantsResponse['grants'][number];
@@ -30,9 +31,37 @@ export const formatTimestamp = (value?: number, language?: string) => {
 };
 
 export type GrantedAppRow = UserApplicationGrantGroup;
+export type Organization = GrantedAppRow['organizations'][number];
 
-export const normalizeGrantRows = (grants: AccountGrant[]): GrantedAppRow[] =>
-  normalizeUserApplicationGrantGroups(grants);
+export type RevokeAccessAction = Extract<
+  PendingStepUpAction,
+  { type: 'revoke-grant' | 'revoke-application-access' | 'revoke-organization-access' }
+>;
+export type RevokeAction =
+  | RevokeAccessAction
+  | Extract<PendingStepUpAction, { type: 'revoke-session' }>;
+
+export const normalizeGrantRows = ({
+  grants,
+  applicationConsents,
+}: GetUserApplicationGrantsResponse): GrantedAppRow[] => {
+  return normalizeUserApplicationGrantGroups(grants, applicationConsents);
+};
+
+export const removeRevokedAccess = (rows: GrantedAppRow[], action: RevokeAccessAction) => {
+  if (action.type !== 'revoke-organization-access') {
+    return rows.filter((row) => row.applicationId !== action.applicationId);
+  }
+
+  return rows.map((row) => {
+    if (row.applicationId !== action.applicationId) {
+      return row;
+    }
+
+    const organizations = row.organizations.filter(({ id }) => id !== action.organizationId);
+    return { ...row, organizations };
+  });
+};
 
 export const getDynamicAppDisplayName = (clientId: string, name?: string) => {
   if (name && name !== clientId) {

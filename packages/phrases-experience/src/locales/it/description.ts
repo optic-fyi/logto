@@ -61,6 +61,8 @@ const description = {
     "Per maggiore sicurezza, completa i dettagli dell'account qui sotto.",
   create_your_account: 'Crea il tuo account',
   sign_in_to_your_account: 'Accedi al tuo account',
+  last_used: 'Ultimo accesso',
+  last_sign_in_method: 'Ultimo accesso con {{method}}',
   device_activation: 'Attivazione dispositivo',
   device_activation_description:
     'Inserisci il codice mostrato sul tuo dispositivo. Assicurati che corrisponda, poi continua per accedere a questo dispositivo.',
@@ -156,7 +158,6 @@ const description = {
   consented: 'Consenso fornito',
   consent_required: 'Consenso richiesto',
   new_permissions_requested: 'Nuove autorizzazioni richieste',
-  already_approved_permissions: 'Autorizzazioni già approvate',
   search_organizations: 'Cerca organizzazioni',
   select_an_organization: "Seleziona un'organizzazione",
   no_organizations_found: 'Nessuna organizzazione trovata',

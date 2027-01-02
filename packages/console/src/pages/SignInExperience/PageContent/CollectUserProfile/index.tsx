@@ -15,6 +15,8 @@ import { collectUserProfile } from '@/consts';
 import { latestProPlanId } from '@/consts/subscriptions';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import Button from '@/ds-components/Button';
+import Skeleton from '@/ds-components/Skeleton';
+import { TableItemSkeleton } from '@/ds-components/Table/Skeleton';
 import TablePlaceholder from '@/ds-components/Table/TablePlaceholder';
 import { type RequestError } from '@/hooks/use-api';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
@@ -48,30 +50,26 @@ function CreateButton({ size, className }: CreateButtonProps) {
       size={size}
       icon={<Plus />}
       onClick={() => {
-        navigate(`${collectUserProfilePathname}/create`);
+        void navigate(`${collectUserProfilePathname}/create`);
       }}
     />
   );
 }
 
-function Skeleton() {
+function ProfileFieldsSkeleton() {
   return (
     <>
       {Array.from({ length: 8 }).map((_, rowIndex) => (
-        // eslint-disable-next-line react/no-array-index-key
-        <div key={`row-${rowIndex}`} className={classNames(styles.row, styles.skeleton)}>
-          <div className={classNames(styles.cell, styles.itemPreview)}>
-            <div className={styles.avatar} />
-            <div className={styles.content}>
-              <div className={styles.title} />
-              <div className={styles.subTitle} />
-            </div>
+        // eslint-disable-next-line react/no-array-index-key -- Placeholder positions are fixed.
+        <div key={`row-${rowIndex}`} className={styles.row}>
+          <div className={styles.cell}>
+            <TableItemSkeleton />
           </div>
           <div className={styles.cell}>
-            <div className={styles.bone} />
+            <Skeleton className={styles.bone} />
           </div>
           <div className={styles.cell}>
-            <div className={styles.bone} />
+            <Skeleton className={styles.bone} />
           </div>
         </div>
       ))}
@@ -151,7 +149,7 @@ function CollectUserProfile({ isActive }: Props) {
               {t('sign_in_exp.custom_profile_fields.table.title.user_data_key')}
             </div>
           </div>
-          {isLoading && <Skeleton />}
+          {isLoading && <ProfileFieldsSkeleton />}
           {!isLoading && !data?.length && (
             <EmptyPlaceholder>
               <TablePlaceholder
@@ -180,10 +178,10 @@ function CollectUserProfile({ isActive }: Props) {
           onClose={(field?: CustomProfileField) => {
             if (field) {
               void mutate();
-              navigate(`${collectUserProfilePathname}/fields/${field.name}`);
+              void navigate(`${collectUserProfilePathname}/fields/${field.name}`);
               return;
             }
-            navigate(collectUserProfilePathname);
+            void navigate(collectUserProfilePathname);
           }}
         />
       )}

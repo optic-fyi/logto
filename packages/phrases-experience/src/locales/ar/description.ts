@@ -58,6 +58,8 @@ const description = {
   continue_with_more_information: 'لزيادة الأمان، يرجى استكمال تفاصيل الحساب أدناه.',
   create_your_account: 'إنشاء حسابك',
   sign_in_to_your_account: 'تسجيل الدخول إلى حسابك',
+  last_used: 'آخر تسجيل دخول',
+  last_sign_in_method: 'آخر تسجيل دخول باستخدام {{method}}',
   device_activation: 'تفعيل الجهاز',
   device_activation_description:
     'أدخل الرمز المعروض على جهازك. تأكد من تطابقه، ثم تابع لتسجيل الدخول إلى هذا الجهاز.',
@@ -150,7 +152,6 @@ const description = {
   consented: 'تمت الموافقة',
   consent_required: 'الموافقة مطلوبة',
   new_permissions_requested: 'أذونات جديدة مطلوبة',
-  already_approved_permissions: 'أذونات تمت الموافقة عليها مسبقاً',
   search_organizations: 'ابحث في المؤسسات',
   select_an_organization: 'اختر مؤسسة',
   no_organizations_found: 'لم يتم العثور على مؤسسات',

@@ -8,12 +8,16 @@ import { getUserApplicationGrants } from '#src/api/admin-user.js';
 import { consent, getConsentInfo } from '#src/api/interaction.js';
 import { logtoUrl } from '#src/constants.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
-import { devFeatureTest, randomString } from '#src/utils.js';
+import { getAccessTokenPayload, randomString } from '#src/utils.js';
 
 import {
+  authorize,
   createIncrementalOrgConsentFixture,
+  expectCode,
+  expectConsentPage,
   expectSameScopeSet,
   extractScopeNames,
+  followRedirect,
   startPromptConsent,
 } from './incremental-org-consent.helpers.js';
 
@@ -21,7 +25,7 @@ beforeAll(async () => {
   await enableAllPasswordSignInMethods();
 });
 
-devFeatureTest.describe('incremental organization consent APIs', () => {
+describe('incremental organization consent APIs', () => {
   // eslint-disable-next-line @silverhand/fp/no-let -- pool handle assigned in beforeAll
   let pool: DatabasePool;
 
@@ -46,7 +50,7 @@ devFeatureTest.describe('incremental organization consent APIs', () => {
     await pool.end();
   });
 
-  it('supports Picker Mode full consent state, sorting, additive/multi-resource merge, sequential Org A -> Org B, and legacy NULL merge', async () => {
+  it('shows requested scopes in organization name order and merges approvals per organization in Picker Mode', async () => {
     const fixture = await createIncrementalOrgConsentFixture('incremental-org-picker');
     const {
       user,
@@ -191,14 +195,13 @@ devFeatureTest.describe('incremental organization consent APIs', () => {
         orgScopeRead.name,
         orgScopeWrite.name,
       ]);
-      expectSameScopeSet(mergedOrgARow?.resourceScopes?.[resource1.indicator], [
+      expectSameScopeSet(mergedOrgARow?.resourceScopes[resource1.indicator], [
         scope1Read.name,
         scope1Write.name,
       ]);
-      expect(mergedOrgARow?.resourceScopes?.[resource2.indicator]).toEqual([scope2Read.name]);
+      expect(mergedOrgARow?.resourceScopes[resource2.indicator]).toEqual([scope2Read.name]);
 
-      // Re-enter Picker Mode requesting scopes Org A already covers: the list keeps name order
-      // (Org B, then Org A) instead of moving the covered org first, and Org A reports all consented scopes.
+      // Re-enter on the same device. Org A keeps its place and shows only the requested reads.
       const thirdClient = await startPromptConsent(secondClient, {
         appId: app.id,
         appSecret: app.secret,
@@ -226,17 +229,13 @@ devFeatureTest.describe('incremental organization consent APIs', () => {
         scope1Read.name,
       ]);
       expect(thirdOrgA.missingResourceScopes).toEqual([]);
-      expectSameScopeSet(
-        extractScopeNames(thirdOrgA.consentedResourceScopes, ReservedResource.Organization),
-        [orgScopeRead.name, orgScopeWrite.name]
-      );
-      expectSameScopeSet(
-        extractScopeNames(thirdOrgA.consentedResourceScopes, resource1.indicator),
-        [scope1Read.name, scope1Write.name]
-      );
-      expect(extractScopeNames(thirdOrgA.consentedResourceScopes, resource2.indicator)).toEqual([
-        scope2Read.name,
+      expect(
+        extractScopeNames(thirdOrgA.consentedResourceScopes, ReservedResource.Organization)
+      ).toEqual([orgScopeRead.name]);
+      expect(extractScopeNames(thirdOrgA.consentedResourceScopes, resource1.indicator)).toEqual([
+        scope1Read.name,
       ]);
+      expect(thirdOrgA.consentedResourceScopes).toHaveLength(2);
 
       // Connect Org B on the same session without modifying Org A.
       const { redirectTo: orgBRedirectTo } = await thirdClient.send(consent, {
@@ -250,37 +249,96 @@ devFeatureTest.describe('incremental organization consent APIs', () => {
       });
       await expect(findConsentRow(app.id, user.id, orgA.id)).resolves.toEqual(mergedOrgARow);
 
-      // Legacy (NULL, NULL) row merges cleanly into paired non-NULL JSONB.
-      await pool.query(sql`
-        update application_user_consent_organizations
-        set resource_scopes = null, organization_scopes = null
-        where tenant_id = ${defaultTenantId}
-          and application_id = ${app.id}
-          and user_id = ${user.id}
-          and organization_id = ${orgB.id}
-      `);
+      // Org B keeps read access to resource 1 without inheriting Org A's write access.
       const fourthClient = await startPromptConsent(thirdClient, {
         appId: app.id,
         appSecret: app.secret,
-        resources: [resource1.indicator],
-        scopes: [UserScope.Organizations, orgScopeRead.name, scope1Read.name],
+        resources: [resource2.indicator],
+        scopes: [UserScope.Organizations, orgScopeWrite.name, scope2Read.name],
       });
-      const { redirectTo: nullMergeRedirectTo } = await fourthClient.send(consent, {
+      const { redirectTo: mergeOrgBRedirectTo } = await fourthClient.send(consent, {
         organizationConsent: true,
         organizationIds: [orgB.id],
       });
-      await fourthClient.resumeAuthorization(nullMergeRedirectTo);
+      await fourthClient.resumeAuthorization(mergeOrgBRedirectTo);
 
-      const postNullMergeRow = await findConsentRow(app.id, user.id, orgB.id);
-      expectSameScopeSet(postNullMergeRow?.organizationScopes ?? undefined, [
+      const mergedOrgBRow = await findConsentRow(app.id, user.id, orgB.id);
+      expectSameScopeSet(mergedOrgBRow?.organizationScopes ?? undefined, [
         orgScopeRead.name,
         orgScopeWrite.name,
       ]);
-      expectSameScopeSet(postNullMergeRow?.resourceScopes?.[resource1.indicator], [
+      expect(mergedOrgBRow?.resourceScopes).toEqual({
+        [resource1.indicator]: [scope1Read.name],
+        [resource2.indicator]: [scope2Read.name],
+      });
+      await expect(findConsentRow(app.id, user.id, orgA.id)).resolves.toEqual(mergedOrgARow);
+    } finally {
+      await fixture.cleanUp();
+    }
+  });
+
+  it('shows and issues only read on a new device without losing the organization’s write approval', async () => {
+    const fixture = await createIncrementalOrgConsentFixture('TaskBoard');
+    const { user, resource1, scope1Read, scope1Write, app, organizationApi } = fixture;
+
+    try {
+      const [engineering, writer] = await Promise.all([
+        organizationApi.create({ name: `Engineering:${randomString()}` }),
+        organizationApi.roleApi.create({
+          name: `Writer:${randomString()}`,
+          resourceScopeIds: [scope1Read.id, scope1Write.id],
+        }),
+      ]);
+      await organizationApi.addUsers(engineering.id, [user.id]);
+      await organizationApi.addUserRoles(engineering.id, user.id, [writer.id]);
+      const target = { resources: [resource1.indicator], organizationId: engineering.id };
+      const selection = { organizationConsent: true, organizationIds: [engineering.id] };
+      const laptop = await fixture.signInToConsent({
+        ...target,
+        scopes: [UserScope.Organizations, scope1Read.name, scope1Write.name],
+      });
+      const initial = await laptop.send(consent, selection);
+      await laptop.resumeAuthorization(initial.redirectTo);
+
+      const phone = await fixture.signInToConsent({
+        ...target,
+        scopes: [UserScope.Organizations, scope1Read.name],
+      });
+      const info = await phone.send(getConsentInfo);
+      const [organization] = info.organizations ?? [];
+      expect(organization?.missingResourceScopes).toEqual([]);
+      const shown = extractScopeNames(organization?.consentedResourceScopes, resource1.indicator);
+      expect(shown).toEqual([scope1Read.name]);
+      const approval = await phone.send(consent, {
+        ...selection,
+        approvedScopes: { user: {}, organization: { [resource1.indicator]: shown } },
+      });
+      await phone.resumeAuthorization(approval.redirectTo);
+      const token = await phone.getAccessToken(resource1.indicator, engineering.id);
+      expect(getAccessTokenPayload(token)).toMatchObject({
+        aud: resource1.indicator,
+        organization_id: engineering.id,
+        scope: scope1Read.name,
+      });
+
+      // Write is new to this session, but the user already approved it on the laptop.
+      const saved = await findConsentRow(app.id, user.id, engineering.id);
+      expectSameScopeSet(saved?.resourceScopes[resource1.indicator], [
         scope1Read.name,
         scope1Write.name,
       ]);
-      expect(postNullMergeRow?.resourceScopes?.[resource2.indicator]).toEqual([scope2Read.name]);
+      expectConsentPage(
+        await authorize(phone, app.id, {
+          ...target,
+          scopes: [UserScope.Organizations, scope1Write.name],
+        }),
+        app.id
+      );
+      const next = await phone.send(getConsentInfo);
+      expect(next.organizations?.[0]?.missingResourceScopes).toEqual([]);
+      expect(
+        extractScopeNames(next.organizations?.[0]?.consentedResourceScopes, resource1.indicator)
+      ).toEqual([scope1Write.name]);
     } finally {
       await fixture.cleanUp();
     }
@@ -362,9 +420,10 @@ devFeatureTest.describe('incremental organization consent APIs', () => {
 
       const { redirectTo: zeroOrgRedirectTo } = await zeroOrgClient.send(consent, {
         organizationConsent: true,
-        organizationIds: [],
+        approvedScopes: { user: {}, organization: {} },
       });
-      await zeroOrgClient.resumeAuthorization(zeroOrgRedirectTo);
+      // Check the first resume directly: resumeAuthorization can submit a second consent page.
+      expectCode(await followRedirect(zeroOrgClient, zeroOrgRedirectTo));
 
       const [orgA, orgB] = await Promise.all([
         organizationApi.create({ name: `legacy-a:${randomString()}` }),

@@ -12,12 +12,12 @@ import {
   ProductEvent,
   isBuiltInApplicationId,
   applicationResponseGuard,
+  brandingGuard,
 } from '@logto/schemas';
 import { generateStandardId, generateStandardSecret } from '@logto/shared';
 import { conditional } from '@silverhand/essentials';
 import { boolean, object, string, z } from 'zod';
 
-import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
@@ -29,18 +29,18 @@ import { parseSearchParamsForSearch } from '#src/utils/search.js';
 import { captureEvent } from '../../utils/posthog.js';
 import type { ManagementApiRouter, RouterInitArgs } from '../types.js';
 
-import { assertApplicationAccessControlHasRules } from './application-access-control/utils.js';
-import applicationAccessControlRoutes from './application-access-control.js';
-import applicationCustomDataRoutes from './application-custom-data.js';
-import applicationOrganizationRoutes from './application-organization.js';
-import applicationProtectedAppMetadataRoutes from './application-protected-app-metadata.js';
-import applicationProviderTokenGrantRoutes from './application-provider-token-grant.js';
-import { omitInternalApplicationSecret } from './application-response.js';
-import applicationRoleRoutes from './application-role.js';
-import applicationSecretRoutes, { generateInternalSecret } from './application-secret.js';
-import applicationSignInExperienceRoutes from './application-sign-in-experience.js';
-import applicationUserConsentOrganizationRoutes from './application-user-consent-organization.js';
-import applicationUserConsentScopeRoutes from './application-user-consent-scope.js';
+import applicationAccessControlRoutes from './application.access-control.js';
+import { assertApplicationAccessControlHasRules } from './application.access-control.utils.js';
+import applicationCustomDataRoutes from './application.custom-data.js';
+import applicationOrganizationRoutes from './application.organization.js';
+import applicationProtectedAppMetadataRoutes from './application.protected-app-metadata.js';
+import applicationProviderTokenGrantRoutes from './application.provider-token-grant.js';
+import { omitInternalApplicationSecret } from './application.response.js';
+import applicationRoleRoutes from './application.role.js';
+import applicationSecretRoutes, { generateInternalSecret } from './application.secret.js';
+import applicationSignInExperienceRoutes from './application.sign-in-experience.js';
+import applicationUserConsentOrganizationRoutes from './application.user-consent-organization.js';
+import applicationUserConsentScopeRoutes from './application.user-consent-scope.js';
 import { applicationCreateGuard, applicationPatchGuard } from './types.js';
 
 const includesInternalAdminRole = (roles: Readonly<Array<{ role: Role }>>) =>
@@ -120,9 +120,10 @@ export default function applicationRoutes<T extends ManagementApiRouter>(
         excludeRoleId: string().optional(),
         excludeOrganizationId: string().optional(),
         isThirdParty: z.union([z.literal('true'), z.literal('false')]).optional(),
+        includeBranding: z.enum(['true', 'false']).optional(),
       }),
-      response: z.array(applicationResponseGuard),
-      status: 200,
+      response: applicationResponseGuard.extend({ branding: brandingGuard.optional() }).array(),
+      status: [200, 400],
     }),
     async (ctx, next) => {
       const { limit, offset, disabled: paginationDisabled } = ctx.pagination;
@@ -132,7 +133,16 @@ export default function applicationRoutes<T extends ManagementApiRouter>(
         excludeRoleId,
         excludeOrganizationId,
         isThirdParty: isThirdPartyParam,
+        includeBranding,
       } = ctx.guard.query;
+
+      if (includeBranding === 'true' && paginationDisabled) {
+        throw new RequestError({
+          code: 'request.invalid_input',
+          status: 400,
+          details: 'Parameter `includeBranding=true` requires `page` or `page_size`.',
+        });
+      }
 
       if (excludeRoleId && excludeOrganizationId) {
         throw new RequestError({
@@ -191,7 +201,23 @@ export default function applicationRoutes<T extends ManagementApiRouter>(
 
       // Return totalCount to pagination middleware
       ctx.pagination.totalCount = count;
-      ctx.body = hideOidcClientMetadataForSamlApps(applications, ctx.auth);
+      const results = hideOidcClientMetadataForSamlApps(applications, ctx.auth);
+
+      if (includeBranding !== 'true' || results.length === 0) {
+        ctx.body = results;
+        return next();
+      }
+
+      const rows = await queries.applicationSignInExperiences.findBrandingByApplicationIds(
+        results.map(({ id }) => id)
+      );
+      const brandingById = new Map(
+        rows.map(({ applicationId, branding }) => [applicationId, branding])
+      );
+      ctx.body = results.map((application) => ({
+        ...application,
+        branding: brandingById.get(application.id) ?? {},
+      }));
 
       return next();
     }
@@ -210,14 +236,6 @@ export default function applicationRoutes<T extends ManagementApiRouter>(
 
       if (rest.type === ApplicationType.SAML) {
         throw new RequestError('application.saml.use_saml_app_api');
-      }
-
-      // DEV: Customizable grant TTL per application
-      if (
-        !EnvSet.values.isDevFeaturesEnabled &&
-        rest.customClientMetadata?.grantTtlInDays !== undefined
-      ) {
-        throw new RequestError('request.invalid_input');
       }
 
       await Promise.all([
@@ -362,14 +380,6 @@ export default function applicationRoutes<T extends ManagementApiRouter>(
 
       if (pendingUpdateApplication.type === ApplicationType.SAML) {
         throw new RequestError('application.saml.use_saml_app_api');
-      }
-
-      // DEV: Customizable grant TTL per application
-      if (
-        !EnvSet.values.isDevFeaturesEnabled &&
-        rest.customClientMetadata?.grantTtlInDays !== undefined
-      ) {
-        throw new RequestError('request.invalid_input');
       }
 
       if (rest.appLevelAccessControlEnabled === true) {

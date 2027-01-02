@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Locale catalog mirrors the complete Account Center phrase schema. */
 const account_center = {
   home: {
     title: 'Страница не найдена',
@@ -286,14 +287,26 @@ const account_center = {
     no_third_party_apps: 'Нет авторизованных сторонних приложений.',
     third_party_apps_load_failed: 'Не удалось загрузить сторонние приложения. Повторите попытку.',
     granted_at: 'Авторизовано {{date}}',
+    no_active_device_authorizations: 'Нет активных авторизаций на устройствах',
+    organizations: 'Организации:',
+    show_more: 'Показать ещё {{count}}',
+    show_less: 'Свернуть',
+    revoke_access: 'Отозвать доступ',
+    revoke_access_title: 'Отозвать доступ?',
+    revoke_access_label: 'Отозвать доступ приложения {{app}} к организации {{organization}}',
+    revoke_access_description:
+      'Приложение {{app}} потеряет доступ к организации {{organization}} на всех устройствах. Ваше членство и разрешения на доступ к личному аккаунту и другим организациям не изменятся.',
+    revoke_all: 'Отозвать весь доступ',
+    revoke_all_title: 'Отозвать весь доступ?',
+    revoke_all_description:
+      'Вы отзовёте все права доступа, которые предоставили приложению {{app}}. Чтобы восстановить доступ, потребуется повторно авторизовать приложение.',
+    token_warning:
+      'Ранее выданные токены доступа могут оставаться действительными до истечения срока действия.',
     dynamic_app: 'Динамическое приложение',
     client_id: 'ID клиента: {{clientId}}',
-    revoke_grant: 'Удалить',
-    revoke_grant_title: 'Удалить доступ стороннего приложения',
-    revoke_grant_description:
-      'Это отзовёт доступ, предоставленный этому приложению. Ранее выданные токены доступа могут оставаться действительными до истечения срока их действия. Вы уверены, что хотите продолжить?',
     revoke_grant_failed: 'Не удалось отозвать некоторые разрешения. Пожалуйста, попробуйте снова.',
   },
 };
 
 export default Object.freeze(account_center);
+/* eslint-enable max-lines */

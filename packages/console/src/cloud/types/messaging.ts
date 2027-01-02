@@ -9,11 +9,9 @@ export type MessagingWallet = {
   emailDailySpendMicroUsd: number;
   emailDailySpendLimitMicroUsd: Nullable<number>;
   usageDate: string;
-  topUpFee: {
+  topUpLimits: {
     topUpMinAmountCents: number;
     topUpMaxAmountCents: number;
-    platformFeeRateBps: number;
-    platformFeeMinCents: number;
   };
 };
 
@@ -46,8 +44,8 @@ export type MessagingLogs = {
 type WalletLedgerEntry = {
   id: string;
   type: 'top_up' | 'refund' | 'manual_adjustment' | 'usage';
+  stripeCheckoutSessionId: Nullable<string>;
   amountMicroUsd: number;
-  feeMicroUsd: number;
   createdAt: string;
 };
 
@@ -56,7 +54,4 @@ export type WalletLedger = { entries: WalletLedgerEntry[]; totalCount: number };
 export type TopUpCheckout = {
   sessionId: string;
   redirectUri: Nullable<string>;
-  creditAmountMicroUsd: number;
-  feeMicroUsd: number;
-  totalAmountCents: number;
 };

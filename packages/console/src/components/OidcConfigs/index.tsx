@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { FormCardSkeleton } from '@/components/FormCard';
+import { FormCardsSkeleton } from '@/components/FormCard/Skeleton';
 import RequestDataError from '@/components/RequestDataError';
 import { isCloud } from '@/consts/env';
 import InlineNotification from '@/ds-components/InlineNotification';
@@ -20,20 +20,14 @@ function OidcConfigs() {
   const cloudOidcPrivateKeyRotationNoticeAcknowledged = Boolean(
     userPreferences.cloudOidcPrivateKeyRotationNoticeAcknowledged
   );
-  const { data, error, mutate, saveSession, saveConformance } = useOidcConfigs();
+  const { data, error, mutate, saveSession, saveConformance, saveDemoApps } = useOidcConfigs();
 
   if (!data) {
     if (error) {
       return <RequestDataError error={error} onRetry={mutate} />;
     }
 
-    return (
-      <div className={styles.container}>
-        <FormCardSkeleton formFieldCount={1} />
-        <FormCardSkeleton formFieldCount={2} />
-        <FormCardSkeleton formFieldCount={1} />
-      </div>
-    );
+    return <FormCardsSkeleton className={styles.container} fieldCounts={[1, 2, 1, 1]} />;
   }
 
   return (
@@ -50,6 +44,7 @@ function OidcConfigs() {
       )}
       <OidcConfigsForm
         data={data}
+        onSaveDemoApps={saveDemoApps}
         onSaveSession={saveSession}
         onSaveConformance={saveConformance}
       />
