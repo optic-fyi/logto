@@ -3,7 +3,7 @@ import {
   createUserImpersonationResponseGuard,
   impersonationApplicationTypes,
   impersonationLaunchContextGuard,
-  ManagementApiScope,
+  PredefinedScope,
 } from '@logto/schemas';
 import { generateStandardId } from '@logto/shared';
 import { appendPath } from '@silverhand/essentials';
@@ -61,7 +61,8 @@ export default function adminUserImpersonationRoutes<T extends ManagementApiRout
 
   router.post(
     '/users/:userId/impersonations',
-    koaManagementApiPermission(ManagementApiScope.CreateSubjectTokens),
+    // A session skips the user's password and MFA, so no narrower scope may create one
+    koaManagementApiPermission(PredefinedScope.All),
     koaQuotaGuard({ key: 'subjectTokenEnabled', quota: libraries.quota }),
     koaGuard({
       params: object({ userId: string() }),

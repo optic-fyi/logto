@@ -107,6 +107,7 @@ const allOnlyWritePathPatterns: readonly RegExp[] = [
   /^\/users\/:userId\/mfa-verifications(?:\/|$)/,
   /^\/users\/:userId\/identities(?:\/|$)/,
   /^\/users\/:userId\/logto-configs(?:\/|$)/,
+  /^\/users\/:userId\/impersonations(?:\/|$)/,
   /^\/applications(?:\/|$)/,
   /^\/saml-applications(?:\/|$)/,
   /^\/connectors(?:\/|$)/,
